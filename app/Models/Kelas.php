@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Kelas extends Model
@@ -13,7 +12,9 @@ class Kelas extends Model
     use SoftDeletes;
 
     protected $table = 'ms_kelas';
+
     protected $primaryKey = 'ms_kelas_id';
+
     protected $fillable = [
         'nama_kelas',
         'ms_jenjang_id',
@@ -22,9 +23,10 @@ class Kelas extends Model
         'deskripsi',
         'status',
     ];
+
     /**
      * Relasi ke model TahunAjar.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function ms_tahun_ajar()
@@ -34,14 +36,13 @@ class Kelas extends Model
 
     /**
      * Relasi ke model Jenjang.
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function ms_jenjang()
     {
         return $this->belongsTo(Jenjang::class, 'ms_jenjang_id', 'ms_jenjang_id');
     }
-
 
     public function ms_penempatan_siswa()
     {
@@ -59,6 +60,14 @@ class Kelas extends Model
         );
     }
 
+    public function ms_penugasan_wali_kelas()
+    {
+        return $this->hasOne(
+            PenugasanWaliKelas::class,
+            'ms_kelas_id',
+            'ms_kelas_id'
+        )->latestOfMany('ms_penugasan_wali_kelas_id');
+    }
 
     public function ms_tagihan_siswa()
     {
@@ -71,6 +80,7 @@ class Kelas extends Model
             'ms_penempatan_siswa_id'
         );
     }
+
     public function jumlah_siswa()
     {
         return $this->ms_penempatan_siswa()->count();

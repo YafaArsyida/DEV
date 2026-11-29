@@ -19,7 +19,6 @@ class Detail extends Component
         $this->selectedKelasDetail = $kelasId;
     }
 
-
     public function render()
     {
         $kelasDetail = null;
@@ -29,6 +28,7 @@ class Detail extends Component
             $kelasDetail = Kelas::with([
                 'ms_jenjang',
                 'ms_tahun_ajar',
+                'ms_penugasan_wali_kelas.ms_pegawai',
             ])->find($this->selectedKelasDetail);
 
             $jumlahSiswa = PenempatanSiswa::where(
@@ -37,7 +37,7 @@ class Detail extends Component
             )->count();
         }
 
-        return view('livewire.akademik.kelas.detail',[
+        return view('livewire.akademik.kelas.detail', [
             'kelasDetail' => $kelasDetail,
             'jumlahSiswa' => $jumlahSiswa,
         ]);

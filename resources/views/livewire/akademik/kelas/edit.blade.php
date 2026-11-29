@@ -95,6 +95,39 @@
 
                     </section>
 
+                    {{-- WALI KELAS --}}
+                    <section class="mb-4">
+
+                        <div>
+                            <label for="edit_wali_kelas" class="form-label">
+                                Wali Kelas
+                                <span class="text-muted fw-normal">(Opsional)</span>
+                            </label>
+
+                            <select id="edit_wali_kelas"
+                                wire:model.defer="ms_pegawai_id"
+                                class="form-select @error('ms_pegawai_id') is-invalid @enderror">
+                                <option value="">Belum ditugaskan</option>
+                                @foreach ($teachers as $teacher)
+                                    <option value="{{ $teacher->ms_pegawai_id }}">
+                                        {{ $teacher->nama_pegawai }}{{ $teacher->nip ? ' - ' . $teacher->nip : '' }}{{ $teacher->status === 'Aktif' ? '' : ' (nonaktif; penugasan ini)' }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            @error('ms_pegawai_id')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+
+                            <small class="text-muted">
+                                Pilih guru yang akan menjadi wali kelas untuk kelas ini.
+                            </small>
+                        </div>
+
+                    </section>
+
                     {{-- INFORMASI KELAS --}}
                     <section class="mb-4">
 

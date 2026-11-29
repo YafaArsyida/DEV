@@ -276,7 +276,7 @@
                         class="nav-link menu-link {{ request()->routeIs('akademik.jadwal-mengajar') ? 'active' : '' }}">
                         <i class="mdi mdi-calendar-clock-outline"></i>
                         <span data-key="t-jadwal">
-                            Jadwal
+                            Jadwal Mengajar
                         </span>
                     </a>
                 </li>

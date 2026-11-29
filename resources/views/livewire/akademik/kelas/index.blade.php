@@ -117,7 +117,17 @@
                                         {{ $item->ms_tahun_ajar->nama_tahun_ajar }}
                                     </td>
                                     <td>
-                                        Yafa Arsyida S.Kom
+                                        @php($waliKelas = $item->ms_penugasan_wali_kelas)
+                                        @if ($waliKelas && $waliKelas->ms_pegawai)
+                                            <span class="fw-medium">
+                                                {{ $waliKelas->ms_pegawai->nama_pegawai }}
+                                            </span>
+                                            <p class="text-muted mb-0">
+                                                {{ $waliKelas->ms_pegawai->nip ?: 'NIP belum diisi' }}
+                                            </p>
+                                        @else
+                                            <span class="text-muted fst-italic">Belum ditugaskan</span>
+                                        @endif
                                     </td>
                                     <td>{{ $item->ms_penempatan_siswa_count }} siswa</td>
                                     <td>

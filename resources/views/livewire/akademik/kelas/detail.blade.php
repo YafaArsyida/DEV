@@ -105,6 +105,22 @@
                             </div>
                         </div>
 
+                        {{-- WALI KELAS --}}
+                        <div class="border rounded-4 p-3 mb-3">
+                            <div class="text-muted small mb-1">
+                                Wali Kelas
+                            </div>
+                            <div class="fw-medium text-dark">
+                                <i class="ri-user-star-line text-warning me-2"></i>
+                                {{ $kelasDetail->ms_penugasan_wali_kelas?->ms_pegawai?->nama_pegawai ?: 'Belum ditugaskan' }}
+                            </div>
+                            @if ($kelasDetail->ms_penugasan_wali_kelas?->ms_pegawai?->nip)
+                                <div class="text-muted small mt-1">
+                                    NIP: {{ $kelasDetail->ms_penugasan_wali_kelas->ms_pegawai->nip }}
+                                </div>
+                            @endif
+                        </div>
+
                         {{-- JUMLAH SISWA --}}
                         <div class="border rounded-4 p-3">
                             <div class="text-muted small mb-1">

@@ -2,11 +2,11 @@
 
 namespace App\Http\Livewire\Akademik\Kelas;
 
+use App\Models\Jenjang as JenjangModel;
+use App\Models\Kelas as KelasModel;
+use App\Models\TahunAjar as TahunAjarModel;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Kelas as KelasModel;
-use App\Models\Jenjang as JenjangModel;
-use App\Models\TahunAjar as TahunAjarModel;
 
 class Index extends Component
 {
@@ -15,17 +15,20 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap'; // Gunakan tema Bootstrap
 
     public $search = '';
+
     public $selectedJenjang = null;
+
     public $selectedTahunAjar = null;
 
     public $namaJenjang = '';
-    public $namaTahunAjar = '';
 
+    public $namaTahunAjar = '';
 
     protected $listeners = [
         'refreshKelass' => '$refresh',
-        'parameterUpdated' => 'updateParameters'
+        'parameterUpdated' => 'updateParameters',
     ];
+
     public function updateParameters($jenjang, $tahunAjar)
     {
         // Update nilai selectedJenjang dan selectedTahunAjar
@@ -49,15 +52,13 @@ class Index extends Component
     public function render()
     {
         $kelass = KelasModel::query()
-            ->when($this->selectedJenjang, fn ($q) =>
-                $q->where('ms_jenjang_id', $this->selectedJenjang)
+            ->when($this->selectedJenjang, fn ($q) => $q->where('ms_jenjang_id', $this->selectedJenjang)
             )
-            ->when($this->selectedTahunAjar, fn ($q) =>
-                $q->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
+            ->when($this->selectedTahunAjar, fn ($q) => $q->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
             )
-            ->when($this->search, fn ($q) =>
-                $q->where('nama_kelas', 'like', '%' . $this->search . '%')
+            ->when($this->search, fn ($q) => $q->where('nama_kelas', 'like', '%'.$this->search.'%')
             )
+            ->with(['ms_penugasan_wali_kelas.ms_pegawai'])
             ->withCount('ms_penempatan_siswa')
             ->latest('ms_kelas_id') // optional sorting
             ->paginate(12);
