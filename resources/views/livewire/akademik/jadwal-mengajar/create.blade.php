@@ -131,7 +131,7 @@
                             </div>
                         @else
                             <div class="alert alert-warning mb-0">
-                                Pilih jenjang, tahun ajar, dan periode akademik yang valid sebelum menambahkan jadwal.
+                                Pilih jenjang dan tahun ajar yang valid sebelum menambahkan jadwal.
                             </div>
                         @endif
                     </div>

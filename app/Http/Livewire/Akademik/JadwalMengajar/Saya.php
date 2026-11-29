@@ -13,7 +13,9 @@ class Saya extends Component
     use InteractsWithJadwalMengajar;
 
     public $pegawaiId = null;
+
     public $selectedHari = '';
+
     public $search = '';
 
     public function mount()
@@ -88,7 +90,7 @@ class Saya extends Component
                     $assignment?->ms_kelas?->nama_kelas,
                     $assignment?->ms_mata_pelajaran?->nama_mapel,
                     $assignment?->ms_mata_pelajaran?->kode_mapel,
-                    $assignment?->ms_periode_akademik?->nama_periode,
+                    $assignment?->ms_tahun_ajar?->nama_tahun_ajar,
                     $jadwal->deskripsi,
                 ])));
 

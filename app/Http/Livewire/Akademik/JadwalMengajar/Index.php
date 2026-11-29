@@ -4,7 +4,6 @@ namespace App\Http\Livewire\Akademik\JadwalMengajar;
 
 use App\Http\Livewire\Akademik\JadwalMengajar\Concerns\InteractsWithJadwalMengajar;
 use App\Models\Jenjang;
-use App\Models\PeriodeAkademik;
 use App\Models\TahunAjar;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -14,20 +13,25 @@ class Index extends Component
     use InteractsWithJadwalMengajar;
 
     public $selectedJenjang = null;
+
     public $selectedTahunAjar = null;
-    public $selectedPeriode = null;
 
     public $namaJenjang = '';
+
     public $namaTahunAjar = '';
-    public $namaPeriode = '';
 
     public $modeTampilan = 'kelas';
+
     public $selectedKelas = null;
+
     public $selectedGuru = null;
+
     public $selectedHari = '';
+
     public $search = '';
 
     public $detailId = null;
+
     public $detail = [];
 
     protected $listeners = [
@@ -35,20 +39,16 @@ class Index extends Component
         'refreshJadwalMengajar' => '$refresh',
     ];
 
-    public function updateParameters($jenjangId = null, $tahunAjarId = null, $periodeId = null)
+    public function updateParameters($jenjangId = null, $tahunAjarId = null)
     {
         $this->selectedJenjang = $jenjangId;
         $this->selectedTahunAjar = $tahunAjarId;
-        $this->selectedPeriode = $periodeId;
 
         $this->namaJenjang = $jenjangId
             ? Jenjang::whereKey($jenjangId)->value('nama_jenjang') ?? ''
             : '';
         $this->namaTahunAjar = $tahunAjarId
             ? TahunAjar::whereKey($tahunAjarId)->value('nama_tahun_ajar') ?? ''
-            : '';
-        $this->namaPeriode = $periodeId
-            ? PeriodeAkademik::whereKey($periodeId)->value('nama_periode') ?? ''
             : '';
 
         $this->resetFilter();
@@ -81,14 +81,13 @@ class Index extends Component
 
     public function showDetail($id)
     {
-        if (! $this->hasValidPeriodeContext($this->selectedJenjang, $this->selectedTahunAjar, $this->selectedPeriode)) {
+        if (! $this->hasValidContext($this->selectedJenjang, $this->selectedTahunAjar)) {
             return;
         }
 
         $jadwal = $this->jadwalForContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         )->with($this->jadwalRelations())->find($id);
 
         if (! $jadwal) {
@@ -108,15 +107,16 @@ class Index extends Component
             'kelas' => $assignment?->ms_kelas?->nama_kelas ?? '-',
             'mapel' => $assignment?->ms_mata_pelajaran?->nama_mapel ?? '-',
             'kode_mapel' => $assignment?->ms_mata_pelajaran?->kode_mapel ?: 'Tanpa kode',
-            'jenjang' => $assignment?->ms_periode_akademik?->ms_jenjang?->nama_jenjang ?? '-',
-            'tahun_ajar' => $assignment?->ms_periode_akademik?->ms_tahun_ajar?->nama_tahun_ajar ?? '-',
-            'periode' => $assignment?->ms_periode_akademik?->nama_periode ?? '-',
+            'jenjang' => $assignment?->ms_kelas?->ms_jenjang?->nama_jenjang ?? '-',
+            'tahun_ajar' => $assignment?->ms_tahun_ajar?->nama_tahun_ajar
+                ?? $assignment?->ms_kelas?->ms_tahun_ajar?->nama_tahun_ajar
+                ?? '-',
             'penugasan_status' => $assignment?->status === 'AKTIF' ? 'Aktif' : 'Nonaktif',
             'hari' => $this->hariLabel($jadwal->hari),
-            'jam' => $this->formatTime($jadwal->jam_mulai) . ' - ' . $this->formatTime($jadwal->jam_selesai),
+            'jam' => $this->formatTime($jadwal->jam_mulai).' - '.$this->formatTime($jadwal->jam_selesai),
             'tanggal' => ($jadwal->tanggal_mulai?->format('d M Y') ?? '-')
-                . ' - '
-                . ($jadwal->tanggal_selesai?->format('d M Y') ?? '-'),
+                .' - '
+                .($jadwal->tanggal_selesai?->format('d M Y') ?? '-'),
             'status' => $jadwal->status,
             'status_label' => $jadwal->status === 'AKTIF' ? 'Aktif' : 'Nonaktif',
             'deskripsi' => $jadwal->deskripsi ?: '-',
@@ -127,17 +127,15 @@ class Index extends Component
 
     public function render()
     {
-        $hasParameters = $this->hasValidPeriodeContext(
+        $hasParameters = $this->hasValidContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         );
 
         $contextSchedules = $hasParameters
             ? $this->jadwalForContext(
                 $this->selectedJenjang,
-                $this->selectedTahunAjar,
-                $this->selectedPeriode
+                $this->selectedTahunAjar
             )->with($this->jadwalRelations())->get()
             : collect();
 
@@ -212,7 +210,7 @@ class Index extends Component
                     $assignment?->ms_kelas?->nama_kelas,
                     $assignment?->ms_mata_pelajaran?->nama_mapel,
                     $assignment?->ms_mata_pelajaran?->kode_mapel,
-                    $assignment?->ms_periode_akademik?->nama_periode,
+                    $assignment?->ms_tahun_ajar?->nama_tahun_ajar,
                     $jadwal->deskripsi,
                 ])));
 

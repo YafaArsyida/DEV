@@ -10,7 +10,7 @@
                         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                             @livewire('keuangan.parameter.informasi-tahun-ajar', ['heading' => 'Jadwal Mengajar'])
                             <div>
-                                @livewire('keuangan.parameter.jenjang-tahun-ajar-periode')
+                                @livewire('keuangan.parameter.jenjang-tahun-ajar')
                             </div>
                         </div>
                     </div>

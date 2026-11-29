@@ -12,16 +12,23 @@ class Create extends Component
     use InteractsWithJadwalMengajar;
 
     public $selectedJenjang = null;
+
     public $selectedTahunAjar = null;
-    public $selectedPeriode = null;
 
     public $ms_penugasan_guru_id = '';
+
     public $hari = 'SENIN';
+
     public $jam_mulai = '';
+
     public $jam_selesai = '';
+
     public $tanggal_mulai = '';
+
     public $tanggal_selesai = '';
+
     public $status = 'AKTIF';
+
     public $deskripsi = '';
 
     protected $listeners = [
@@ -48,21 +55,19 @@ class Create extends Component
         'deskripsi.max' => 'Keterangan maksimal 1000 karakter.',
     ];
 
-    public function updateParameters($jenjangId = null, $tahunAjarId = null, $periodeId = null)
+    public function updateParameters($jenjangId = null, $tahunAjarId = null)
     {
         $this->selectedJenjang = $jenjangId;
         $this->selectedTahunAjar = $tahunAjarId;
-        $this->selectedPeriode = $periodeId;
     }
 
-    public function showCreateJadwal($jenjangId = null, $tahunAjarId = null, $periodeId = null)
+    public function showCreateJadwal($jenjangId = null, $tahunAjarId = null)
     {
         $this->resetValidation();
 
-        if ($jenjangId !== null || $tahunAjarId !== null || $periodeId !== null) {
+        if ($jenjangId !== null || $tahunAjarId !== null) {
             $this->selectedJenjang = $jenjangId;
             $this->selectedTahunAjar = $tahunAjarId;
-            $this->selectedPeriode = $periodeId;
         }
 
         $this->resetForm();
@@ -90,12 +95,11 @@ class Create extends Component
     {
         $this->authorizeManage();
         $validated = $this->validate();
-        $this->assertValidPeriodeContext($this->selectedJenjang, $this->selectedTahunAjar, $this->selectedPeriode);
+        $this->assertValidContext($this->selectedJenjang, $this->selectedTahunAjar);
 
         $assignment = $this->resolveAssignment(
             $this->selectedJenjang,
             $this->selectedTahunAjar,
-            $this->selectedPeriode,
             $validated['ms_penugasan_guru_id'],
             true
         );
@@ -140,19 +144,17 @@ class Create extends Component
 
     public function render()
     {
-        $contextIsValid = $this->hasValidPeriodeContext(
+        $contextIsValid = $this->hasValidContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         );
 
         $assignments = $contextIsValid
-            ? $this->assignmentsForPeriodeContext(
+            ? $this->assignmentsForContext(
                 $this->selectedJenjang,
-                $this->selectedTahunAjar,
-                $this->selectedPeriode
+                $this->selectedTahunAjar
             )
-                ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_periode_akademik'])
+                ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
                 ->get()
                 ->sortBy(fn ($assignment) => $assignment->ms_pegawai?->nama_pegawai ?? '')
                 ->values()

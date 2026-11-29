@@ -34,11 +34,16 @@ class JadwalMengajarConflictService
         $jamSelesai = $this->normalizeTime($data['jam_selesai']);
         $tanggalMulai = $this->normalizeDate($data['tanggal_mulai']);
         $tanggalSelesai = $this->normalizeDate($data['tanggal_selesai']);
+        $tahunAjarId = $assignment->ms_tahun_ajar_id
+            ?? $assignment->ms_kelas?->ms_tahun_ajar_id;
 
         $candidates = JadwalMengajar::query()
             ->where('status', 'AKTIF')
             ->where('hari', strtoupper($data['hari']))
-            ->whereHas('ms_penugasan_guru', fn ($query) => $query->where('status', 'AKTIF'))
+            ->whereHas('ms_penugasan_guru', function ($query) use ($tahunAjarId) {
+                $query->where('status', 'AKTIF')
+                    ->when($tahunAjarId, fn ($related) => $related->where('ms_tahun_ajar_id', $tahunAjarId));
+            })
             ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
             ->with($this->relations())
             ->get();
@@ -94,11 +99,11 @@ class JadwalMengajarConflictService
         $mapel = $assignment?->ms_mata_pelajaran?->nama_mapel ?? '-';
         $hari = self::HARI[strtoupper((string) $conflict->hari)] ?? '-';
         $jam = substr((string) $conflict->jam_mulai, 0, 5)
-            . '-'
-            . substr((string) $conflict->jam_selesai, 0, 5);
+            .'-'
+            .substr((string) $conflict->jam_selesai, 0, 5);
         $tanggal = ($conflict->tanggal_mulai?->format('d/m/Y') ?? '-')
-            . ' s.d. '
-            . ($conflict->tanggal_selesai?->format('d/m/Y') ?? '-');
+            .' s.d. '
+            .($conflict->tanggal_selesai?->format('d/m/Y') ?? '-');
 
         if ($type === 'teacher') {
             return "Jadwal bentrok: guru {$guru} sudah memiliki jadwal {$mapel} di kelas {$kelas} pada {$hari}, {$jam} ({$tanggal}).";
@@ -132,7 +137,7 @@ class JadwalMengajarConflictService
             return '00:00:00';
         }
 
-        return strlen($time) === 5 ? $time . ':00' : $time;
+        return strlen($time) === 5 ? $time.':00' : $time;
     }
 
     private function normalizeDate($date): string

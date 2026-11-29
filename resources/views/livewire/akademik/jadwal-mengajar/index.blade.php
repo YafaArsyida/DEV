@@ -9,7 +9,7 @@
                 </div>
                 <h5 class="mt-2">Pilih Parameter Akademik</h5>
                 <p class="text-muted mb-0">
-                    Pilih jenjang, tahun ajar, dan periode akademik yang valid serta dapat diakses untuk melihat jadwal mengajar.
+                    Pilih jenjang dan tahun ajar yang valid serta dapat diakses untuk melihat jadwal mengajar.
                 </p>
             </div>
         </div>
@@ -81,7 +81,6 @@
                             <small class="text-muted">
                                 {{ $namaJenjang ?: '-' }}
                                 <span class="text-muted mx-1">/</span>{{ $namaTahunAjar ?: '-' }}
-                                <span class="text-muted mx-1">/</span>{{ $namaPeriode ?: '-' }}
                             </small>
                         </div>
                     </div>
@@ -89,7 +88,7 @@
                     @if ($canManage)
                         <button type="button" class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2"
                             data-bs-toggle="modal" data-bs-target="#ModalAddJadwal"
-                            wire:click.prevent="$emit('showCreateJadwal', {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }}, {{ (int) $selectedPeriode }})">
+                            wire:click.prevent="$emit('showCreateJadwal', {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }})">
                             <i class="ri-add-line"></i>
                             <span>Tambah Jadwal</span>
                         </button>
@@ -283,11 +282,10 @@
                                     <span class="avatar-title bg-white text-primary rounded-2"><i class="ri-government-line"></i></span>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <div class="text-muted small mb-1">Jenjang / Tahun Ajar / Periode</div>
+                                    <div class="text-muted small mb-1">Jenjang / Tahun Ajar</div>
                                     <div class="fw-medium text-dark">
                                         {{ $detail['jenjang'] ?? '-' }}
                                         <span class="text-muted mx-1">/</span>{{ $detail['tahun_ajar'] ?? '-' }}
-                                        <span class="text-muted mx-1">/</span>{{ $detail['periode'] ?? '-' }}
                                     </div>
                                     <div class="small text-muted">Status penugasan: {{ $detail['penugasan_status'] ?? '-' }}</div>
                                 </div>
@@ -334,12 +332,12 @@
                         @if ($canManage && $detailId)
                             <button type="button" class="btn btn-soft-danger rounded-pill px-3"
                                 data-bs-toggle="modal" data-bs-target="#ModalDeleteJadwal" data-bs-dismiss="modal"
-                                wire:click="$emit('confirmDeleteJadwal', {{ $detailId }}, {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }}, {{ (int) $selectedPeriode }})">
+                                wire:click="$emit('confirmDeleteJadwal', {{ $detailId }}, {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }})">
                                 <i class="ri-delete-bin-6-line me-1"></i> Hapus
                             </button>
                             <button type="button" class="btn btn-primary rounded-pill px-3"
                                 data-bs-toggle="modal" data-bs-target="#ModalEditJadwal" data-bs-dismiss="modal"
-                                wire:click="$emit('loadJadwal', {{ $detailId }}, {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }}, {{ (int) $selectedPeriode }})">
+                                wire:click="$emit('loadJadwal', {{ $detailId }}, {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }})">
                                 <i class="ri-edit-line me-1"></i> Ubah
                             </button>
                         @endif

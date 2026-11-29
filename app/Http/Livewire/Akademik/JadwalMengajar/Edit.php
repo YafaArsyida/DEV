@@ -12,17 +12,25 @@ class Edit extends Component
     use InteractsWithJadwalMengajar;
 
     public $jadwalId = null;
+
     public $selectedJenjang = null;
+
     public $selectedTahunAjar = null;
-    public $selectedPeriode = null;
 
     public $ms_penugasan_guru_id = '';
+
     public $hari = 'SENIN';
+
     public $jam_mulai = '';
+
     public $jam_selesai = '';
+
     public $tanggal_mulai = '';
+
     public $tanggal_selesai = '';
+
     public $status = 'AKTIF';
+
     public $deskripsi = '';
 
     protected $listeners = [
@@ -49,29 +57,26 @@ class Edit extends Component
         'deskripsi.max' => 'Keterangan maksimal 1000 karakter.',
     ];
 
-    public function updateParameters($jenjangId = null, $tahunAjarId = null, $periodeId = null)
+    public function updateParameters($jenjangId = null, $tahunAjarId = null)
     {
         $this->selectedJenjang = $jenjangId;
         $this->selectedTahunAjar = $tahunAjarId;
-        $this->selectedPeriode = $periodeId;
     }
 
-    public function loadJadwal($id, $jenjangId = null, $tahunAjarId = null, $periodeId = null)
+    public function loadJadwal($id, $jenjangId = null, $tahunAjarId = null)
     {
         $this->resetValidation();
 
-        if ($jenjangId !== null || $tahunAjarId !== null || $periodeId !== null) {
+        if ($jenjangId !== null || $tahunAjarId !== null) {
             $this->selectedJenjang = $jenjangId;
             $this->selectedTahunAjar = $tahunAjarId;
-            $this->selectedPeriode = $periodeId;
         }
 
-        $this->assertValidPeriodeContext($this->selectedJenjang, $this->selectedTahunAjar, $this->selectedPeriode);
+        $this->assertValidContext($this->selectedJenjang, $this->selectedTahunAjar);
 
         $jadwal = $this->jadwalForContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         )->with($this->jadwalRelations())->findOrFail($id);
 
         $this->jadwalId = $jadwal->ej_jadwal_mengajar_id;
@@ -109,12 +114,11 @@ class Edit extends Component
         abort_unless($this->jadwalId, 404);
 
         $validated = $this->validate();
-        $this->assertValidPeriodeContext($this->selectedJenjang, $this->selectedTahunAjar, $this->selectedPeriode);
+        $this->assertValidContext($this->selectedJenjang, $this->selectedTahunAjar);
 
         $jadwal = $this->jadwalForContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         )->findOrFail($this->jadwalId);
 
         $keepAssignment = (int) $jadwal->ms_penugasan_guru_id === (int) $validated['ms_penugasan_guru_id'];
@@ -122,7 +126,6 @@ class Edit extends Component
         $assignment = $this->resolveAssignment(
             $this->selectedJenjang,
             $this->selectedTahunAjar,
-            $this->selectedPeriode,
             $validated['ms_penugasan_guru_id'],
             ! $keepAssignment
         );
@@ -166,24 +169,22 @@ class Edit extends Component
 
     public function render()
     {
-        $contextIsValid = $this->hasValidPeriodeContext(
+        $contextIsValid = $this->hasValidContext(
             $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $this->selectedPeriode
+            $this->selectedTahunAjar
         );
 
         $assignments = $contextIsValid
-            ? $this->assignmentsForPeriodeContext(
+            ? $this->assignmentsForContext(
                 $this->selectedJenjang,
-                $this->selectedTahunAjar,
-                $this->selectedPeriode
+                $this->selectedTahunAjar
             )
-                ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_periode_akademik'])
+                ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
                 ->get()
             : collect();
 
         if ($contextIsValid && $this->jadwalId) {
-            $current = PenugasanGuru::with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_periode_akademik'])
+            $current = PenugasanGuru::with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
                 ->find($this->ms_penugasan_guru_id);
 
             if ($current && ! $assignments->contains('ms_penugasan_guru_id', $current->ms_penugasan_guru_id)) {

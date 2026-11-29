@@ -119,7 +119,7 @@
                             </div>
                         @else
                             <div class="alert alert-warning mb-0">
-                                Parameter akademik tidak valid. Tutup dan pilih ulang jenjang, tahun ajar, serta periode akademik.
+                                Parameter akademik tidak valid. Tutup dan pilih ulang jenjang serta tahun ajar.
                             </div>
                         @endif
                     </div>
