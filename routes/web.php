@@ -75,6 +75,7 @@ use App\Http\Controllers\SmartPassPresensiPegawai;
 // KEUANGAN
 use App\Http\Controllers\Keuangan\PenempatanSiswaController as KeuanganPenempatanSiswaController;
 use App\Http\Controllers\PenugasanGuruController;
+use App\Http\Controllers\PenugasanWaliKelasController;
 use App\Http\Controllers\PPDB\Auth\LoginController as AuthLoginController;
 use App\Http\Controllers\PPDB\Auth\RegisterController as PPDBRegisterController;
 use App\Http\Controllers\PPDB\PPDBOrangTuaController;
@@ -370,6 +371,9 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             Route::get('/pengaturan', [PPDBAdminController::class, 'pengaturan'])
                 ->name('pengaturan');
 
+            Route::get('/jadwal-kegiatan', [PPDBAdminController::class, 'jadwalKegiatan'])
+                ->name('jadwal-kegiatan');
+
             Route::get('/akses-petugas', [PPDBAdminController::class, 'aksesPetugas'])
                 ->middleware('peran:SUPERADMIN,ADMIN,PETUGAS_PPDB')
                 ->name('akses-petugas');
@@ -417,6 +421,9 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
             Route::get('/penugasan-guru', [PenugasanGuruController::class, 'index'])
                 ->name('penugasan-guru');
+
+            Route::get('/penugasan-wali-kelas', [PenugasanWaliKelasController::class, 'index'])
+                ->name('penugasan-wali-kelas');
 
             Route::get('/jadwal-mengajar', [JadwalMengajarController::class, 'index'])
                 ->name('jadwal-mengajar');

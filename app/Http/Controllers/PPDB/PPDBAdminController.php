@@ -149,6 +149,11 @@ class PPDBAdminController extends Controller
         return view('ppdb.admin.pengaturan');
     }
 
+    public function jadwalKegiatan()
+    {
+        return view('ppdb.admin.jadwal-kegiatan');
+    }
+
     public function aksesPetugas()
     {
         return view('ppdb.admin.akses-petugas');

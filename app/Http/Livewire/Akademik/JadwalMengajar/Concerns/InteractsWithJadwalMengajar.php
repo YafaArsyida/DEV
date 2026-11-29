@@ -2,16 +2,47 @@
 
 namespace App\Http\Livewire\Akademik\JadwalMengajar\Concerns;
 
-use App\Http\Livewire\Akademik\PenugasanGuru\Concerns\InteractsWithPenugasanGuru;
 use App\Models\JadwalMengajar;
+use App\Models\PenugasanGuru;
 use App\Models\PeriodeAkademik;
+use App\Models\TahunAjar;
 use App\Services\Akademik\JadwalMengajarConflictService;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 trait InteractsWithJadwalMengajar
 {
-    use InteractsWithPenugasanGuru;
+    protected function allowedJenjangIds(): array
+    {
+        return auth()->user()->ms_jenjang()
+            ->pluck('ms_jenjang.ms_jenjang_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    protected function hasValidContext($jenjangId, $tahunAjarId): bool
+    {
+        return $jenjangId
+            && in_array((int) $jenjangId, $this->allowedJenjangIds(), true)
+            && TahunAjar::query()
+                ->whereKey($tahunAjarId)
+                ->where('status', 'Aktif')
+                ->exists();
+    }
+
+    protected function assignmentsForContext($jenjangId, $tahunAjarId)
+    {
+        return PenugasanGuru::query()
+            ->whereHas('ms_pegawai', fn ($query) => $query->where('ms_jenjang_id', $jenjangId))
+            ->whereHas('ms_kelas', function ($query) use ($jenjangId, $tahunAjarId) {
+                $query->where('ms_jenjang_id', $jenjangId)
+                    ->where('ms_tahun_ajar_id', $tahunAjarId);
+            })
+            ->where(function ($query) use ($jenjangId) {
+                $query->whereNull('ms_mata_pelajaran_id')
+                    ->orWhereHas('ms_mata_pelajaran', fn ($related) => $related->where('ms_jenjang_id', $jenjangId));
+            });
+    }
 
     protected function hariOptions(): array
     {
@@ -42,7 +73,7 @@ trait InteractsWithJadwalMengajar
             return '';
         }
 
-        return strlen($time) === 5 ? $time . ':00' : $time;
+        return strlen($time) === 5 ? $time.':00' : $time;
     }
 
     protected function hasValidPeriodeContext($jenjangId, $tahunAjarId, $periodeId): bool
@@ -176,7 +207,7 @@ trait InteractsWithJadwalMengajar
 
         $slots = $schedules
             ->map(fn ($jadwal) => [
-                'key' => $jadwal->jam_mulai . '|' . $jadwal->jam_selesai,
+                'key' => $jadwal->jam_mulai.'|'.$jadwal->jam_selesai,
                 'mulai' => $jadwal->jam_mulai,
                 'selesai' => $jadwal->jam_selesai,
             ])
@@ -187,7 +218,7 @@ trait InteractsWithJadwalMengajar
         $matrix = [];
 
         foreach ($schedules as $jadwal) {
-            $matrix[$jadwal->jam_mulai . '|' . $jadwal->jam_selesai][$jadwal->hari][] = $jadwal;
+            $matrix[$jadwal->jam_mulai.'|'.$jadwal->jam_selesai][$jadwal->hari][] = $jadwal;
         }
 
         return [

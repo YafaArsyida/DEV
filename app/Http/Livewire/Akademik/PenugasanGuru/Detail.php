@@ -2,13 +2,11 @@
 
 namespace App\Http\Livewire\Akademik\PenugasanGuru;
 
-use App\Http\Livewire\Akademik\PenugasanGuru\Concerns\InteractsWithPenugasanGuru;
+use App\Models\PenugasanGuru;
 use Livewire\Component;
 
 class Detail extends Component
 {
-    use InteractsWithPenugasanGuru;
-
     public $selectedPenugasanGuruId = null;
 
     public $selectedJenjang = null;
@@ -19,9 +17,16 @@ class Detail extends Component
 
     public function loadDetailPenugasanGuru($id, $jenjang, $tahunAjar)
     {
-        $this->assertValidContext($jenjang, $tahunAjar);
-
-        $assignment = $this->assignmentsForContext($jenjang, $tahunAjar)->findOrFail($id);
+        $assignment = PenugasanGuru::query()
+            ->whereKey($id)
+            ->whereHas('ms_pegawai', function ($query) use ($jenjang) {
+                $query->where('ms_jenjang_id', $jenjang);
+            })
+            ->whereHas('ms_kelas', function ($query) use ($jenjang, $tahunAjar) {
+                $query->where('ms_jenjang_id', $jenjang)
+                    ->where('ms_tahun_ajar_id', $tahunAjar);
+            })
+            ->firstOrFail();
 
         $this->selectedPenugasanGuruId = $assignment->ms_penugasan_guru_id;
         $this->selectedJenjang = $jenjang;
@@ -31,12 +36,21 @@ class Detail extends Component
     public function render()
     {
         $penugasanDetail = null;
+
         $jumlahJadwal = 0;
 
         if ($this->selectedPenugasanGuruId) {
-            $penugasanDetail = $this->assignmentsForContext($this->selectedJenjang, $this->selectedTahunAjar)
+            $penugasanDetail = PenugasanGuru::query()
+                ->whereKey($this->selectedPenugasanGuruId)
+                ->whereHas('ms_pegawai', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang);
+                })
+                ->whereHas('ms_kelas', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang)
+                        ->where('ms_tahun_ajar_id', $this->selectedTahunAjar);
+                })
                 ->with(['ms_pegawai', 'ms_kelas.ms_jenjang', 'ms_kelas.ms_tahun_ajar', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
-                ->find($this->selectedPenugasanGuruId);
+                ->first();
 
             $jumlahJadwal = $penugasanDetail
                 ? $penugasanDetail->jadwal_mengajar()->count()

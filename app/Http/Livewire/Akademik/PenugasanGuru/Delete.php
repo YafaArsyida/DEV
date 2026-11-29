@@ -2,13 +2,12 @@
 
 namespace App\Http\Livewire\Akademik\PenugasanGuru;
 
-use App\Http\Livewire\Akademik\PenugasanGuru\Concerns\InteractsWithPenugasanGuru;
+use App\Models\PenugasanGuru;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Delete extends Component
 {
-    use InteractsWithPenugasanGuru;
-
     public $penugasanGuruId;
 
     public $namaGuru = '';
@@ -25,10 +24,17 @@ class Delete extends Component
 
     public function confirmDeletePenugasanGuru($id, $jenjang, $tahunAjar)
     {
-        $this->assertValidContext($jenjang, $tahunAjar);
-        $assignment = $this->assignmentsForContext($jenjang, $tahunAjar)
+        $assignment = PenugasanGuru::query()
+            ->whereKey($id)
+            ->whereHas('ms_pegawai', function ($query) use ($jenjang) {
+                $query->where('ms_jenjang_id', $jenjang);
+            })
+            ->whereHas('ms_kelas', function ($query) use ($jenjang, $tahunAjar) {
+                $query->where('ms_jenjang_id', $jenjang)
+                    ->where('ms_tahun_ajar_id', $tahunAjar);
+            })
             ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran'])
-            ->findOrFail($id);
+            ->firstOrFail();
 
         $this->penugasanGuruId = $assignment->ms_penugasan_guru_id;
         $this->selectedJenjang = $jenjang;
@@ -41,35 +47,69 @@ class Delete extends Component
     public function deletePenugasanGuru()
     {
         abort_unless($this->penugasanGuruId, 404);
-        $this->assertValidContext($this->selectedJenjang, $this->selectedTahunAjar);
 
-        $assignment = $this->assignmentsForContext($this->selectedJenjang, $this->selectedTahunAjar)
-            ->withCount('jadwal_mengajar')
-            ->findOrFail($this->penugasanGuruId);
+        DB::beginTransaction();
 
-        if ($assignment->jadwal_mengajar_count > 0) {
-            $this->dispatchBrowserEvent('alertify-error', [
-                'message' => 'Penugasan tidak dapat dihapus karena sudah memiliki jadwal mengajar.',
+        try {
+            $assignment = PenugasanGuru::query()
+                ->whereKey($this->penugasanGuruId)
+                ->whereHas('ms_pegawai', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang);
+                })
+                ->whereHas('ms_kelas', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang)
+                        ->where('ms_tahun_ajar_id', $this->selectedTahunAjar);
+                })
+                ->withCount('jadwal_mengajar')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $assignment) {
+                DB::rollBack();
+
+                $this->dispatchBrowserEvent('alertify-error', [
+                    'message' => 'Penugasan guru tidak ditemukan.',
+                ]);
+
+                return;
+            }
+
+            if ($assignment->jadwal_mengajar_count > 0) {
+                DB::rollBack();
+
+                $this->dispatchBrowserEvent('alertify-error', [
+                    'message' => 'Penugasan tidak dapat dihapus karena sudah memiliki jadwal mengajar.',
+                ]);
+
+                return;
+            }
+
+            $assignment->delete();
+
+            DB::commit();
+
+            $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalDeletePenugasanGuru']);
+            $this->dispatchBrowserEvent('alertify-success', [
+                'message' => 'Penugasan guru berhasil dihapus.',
             ]);
+            $this->reset([
+                'penugasanGuruId',
+                'namaGuru',
+                'namaKelas',
+                'namaMapel',
+                'selectedJenjang',
+                'selectedTahunAjar',
+            ]);
+            $this->emit('refreshPenugasanGurus');
+        } catch (\Throwable $e) {
+            DB::rollBack();
 
-            return;
+            report($e);
+
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => 'Penugasan guru gagal dihapus. Silakan coba kembali.',
+            ]);
         }
-
-        $assignment->delete();
-
-        $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalDeletePenugasanGuru']);
-        $this->dispatchBrowserEvent('alertify-success', [
-            'message' => 'Penugasan guru berhasil dihapus.',
-        ]);
-        $this->reset([
-            'penugasanGuruId',
-            'namaGuru',
-            'namaKelas',
-            'namaMapel',
-            'selectedJenjang',
-            'selectedTahunAjar',
-        ]);
-        $this->emit('refreshPenugasanGurus');
     }
 
     public function render()

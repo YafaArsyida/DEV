@@ -44,75 +44,92 @@
     <div id="scrollbar">
         <div class="container-fluid" style="max-width: 100%">
             <div id="two-column-menu"></div>
+            
             <ul class="navbar-nav" id="navbar-nav">
+
+                {{-- DASHBOARD --}}
                 <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.dashboard') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.dashboard') ? 'active' : '' }}">
-                        <i class="ri-dashboard-line"></i><span>Dashboard</span>
+                    <a href="{{ route('ppdb.admin.dashboard') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.dashboard') ? 'active' : '' }}">
+                        <i class="ri-dashboard-line"></i>
+                        <span>Dashboard</span>
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.pengaturan') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.pengaturan') ? 'active' : '' }}">
-                        <i class="mdi mdi-cog-outline"></i>
-                        <span>Pengaturan SPMB</span>
-                    </a>
+                {{-- MANAJEMEN PENDAFTAR --}}
+                <li class="menu-title">
+                    <span>MANAJEMEN PENDAFTAR</span>
                 </li>
 
-                @if (in_array(strtoupper(Auth::user()->peran ?? ''), ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true))
-                    <li class="nav-item">
-                        <a href="{{ route('ppdb.admin.akses-petugas') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.akses-petugas') ? 'active' : '' }}">
-                            <i class="mdi mdi-account-key-outline"></i>
-                            <span>Akses Petugas</span>
-                        </a>
-                    </li>
-                @endif
-
-                <li class="menu-title"><span>OPERASIONAL SPMB</span></li>
-
                 <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.pendaftar') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.pendaftar') ? 'active' : '' }}">
+                    <a href="{{ route('ppdb.admin.pendaftar') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.pendaftar') ? 'active' : '' }}">
                         <i class="mdi mdi-account-group-outline"></i>
                         <span>Semua Pendaftar</span>
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.verifikasi') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.verifikasi') ? 'active' : '' }}">
+                    <a href="{{ route('ppdb.admin.verifikasi') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.verifikasi') ? 'active' : '' }}">
                         <i class="mdi mdi-file-search-outline"></i>
-                        <span>
-                            Verifikasi
+                        <span>Verifikasi Data
                             <small class="d-block text-muted">Pemeriksaan data dan dokumen</small>
                         </span>
                     </a>
                 </li>
 
-                {{-- <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.pengumuman') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.pengumuman') ? 'active' : '' }}">
-                        <i class="mdi mdi-bullhorn-outline"></i>
-                        <span>
-                            Pengumuman
-                            <small class="d-block text-muted">Publikasi hasil seleksi</small>
-                        </span>
-                    </a>
-                </li> --}}
-
-                {{-- <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.daftar-ulang') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.daftar-ulang') ? 'active' : '' }}">
-                        <i class="mdi mdi-account-check-outline"></i>
-                        <span>
-                            Daftar Ulang
-                            <small class="d-block text-muted">Konfirmasi calon siswa diterima</small>
-                        </span>
-                    </a>
-                </li> --}}
+                {{-- LAPORAN --}}
+                <li class="menu-title">
+                    <span>LAPORAN</span>
+                </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('ppdb.admin.laporan') }}" class="nav-link menu-link {{ request()->routeIs('ppdb.admin.laporan') ? 'active' : '' }}">
+                    <a href="{{ route('ppdb.admin.laporan') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.laporan') ? 'active' : '' }}">
                         <i class="mdi mdi-chart-box-outline"></i>
-                        <span>Laporan</span>
+                        <span>Laporan SPMB</span>
                     </a>
                 </li>
+
+                {{-- PENGELOLAAN SISTEM --}}
+                <li class="menu-title">
+                    <span>PENGELOLAAN SISTEM</span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('ppdb.admin.pengaturan') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.pengaturan') ? 'active' : '' }}">
+                        <i class="mdi mdi-cog-outline"></i>
+                        <span>Pengaturan SPMB</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('ppdb.admin.jadwal-kegiatan') }}"
+                        class="nav-link menu-link {{ request()->routeIs('ppdb.admin.jadwal-kegiatan*') ? 'active' : '' }}">
+                        <i class="mdi mdi-calendar-clock-outline"></i>
+                        <span>
+                            Jadwal Kegiatan
+                            <small class="d-block text-muted">
+                                Timeline kegiatan SPMB
+                            </small>
+                        </span>
+                    </a>
+                </li>
+
+                @if (in_array(strtoupper(Auth::user()->peran ?? ''), ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true))
+                    <li class="nav-item">
+                        <a href="{{ route('ppdb.admin.akses-petugas') }}"
+                            class="nav-link menu-link {{ request()->routeIs('ppdb.admin.akses-petugas') ? 'active' : '' }}">
+                            <i class="mdi mdi-account-key-outline"></i>
+                            <span>Akses Petugas</span>
+                        </a>
+                    </li>
+                @endif
+
             </ul>
+
         </div>
     </div>
 

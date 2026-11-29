@@ -49,18 +49,18 @@ class Index extends Component
     public function render()
     {
         $kelass = KelasModel::query()
-        ->when($this->selectedJenjang, fn ($q) =>
-            $q->where('ms_jenjang_id', $this->selectedJenjang)
-        )
-        ->when($this->selectedTahunAjar, fn ($q) =>
-            $q->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
-        )
-        ->when($this->search, fn ($q) =>
-            $q->where('nama_kelas', 'like', '%' . $this->search . '%')
-        )
-        ->withCount('ms_penempatan_siswa')
-        ->latest('ms_kelas_id') // optional sorting
-        ->paginate(12);
+            ->when($this->selectedJenjang, fn ($q) =>
+                $q->where('ms_jenjang_id', $this->selectedJenjang)
+            )
+            ->when($this->selectedTahunAjar, fn ($q) =>
+                $q->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
+            )
+            ->when($this->search, fn ($q) =>
+                $q->where('nama_kelas', 'like', '%' . $this->search . '%')
+            )
+            ->withCount('ms_penempatan_siswa')
+            ->latest('ms_kelas_id') // optional sorting
+            ->paginate(12);
 
         // Calculate stats
         $totalKelas = KelasModel::query()

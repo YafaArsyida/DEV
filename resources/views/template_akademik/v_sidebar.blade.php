@@ -182,8 +182,8 @@
 
                 {{-- WALI KELAS --}}
                 <li class="nav-item">
-                    <a href="{{ route('akademik.penugasan-guru') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akademik.penugasan-guru') ? 'active' : '' }}">
+                    <a href="{{ route('akademik.penugasan-wali-kelas') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akademik.penugasan-wali-kelas') ? 'active' : '' }}">
                         <i class="mdi mdi-account-star-outline"></i>
                         <span data-key="t-wali-kelas">
                             Penugasan Wali Kelas
