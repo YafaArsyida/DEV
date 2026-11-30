@@ -9,7 +9,7 @@
                 </div>
                 <h5 class="mt-2">Pilih Parameter Akademik</h5>
                 <p class="text-muted mb-0">
-                    Pilih jenjang dan tahun ajar yang valid serta dapat diakses untuk melihat jadwal mengajar.
+                    Pilih jenjang dan tahun ajar yang valid serta dapat diakses untuk menyusun jadwal mengajar.
                 </p>
             </div>
         </div>
@@ -77,7 +77,7 @@
                             </div>
                         </div>
                         <div>
-                            <h5 class="fw-bold mb-1">Pengaturan Jadwal Mengajar</h5>
+                            <h5 class="fw-bold mb-1">Jadwal Mingguan</h5>
                             <small class="text-muted">
                                 {{ $namaJenjang ?: '-' }}
                                 <span class="text-muted mx-1">/</span>{{ $namaTahunAjar ?: '-' }}
@@ -85,10 +85,10 @@
                         </div>
                     </div>
 
-                    @if ($canManage)
+                    @if ($canManage && $modeTampilan === 'kelas' && $selectedKelas)
                         <button type="button" class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2"
                             data-bs-toggle="modal" data-bs-target="#ModalAddJadwal"
-                            wire:click.prevent="$emit('showCreateJadwal', {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }})">
+                            wire:click.prevent="$emit('showCreateJadwal', {{ (int) $selectedJenjang }}, {{ (int) $selectedTahunAjar }}, {{ (int) $selectedKelas }})">
                             <i class="ri-add-line"></i>
                             <span>Tambah Jadwal</span>
                         </button>
@@ -121,28 +121,30 @@
 
                 <div class="row g-3 align-items-end">
                     @if ($modeTampilan === 'kelas')
-                        <div class="col-xl-3 col-md-6">
+                        <div class="col-xl-4 col-md-6">
                             <label class="form-label small text-muted text-uppercase fw-medium mb-2">Kelas</label>
                             <select wire:model="selectedKelas" class="form-select">
-                                <option value="">Semua Kelas</option>
+                                <option value="">Pilih kelas</option>
                                 @foreach ($classOptions as $class)
                                     <option value="{{ $class->ms_kelas_id }}">{{ $class->nama_kelas }}</option>
                                 @endforeach
                             </select>
                         </div>
                     @elseif ($modeTampilan === 'guru')
-                        <div class="col-xl-3 col-md-6">
+                        <div class="col-xl-4 col-md-6">
                             <label class="form-label small text-muted text-uppercase fw-medium mb-2">Guru</label>
                             <select wire:model="selectedGuru" class="form-select">
                                 <option value="">Semua Guru</option>
                                 @foreach ($teacherOptions as $teacher)
-                                    <option value="{{ $teacher->ms_pegawai_id }}">{{ $teacher->nama_pegawai }}</option>
+                                    <option value="{{ $teacher->ms_pegawai_id }}">
+                                        {{ $teacher->nama_pegawai }}{{ $teacher->nip ? ' - ' . $teacher->nip : '' }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
                     @endif
 
-                    <div class="{{ $modeTampilan === 'semua' ? 'col-xl-7' : 'col-xl-5' }} col-md-6">
+                    <div class="{{ $modeTampilan === 'semua' ? 'col-xl-8' : 'col-xl-6' }} col-md-6">
                         <label for="searchJadwal" class="form-label small text-muted text-uppercase fw-medium mb-2">Pencarian</label>
                         <div class="search-box">
                             <input type="search" id="searchJadwal" class="form-control search"
@@ -187,10 +189,17 @@
             <div class="card-header bg-white border-bottom py-3 px-3 px-lg-4">
                 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
                     <div>
-                        <h5 class="fw-bold mb-1">Jadwal Mingguan</h5>
+                        <h5 class="fw-bold mb-1">
+                            @if ($modeTampilan === 'kelas' && $selectedClass)
+                                Jadwal {{ $selectedClass->nama_kelas }}
+                            @elseif ($modeTampilan === 'guru' && $selectedGuru)
+                                Jadwal Guru Terpilih
+                            @else
+                                Jadwal Mingguan
+                            @endif
+                        </h5>
                         <p class="text-muted small mb-0">
-                            Menampilkan {{ $totalFiltered }} jadwal sesuai filter.
-                            Klik kartu jadwal untuk melihat detail.
+                            Menampilkan {{ $totalFiltered }} jadwal. Klik kartu jadwal untuk melihat detail.
                         </p>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -213,15 +222,33 @@
             </div>
 
             <div class="card-body p-3 p-lg-4">
-                @include('livewire.akademik.jadwal-mengajar._matrix', [
-                    'clickable' => true,
-                    'showTeacher' => $modeTampilan !== 'guru',
-                ])
+                @if ($modeTampilan === 'kelas' && ! $selectedKelas)
+                    <div class="text-center py-5">
+                        <div class="avatar-md mx-auto mb-3">
+                            <span class="avatar-title rounded-circle bg-primary-subtle text-primary fs-24">
+                                <i class="ri-building-line"></i>
+                            </span>
+                        </div>
+                        <h5 class="mt-2">Pilih Kelas</h5>
+                        <p class="text-muted mb-0">Pilih kelas pada pengaturan di atas untuk menampilkan jadwal mingguan.</p>
+                    </div>
+                @else
+                    @include('livewire.akademik.jadwal-mengajar._matrix', [
+                        'clickable' => true,
+                        'showTeacher' => $modeTampilan !== 'guru',
+                        'conflictIds' => $conflictIds,
+                        'emptyClickable' => $canManage && $modeTampilan === 'kelas' && $selectedKelas,
+                        'contextJenjang' => $selectedJenjang,
+                        'contextTahunAjar' => $selectedTahunAjar,
+                        'contextKelas' => $selectedKelas,
+                    ])
+                @endif
 
                 <div class="border-top pt-3 mt-3">
-                    <div class="d-flex align-items-center gap-2 text-muted small">
-                        <i class="ri-information-line fs-16"></i>
-                        <span>Jadwal divalidasi terhadap bentrok guru, bentrok kelas, waktu, dan rentang tanggal.</span>
+                    <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+                        <span><i class="ri-information-line fs-16 me-1"></i>Jadwal divalidasi terhadap bentrok guru, bentrok kelas, waktu, dan rentang tanggal.</span>
+                        <span><i class="ri-checkbox-blank-circle-line fs-16 me-1"></i>Kosong menandakan slot yang belum terisi.</span>
+                        <span class="text-danger"><i class="ri-error-warning-line fs-16 me-1"></i>Bentrok menandakan jadwal yang perlu diperiksa.</span>
                     </div>
                 </div>
             </div>
@@ -251,6 +278,13 @@
                     </div>
 
                     <div class="modal-body p-3 p-lg-4">
+                        @if ($detailId && in_array($detailId, $conflictIds, true))
+                            <div class="alert alert-danger d-flex align-items-start gap-2">
+                                <i class="ri-error-warning-line fs-18 mt-1"></i>
+                                <div class="small">Jadwal ini terindikasi bentrok dengan jadwal lain. Periksa guru, kelas, hari, dan jam.</div>
+                            </div>
+                        @endif
+
                         <div class="mb-4">
                             <div class="text-muted small text-uppercase fw-medium mb-2">Mata Pelajaran</div>
                             <h5 class="fw-bold text-dark mb-0">{{ $detail['mapel'] ?? '-' }}</h5>

@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Akademik\JadwalMengajar;
 
 use App\Http\Livewire\Akademik\JadwalMengajar\Concerns\InteractsWithJadwalMengajar;
 use App\Models\Jenjang;
+use App\Models\Kelas;
 use App\Models\TahunAjar;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -52,6 +53,10 @@ class Index extends Component
             : '';
 
         $this->resetFilter();
+
+        if ($this->modeTampilan === 'kelas') {
+            $this->selectedKelas = $this->defaultClassId();
+        }
     }
 
     public function setModeTampilan($mode)
@@ -64,6 +69,10 @@ class Index extends Component
         $this->selectedKelas = null;
         $this->selectedGuru = null;
         $this->search = '';
+
+        if ($mode === 'kelas') {
+            $this->selectedKelas = $this->defaultClassId();
+        }
     }
 
     public function setHari($hari)
@@ -142,19 +151,13 @@ class Index extends Component
         $schedules = $this->applyFilters($contextSchedules);
         $matrixData = $this->matrixData($schedules, (string) $this->selectedHari);
 
-        $teacherOptions = $contextSchedules
-            ->map(fn ($jadwal) => $jadwal->ms_penugasan_guru?->ms_pegawai)
-            ->filter()
-            ->unique('ms_pegawai_id')
-            ->sortBy('nama_pegawai')
-            ->values();
+        $classOptions = $hasParameters
+            ? $this->classOptionsForContext($this->selectedJenjang, $this->selectedTahunAjar)
+            : collect();
 
-        $classOptions = $contextSchedules
-            ->map(fn ($jadwal) => $jadwal->ms_penugasan_guru?->ms_kelas)
-            ->filter()
-            ->unique('ms_kelas_id')
-            ->sortBy('nama_kelas')
-            ->values();
+        $teacherOptions = $hasParameters
+            ? $this->teacherOptionsForContext($this->selectedJenjang)
+            : collect();
 
         $canManage = in_array(
             strtoupper(trim(auth()->user()->peran ?? '')),
@@ -162,18 +165,40 @@ class Index extends Component
             true
         );
 
+        $selectedClass = $this->selectedKelas
+            ? $classOptions->firstWhere('ms_kelas_id', (int) $this->selectedKelas)
+            : null;
+
         return view('livewire.akademik.jadwal-mengajar.index', [
             'hasParameters' => $hasParameters,
             'summary' => $this->summarizeSchedules($contextSchedules),
             'teacherOptions' => $teacherOptions,
             'classOptions' => $classOptions,
+            'selectedClass' => $selectedClass,
             'days' => $matrixData['days'],
             'slots' => $matrixData['slots'],
             'matrix' => $matrixData['matrix'],
+            'conflictIds' => $this->conflictingScheduleIds($schedules),
             'totalFiltered' => $schedules->count(),
             'hariOptions' => $this->hariOptions(),
             'canManage' => $canManage,
         ]);
+    }
+
+    private function defaultClassId(): ?int
+    {
+        if (! $this->hasValidContext($this->selectedJenjang, $this->selectedTahunAjar)) {
+            return null;
+        }
+
+        $id = Kelas::query()
+            ->where('ms_jenjang_id', $this->selectedJenjang)
+            ->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
+            ->orderBy('urutan')
+            ->orderBy('nama_kelas')
+            ->value('ms_kelas_id');
+
+        return $id ? (int) $id : null;
     }
 
     private function applyFilters(Collection $schedules): Collection

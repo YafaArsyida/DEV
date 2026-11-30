@@ -72,7 +72,7 @@ class Delete extends Component
             $this->selectedTahunAjar
         )->findOrFail($this->jadwalId);
 
-        $jadwal->delete();
+        $this->jadwalService()->delete($jadwal);
 
         $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalDeleteJadwal']);
         $this->dispatchBrowserEvent('alertify-success', [

@@ -3,8 +3,10 @@
 namespace App\Http\Livewire\Akademik\JadwalMengajar;
 
 use App\Http\Livewire\Akademik\JadwalMengajar\Concerns\InteractsWithJadwalMengajar;
-use App\Models\PenugasanGuru;
+use App\Models\Kelas;
+use App\Models\TahunAjar;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Edit extends Component
@@ -17,7 +19,11 @@ class Edit extends Component
 
     public $selectedTahunAjar = null;
 
-    public $ms_penugasan_guru_id = '';
+    public $kelasId = null;
+
+    public $ms_mata_pelajaran_id = '';
+
+    public $ms_pegawai_id = '';
 
     public $hari = 'SENIN';
 
@@ -25,22 +31,16 @@ class Edit extends Component
 
     public $jam_selesai = '';
 
-    public $tanggal_mulai = '';
-
-    public $tanggal_selesai = '';
-
-    public $status = 'AKTIF';
-
-    public $deskripsi = '';
-
     protected $listeners = [
         'parameterUpdated' => 'updateParameters',
         'loadJadwal' => 'loadJadwal',
     ];
 
     protected $messages = [
-        'ms_penugasan_guru_id.required' => 'Pilih penugasan guru.',
-        'ms_penugasan_guru_id.exists' => 'Penugasan guru tidak ditemukan.',
+        'ms_mata_pelajaran_id.required' => 'Pilih mata pelajaran.',
+        'ms_mata_pelajaran_id.exists' => 'Mata pelajaran tidak ditemukan.',
+        'ms_pegawai_id.required' => 'Pilih guru pengampu.',
+        'ms_pegawai_id.exists' => 'Guru tidak ditemukan.',
         'hari.required' => 'Pilih hari.',
         'hari.in' => 'Hari tidak valid.',
         'jam_mulai.required' => 'Jam mulai wajib diisi.',
@@ -48,13 +48,6 @@ class Edit extends Component
         'jam_selesai.required' => 'Jam selesai wajib diisi.',
         'jam_selesai.date_format' => 'Format jam selesai tidak valid.',
         'jam_selesai.after' => 'Jam selesai harus lebih besar dari jam mulai.',
-        'tanggal_mulai.required' => 'Tanggal mulai wajib diisi.',
-        'tanggal_mulai.date' => 'Format tanggal mulai tidak valid.',
-        'tanggal_selesai.required' => 'Tanggal selesai wajib diisi.',
-        'tanggal_selesai.date' => 'Format tanggal selesai tidak valid.',
-        'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh lebih kecil dari tanggal mulai.',
-        'status.in' => 'Status jadwal tidak valid.',
-        'deskripsi.max' => 'Keterangan maksimal 1000 karakter.',
     ];
 
     public function updateParameters($jenjangId = null, $tahunAjarId = null)
@@ -79,39 +72,40 @@ class Edit extends Component
             $this->selectedTahunAjar
         )->with($this->jadwalRelations())->findOrFail($id);
 
+        $assignment = $jadwal->ms_penugasan_guru;
+
         $this->jadwalId = $jadwal->ej_jadwal_mengajar_id;
-        $this->ms_penugasan_guru_id = $jadwal->ms_penugasan_guru_id;
+        $this->kelasId = $assignment?->ms_kelas_id;
+        $this->ms_mata_pelajaran_id = $assignment?->ms_mata_pelajaran_id ?? '';
+        $this->ms_pegawai_id = $assignment?->ms_pegawai_id ?? '';
         $this->hari = $jadwal->hari;
         $this->jam_mulai = $this->formatTime($jadwal->jam_mulai);
         $this->jam_selesai = $this->formatTime($jadwal->jam_selesai);
-        $this->tanggal_mulai = $jadwal->tanggal_mulai?->format('Y-m-d') ?? '';
-        $this->tanggal_selesai = $jadwal->tanggal_selesai?->format('Y-m-d') ?? '';
-        $this->status = $jadwal->status;
-        $this->deskripsi = $jadwal->deskripsi ?? '';
     }
 
     protected function rules(): array
     {
         return [
-            'ms_penugasan_guru_id' => [
+            'ms_mata_pelajaran_id' => [
                 'required',
                 'integer',
-                Rule::exists('ms_penugasan_guru', 'ms_penugasan_guru_id')->whereNull('deleted_at'),
+                Rule::exists('ms_mata_pelajaran', 'ms_mata_pelajaran_id')->whereNull('deleted_at'),
+            ],
+            'ms_pegawai_id' => [
+                'required',
+                'integer',
+                Rule::exists('ms_pegawai', 'ms_pegawai_id')->whereNull('deleted_at'),
             ],
             'hari' => ['required', Rule::in(array_keys($this->hariOptions()))],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
-            'tanggal_mulai' => ['required', 'date'],
-            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
-            'status' => ['required', Rule::in(['AKTIF', 'NONAKTIF'])],
-            'deskripsi' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
     public function updateJadwal()
     {
         $this->authorizeManage();
-        abort_unless($this->jadwalId, 404);
+        abort_unless($this->jadwalId && $this->kelasId, 404);
 
         $validated = $this->validate();
         $this->assertValidContext($this->selectedJenjang, $this->selectedTahunAjar);
@@ -121,44 +115,30 @@ class Edit extends Component
             $this->selectedTahunAjar
         )->findOrFail($this->jadwalId);
 
-        $keepAssignment = (int) $jadwal->ms_penugasan_guru_id === (int) $validated['ms_penugasan_guru_id'];
+        try {
+            $this->jadwalService()->update($jadwal, [
+                'jenjang_id' => (int) $this->selectedJenjang,
+                'tahun_ajar_id' => (int) $this->selectedTahunAjar,
+                'kelas_id' => (int) $this->kelasId,
+                'mata_pelajaran_id' => (int) $validated['ms_mata_pelajaran_id'],
+                'pegawai_id' => (int) $validated['ms_pegawai_id'],
+                'hari' => $validated['hari'],
+                'jam_mulai' => $validated['jam_mulai'],
+                'jam_selesai' => $validated['jam_selesai'],
+            ]);
+        } catch (ValidationException $exception) {
+            $this->handleValidationException($exception);
 
-        $assignment = $this->resolveAssignment(
-            $this->selectedJenjang,
-            $this->selectedTahunAjar,
-            $validated['ms_penugasan_guru_id'],
-            ! $keepAssignment
-        );
+            return;
+        } catch (\Throwable $exception) {
+            report($exception);
 
-        if (! $assignment) {
-            $this->addError('ms_penugasan_guru_id', 'Penugasan tidak ditemukan, tidak aktif, atau tidak sesuai parameter akademik.');
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => 'Jadwal gagal diperbarui. Silakan coba kembali.',
+            ]);
 
             return;
         }
-
-        $conflicts = $this->conflictService()->detect($assignment, $validated, $jadwal->ej_jadwal_mengajar_id);
-
-        if ($conflicts['teacher'] || $conflicts['class']) {
-            $message = $conflicts['teacher']
-                ? $this->conflictService()->describe($conflicts['teacher'], 'teacher')
-                : $this->conflictService()->describe($conflicts['class'], 'class');
-
-            $this->addError('jadwal', $message);
-            $this->dispatchBrowserEvent('alertify-error', ['message' => $message]);
-
-            return;
-        }
-
-        $jadwal->update([
-            'ms_penugasan_guru_id' => $validated['ms_penugasan_guru_id'],
-            'hari' => $validated['hari'],
-            'jam_mulai' => $this->normalizeTime($validated['jam_mulai']),
-            'jam_selesai' => $this->normalizeTime($validated['jam_selesai']),
-            'tanggal_mulai' => $validated['tanggal_mulai'],
-            'tanggal_selesai' => $validated['tanggal_selesai'],
-            'status' => $validated['status'],
-            'deskripsi' => $validated['deskripsi'] ?? null,
-        ]);
 
         $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalEditJadwal']);
         $this->dispatchBrowserEvent('alertify-success', [
@@ -174,32 +154,41 @@ class Edit extends Component
             $this->selectedTahunAjar
         );
 
-        $assignments = $contextIsValid
-            ? $this->assignmentsForContext(
-                $this->selectedJenjang,
-                $this->selectedTahunAjar
-            )
-                ->with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
-                ->get()
+        $subjects = $contextIsValid
+            ? $this->subjectOptionsForContext($this->selectedJenjang)
             : collect();
 
-        if ($contextIsValid && $this->jadwalId) {
-            $current = PenugasanGuru::with(['ms_pegawai', 'ms_kelas', 'ms_mata_pelajaran', 'ms_tahun_ajar'])
-                ->find($this->ms_penugasan_guru_id);
+        $teachers = $contextIsValid
+            ? $this->teacherOptionsForContext($this->selectedJenjang)
+            : collect();
 
-            if ($current && ! $assignments->contains('ms_penugasan_guru_id', $current->ms_penugasan_guru_id)) {
-                $assignments->prepend($current);
-            }
-        }
+        $kelas = $this->kelasId ? Kelas::find($this->kelasId) : null;
 
-        $assignments = $assignments
-            ->sortBy(fn ($assignment) => $assignment->ms_pegawai?->nama_pegawai ?? '')
-            ->values();
+        $tahunAjar = $this->selectedTahunAjar
+            ? TahunAjar::find($this->selectedTahunAjar)
+            : null;
 
         return view('livewire.akademik.jadwal-mengajar.edit', [
             'contextIsValid' => $contextIsValid,
-            'assignments' => $assignments,
+            'subjects' => $subjects,
+            'teachers' => $teachers,
+            'kelas' => $kelas,
+            'tahunAjar' => $tahunAjar,
             'hariOptions' => $this->hariOptions(),
         ]);
+    }
+
+    private function handleValidationException(ValidationException $exception): void
+    {
+        $messages = $exception->errors();
+        $first = collect($messages)->flatten()->first() ?? 'Jadwal gagal diperbarui.';
+
+        foreach ($messages as $key => $items) {
+            foreach ($items as $message) {
+                $this->addError($key, $message);
+            }
+        }
+
+        $this->dispatchBrowserEvent('alertify-error', ['message' => $first]);
     }
 }
