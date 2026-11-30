@@ -44,294 +44,188 @@
 
     <div id="scrollbar">
         <div class="container-fluid" style="max-width: 100%">
-
-            <div id="two-column-menu">
-            </div>
+            <div id="two-column-menu"></div>
             <ul class="navbar-nav" id="navbar-nav">
-                @php
-                    $peran = auth()->check() ? auth()->user()->peran : null;
-                @endphp
+
                 {{-- DASHBOARD --}}
                 <li class="nav-item">
-
                     <a href="{{ route('akademik.dashboard') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.dashboard') ? 'active' : '' }}">
-
                         <i class="mdi mdi-speedometer"></i>
-
-                        <span data-key="t-dashboard">
-                            Dashboard
-                        </span>
-
+                        <span data-key="t-dashboard">Dashboard</span>
                     </a>
-
                 </li>
 
-
-                {{-- Master --}}
+                {{-- MASTER AKADEMIK --}}
                 <li class="menu-title">
-                    <span data-key="t-akademik">
-                        Master
-                    </span>
+                    <span>Master Akademik</span>
                 </li>
 
-                {{-- JENJANG --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.jenjang') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.jenjang') ? 'active' : '' }}">
                         <i class="mdi mdi-school-outline"></i>
-                        <span data-key="t-jenjang">
-                            Jenjang
-                        </span>
+                        <span>Jenjang</span>
                     </a>
                 </li>
 
-                {{-- TAHUN AJARAN --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.tahun-ajaran') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.tahun-ajaran') ? 'active' : '' }}">
                         <i class="mdi mdi-calendar-outline"></i>
-                        <span data-key="t-tahun-ajaran">
-                            Tahun Ajaran
-                        </span>
+                        <span>Tahun Ajaran</span>
                     </a>
                 </li>
 
-                {{-- SEMESTER / PERIODE AKADEMIK --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.semester') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.semester') ? 'active' : '' }}">
                         <i class="mdi mdi-calendar-range-outline"></i>
-                        <span data-key="t-semester">
-                            Semester / Periode
-                        </span>
+                        <span>Semester / Periode</span>
                     </a>
                 </li>
 
-                {{-- KELAS --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.kelas') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.kelas') ? 'active' : '' }}">
                         <i class="mdi mdi-home-outline"></i>
-                        <span data-key="t-kelas">
-                            Kelas
-                        </span>
+                        <span>Kelas</span>
                     </a>
                 </li>
 
-                {{-- Mata Pelajaran --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.mata-pelajaran') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.mata-pelajaran') ? 'active' : '' }}">
                         <i class="mdi mdi-book-open-outline"></i>
-                        <span data-key="t-mata-pelajaran">
-                            Mata Pelajaran
-                        </span>
+                        <span>Mata Pelajaran</span>
                     </a>
                 </li>
 
-                {{-- SISWA --}}
+
+                {{-- DATA POKOK --}}
+                <li class="menu-title">
+                    <span>Data Pokok</span>
+                </li>
+
                 <li class="nav-item">
                     <a href="{{ route('akademik.siswa') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.siswa') ? 'active' : '' }}">
                         <i class="mdi mdi-account-school-outline"></i>
-                        <span data-key="t-siswa">
-                            Siswa
-                        </span>
+                        <span>Siswa</span>
                     </a>
                 </li>
 
-                {{-- PENEMPATAN SISWA --}}
-                <li class="nav-item">
-                    <a href="{{ route('akademik.penempatan-siswa') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akademik.penempatan-siswa') ? 'active' : '' }}">
-                        <i class="mdi mdi-google-classroom"></i>
-                        <span data-key="t-penempatan">
-                            Penempatan Siswa
-                        </span>
-                    </a>
-                </li>
-
-                {{-- Guru & Pengajar --}}
-                <li class="menu-title">
-                    <span data-key="t-akademik">
-                        Guru & Pengajar
-                    </span>
-                </li>
-                {{-- DATA GURU --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.data-guru') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.data-guru') ? 'active' : '' }}">
                         <i class="mdi mdi-account-tie-outline"></i>
-                        <span data-key="t-data-guru">
-                            Data Guru
-                        </span>
+                        <span>Data Guru</span>
                     </a>
                 </li>
 
-                {{-- PENGAMPU MATA PELAJARAN --}}
+
+                {{-- PENGELOLAAN KELAS --}}
+                <li class="menu-title">
+                    <span>Pengelolaan Kelas</span>
+                </li>
+
                 <li class="nav-item">
-                    <a href="{{ route('akademik.penugasan-guru') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akademik.penugasan-guru') ? 'active' : '' }}">
-                        <i class="mdi mdi-book-account-outline"></i>
-                        <span data-key="t-pengampu-mata-pelajaran">
-                            Penugasan Guru
-                        </span>
+                    <a href="{{ route('akademik.penempatan-siswa') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akademik.penempatan-siswa') ? 'active' : '' }}">
+                        <i class="mdi mdi-google-classroom"></i>
+                        <span>Penempatan Siswa</span>
                     </a>
                 </li>
 
-                {{-- WALI KELAS --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.penugasan-wali-kelas') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.penugasan-wali-kelas') ? 'active' : '' }}">
                         <i class="mdi mdi-account-star-outline"></i>
-                        <span data-key="t-wali-kelas">
-                            Penugasan Wali Kelas
-                        </span>
+                        <span>Penugasan Wali Kelas</span>
                     </a>
                 </li>
 
-                {{-- EKSTRAKURIKULER --}}
+
+                {{-- PEMBELAJARAN --}}
                 <li class="menu-title">
-                    <span data-key="t-ekstrakurikuler">
-                        Ekstrakurikuler
-                    </span>
+                    <span>Pembelajaran</span>
                 </li>
 
-                {{-- DATA EKSTRAKURIKULER --}}
-                <li class="nav-item">
-                    <a href="{{ route('akademik.ekstrakurikuler') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akademik.ekstrakurikuler') ? 'active' : '' }}">
-                        <i class="mdi mdi-run"></i>
-                        <span data-key="t-data-ekstrakurikuler">
-                            Data Ekstrakurikuler
-                        </span>
-                    </a>
-                </li>
-
-                {{-- PENEMPATAN SISWA --}}
-                <li class="nav-item">
-                     <a href="{{ route('akademik.penempatan-ekstrakurikuler') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akademik.penempatan-ekstrakurikuler') ? 'active' : '' }}">
-                        <i class="mdi mdi-account-multiple-plus-outline"></i>
-                        <span data-key="t-penempatan-ekstrakurikuler">
-                            Penempatan Ekstrakurikuler
-                        </span>
-                    </a>
-                </li>
-
-                {{-- KEGIATAN --}}
-                <li class="nav-item">
-                    <a href="javascript:void(0);"
-                        class="nav-link menu-link">
-                        <i class="mdi mdi-calendar-check-outline"></i>
-                        <span data-key="t-kegiatan-ekstrakurikuler">
-                            Kegiatan
-                        </span>
-                    </a>
-                </li>
-
-                {{-- KEHADIRAN --}}
-                <li class="nav-item">
-                    <a href="javascript:void(0);"
-                        class="nav-link menu-link">
-                        <i class="mdi mdi-clipboard-check-outline"></i>
-                        <span data-key="t-kehadiran-ekstrakurikuler">
-                            Kehadiran
-                        </span>
-                    </a>
-                </li>
-
-                {{-- PENILAIAN --}}
-                <li class="nav-item">
-                    <a href="javascript:void(0);"
-                        class="nav-link menu-link">
-                        <i class="mdi mdi-star-check-outline"></i>
-                        <span data-key="t-penilaian-ekstrakurikuler">
-                            Penilaian
-                        </span>
-                    </a>
-                </li>
-                {{-- MATA PELAJARAN --}}
-                <li class="menu-title">
-                    <span data-key="t-mata-pelajaran">
-                        Mata Pelajaran
-                    </span>
-                </li>
-
-                {{-- PENGAMPU GURU --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.penugasan-guru') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.penugasan-guru') ? 'active' : '' }}">
-                        <i class="mdi mdi-account-tie-outline"></i>
-                        <span data-key="t-pengampu-guru">
-                            Pengampu Guru
-                        </span>
+                        <i class="mdi mdi-book-account-outline"></i>
+                        <span>Penugasan Guru</span>
                     </a>
                 </li>
 
-                {{-- JADWAL --}}
                 <li class="nav-item">
                     <a href="{{ route('akademik.jadwal-mengajar') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.jadwal-mengajar') ? 'active' : '' }}">
                         <i class="mdi mdi-calendar-clock-outline"></i>
-                        <span data-key="t-jadwal">
-                            Jadwal Mengajar
-                        </span>
+                        <span>Jadwal Mengajar</span>
                     </a>
                 </li>
 
-                {{-- NILAI --}}
+
+                {{-- EKSTRAKURIKULER --}}
+                <li class="menu-title">
+                    <span>Ekstrakurikuler</span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akademik.ekstrakurikuler') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akademik.ekstrakurikuler') ? 'active' : '' }}">
+                        <i class="mdi mdi-run"></i>
+                        <span>Data Ekstrakurikuler</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akademik.penempatan-ekstrakurikuler') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akademik.penempatan-ekstrakurikuler') ? 'active' : '' }}">
+                        <i class="mdi mdi-account-multiple-plus-outline"></i>
+                        <span>Penempatan Ekstrakurikuler</span>
+                    </a>
+                </li>
+
+
+                {{-- PENILAIAN DAN RAPOR --}}
+                <li class="menu-title">
+                    <span>Penilaian & Rapor</span>
+                </li>
+
                 <li class="nav-item">
                     <a href="{{ route('akademik.penilaian-akademik') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.penilaian-akademik') ? 'active' : '' }}">
                         <i class="mdi mdi-clipboard-text-outline"></i>
-                        <span data-key="t-nilai">
-                            Nilai
-                        </span>
+                        <span>Penilaian</span>
                     </a>
                 </li>
 
-                {{-- RAPOR --}}
                 <li class="nav-item">
-                    <a href="javascript:void(0);"
-                        class="nav-link menu-link">
+                    <a href="javascript:void(0);" class="nav-link menu-link">
                         <i class="mdi mdi-file-document-edit-outline"></i>
-                        <span data-key="t-rapor">
-                            Rapor
-                        </span>
+                        <span>Rapor</span>
                     </a>
                 </li>
 
-                {{-- LAPORAN AKADEMIK --}}
-                <li class="nav-item">
-                    <a href="javascript:void(0);"
-                        class="nav-link menu-link">
-                        <i class="mdi mdi-chart-box-outline"></i>
-                        <span data-key="t-laporan-akademik">
-                            Laporan Akademik
-                        </span>
-                    </a>
-                </li>
+
                 {{-- LAPORAN --}}
                 <li class="menu-title">
-                    <span data-key="t-laporan">
-                        Laporan
-                    </span>
+                    <span>Laporan</span>
                 </li>
 
                 <li class="nav-item">
                     <a href="{{ route('akademik.laporan') }}"
                         class="nav-link menu-link {{ request()->routeIs('akademik.laporan') ? 'active' : '' }}">
                         <i class="mdi mdi-file-chart-outline"></i>
-                        <span data-key="t-laporan-akademik">
-                            Laporan Akademik
-                        </span>
+                        <span>Laporan Akademik</span>
                     </a>
                 </li>
-    
-                {{-- @endif --}}
+
             </ul>
+
         </div>
         <!-- Sidebar -->
     </div>
