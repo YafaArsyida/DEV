@@ -100,7 +100,7 @@
                                                 class="btn btn-sm btn-outline-primary" title="Lihat mutasi">
                                                 <i class="ri-list-check-2"></i>
                                             </a>
-                                            <a href="{{ route('akuntansi.buku-besar.index') }}"
+                                            <a href="{{ route('akuntansi.laporan.buku-besar') }}"
                                                 class="btn btn-sm btn-outline-info" title="Lihat buku besar">
                                                 <i class="ri-book-open-line"></i>
                                             </a>

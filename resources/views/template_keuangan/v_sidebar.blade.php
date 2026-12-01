@@ -43,13 +43,6 @@
                     {{-- @if ($peran === 'tata usaha' || $peran === 'superadmin') --}}
                     <li class="menu-title"><span data-key="t-administrasi">Administrasi</span></li>
 
-                    <li class="nav-item">
-                        <a href="{{ route('keuangan.akuntansi.konfigurasi') }}"
-                        class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.konfigurasi') ? 'active' : '' }}">
-                            <i class="mdi mdi-calculator-variant-outline"></i>
-                            <span data-key="t-kelas-siswa">Konfigurasi Akuntansi</span>
-                        </a>
-                    </li>
                     <!-- Single Menus -->
                     <li class="nav-item">
                         <a href="{{ route('keuangan.administrasi.penempatan-siswa') }}"
@@ -271,64 +264,6 @@
                             </ul>
                         </div>
                     </li>     
-                    <li class="nav-item">
-                        <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.pendapatan') ? 'active' : '' }}"
-                            href="{{ route('keuangan.akuntansi.laporan.pendapatan') }}">
-                            <i class="mdi mdi-trending-up"></i>
-                            <span data-key="t-pendapatan-unit">Laporan Pendapatan</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.pengeluaran') ? 'active' : '' }}"
-                            href="{{ route('keuangan.akuntansi.laporan.pengeluaran') }}">
-                            <i class="mdi mdi-trending-down"></i>
-                            <span data-key="t-pengeluaran-unit">Laporan Pengeluaran</span>
-                        </a>
-                    </li>
-                    <!-- Laporan Rekapitulasi Keuangan -->
-                    <li class="menu-title"><span data-key="t-laporan-rekapitulasi-keuangan">Laporan Akuntansi</span></li>
-                    
-                    <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.jurnal-umum') ? 'active' : '' }}"
-                                    href="{{ route('keuangan.akuntansi.laporan.jurnal-umum') }}">
-                            <i class="mdi mdi-book-open-outline"></i> 
-                            <span data-key="t-jurnal-umum">Jurnal Keuangan</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.buku-besar') ? 'active' : '' }}"
-                                    href="{{ route('keuangan.akuntansi.laporan.buku-besar') }}">
-                            <i class="mdi mdi-book-outline"></i> 
-                            <span data-key="t-buku-besar">Laporan Buku Besar</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.laba-rugi') ? 'active' : '' }}"
-                                    href="{{ route('keuangan.akuntansi.laporan.laba-rugi') }}">
-                            <i class="mdi mdi-chart-bar"></i> 
-                            <span data-key="t-laba-rugi">Laporan Laba Rugi</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.neraca') ? 'active' : '' }}"
-                                    href="{{ route('keuangan.akuntansi.laporan.neraca') }}">
-                            <i class="mdi mdi-scale-balance"></i> 
-                            <span data-key="t-neraca">Laporan Neraca</span>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                            <a class="nav-link menu-link {{ request()->routeIs('keuangan.akuntansi.laporan.arus-kas') ? 'active' : '' }}"
-                                href="{{ route('keuangan.akuntansi.laporan.arus-kas') }}">
-                            <i class="mdi mdi-cash"></i> 
-                            <span data-key="t-arus-kas">Laporan Arus Kas</span>
-                        </a>
-                    </li>
-
                     <li class="menu-title"><span data-key="t-menu">sistem</span></li>
                     <!-- Jenjang & Tahun Ajaran -->
                     {{-- <li class="nav-item">

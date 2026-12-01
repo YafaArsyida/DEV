@@ -81,7 +81,7 @@ class Index extends Component
 
         $this->dispatchBrowserEvent('alertify-success', ['message' => 'Laporan diproses.']);
 
-        $url = route('keuangan.akuntansi.laporan.pengeluaran.pdf', [
+        $url = route('akuntansi.laporan.pengeluaran.pdf', [
             'jenjang' => $this->selectedJenjang,
             'start_date' => $this->startDate,
             'end_date' => $this->endDate,

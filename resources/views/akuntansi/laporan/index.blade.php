@@ -36,7 +36,7 @@
             'deskripsi' => 'Rincian mutasi dan saldo berjalan per akun COA.',
             'icon' => 'ri-book-open-line',
             'tone' => 'secondary',
-            'route' => 'akuntansi.buku-besar.index',
+            'route' => 'akuntansi.laporan.buku-besar',
         ],
         [
             'judul' => 'Rekap Kas & Bank',

@@ -800,13 +800,14 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
                     | Konfigurasi
                     |--------------------------------------------------------------------------
                     */
-                    Route::get('/konfigurasi', [AkuntansiKonfigurasiJurnal::class, 'index'])
-                        ->name('konfigurasi');
+                    Route::get('/konfigurasi', function () {
+                        return redirect()->route('akuntansi.konfigurasi.jurnal', request()->query(), 302);
+                    })->name('konfigurasi');
 
 
                     /*
                     |--------------------------------------------------------------------------
-                    | Jurnal
+                    | Jurnal Detail (belum berfungsi, dipertahankan untuk kompatibilitas)
                     |--------------------------------------------------------------------------
                     */
                     Route::get('/jurnal-detail', [AkuntansiJurnalDetail::class, 'index'])
@@ -824,86 +825,64 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
                             /*
                             |--------------------------------------------------------------------------
-                            | Buku Besar
+                            | Redirect kompatibilitas ke modul Akuntansi
                             |--------------------------------------------------------------------------
                             */
-                            Route::get('/buku-besar', [AkuntansiLaporanBukuBesar::class, 'index'])
-                                ->name('buku-besar');
+                            Route::get('/buku-besar', function () {
+                                return redirect()->route('akuntansi.laporan.buku-besar', request()->query(), 302);
+                            })->name('buku-besar');
 
-                            Route::get('/buku-besar/pdf', [AkuntansiLaporanBukuBesar::class, 'cetakPDF'])
-                                ->name('buku-besar.pdf');
+                            Route::get('/buku-besar/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.buku-besar.pdf', request()->query(), 302);
+                            })->name('buku-besar.pdf');
 
+                            Route::get('/jurnal-umum', function () {
+                                return redirect()->route('akuntansi.jurnal.index', request()->query(), 302);
+                            })->name('jurnal-umum');
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Jurnal Umum
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/jurnal-umum', [AkuntansiLaporanJurnalUmum::class, 'index'])
-                                ->name('jurnal-umum');
+                            Route::get('/jurnal-umum/pdf', function () {
+                                return redirect()->route('akuntansi.jurnal.pdf', request()->query(), 302);
+                            })->name('jurnal-umum.pdf');
 
-                            Route::get('/jurnal-umum/pdf', [AkuntansiLaporanJurnalUmum::class, 'cetakPDF'])
-                                ->name('jurnal-umum.pdf');
+                            Route::get('/neraca', function () {
+                                return redirect()->route('akuntansi.laporan.neraca', request()->query(), 302);
+                            })->name('neraca');
 
+                            Route::get('/neraca/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.neraca.pdf', request()->query(), 302);
+                            })->name('neraca.pdf');
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Neraca
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/neraca', [AkuntansiLaporanNeraca::class, 'index'])
-                                ->name('neraca');
+                            Route::get('/pendapatan', function () {
+                                return redirect()->route('akuntansi.laporan.pendapatan', request()->query(), 302);
+                            })->name('pendapatan');
 
-                            Route::get('/neraca/pdf', [AkuntansiLaporanNeraca::class, 'cetakPDF'])
-                                ->name('neraca.pdf');
+                            Route::get('/pendapatan/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.pendapatan.pdf', request()->query(), 302);
+                            })->name('pendapatan.pdf');
 
+                            Route::get('/pengeluaran', function () {
+                                return redirect()->route('akuntansi.laporan.pengeluaran', request()->query(), 302);
+                            })->name('pengeluaran');
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Pendapatan
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/pendapatan', [AkuntansiLaporanPendapatan::class, 'index'])
-                                ->name('pendapatan');
+                            Route::get('/pengeluaran/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.pengeluaran.pdf', request()->query(), 302);
+                            })->name('pengeluaran.pdf');
 
-                            Route::get('/pendapatan/pdf', [AkuntansiLaporanPendapatan::class, 'cetakPDF'])
-                                ->name('pendapatan.pdf');
+                            Route::get('/laba-rugi', function () {
+                                return redirect()->route('akuntansi.laporan.laba-rugi', request()->query(), 302);
+                            })->name('laba-rugi');
 
+                            Route::get('/laba-rugi/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.laba-rugi.pdf', request()->query(), 302);
+                            })->name('laba-rugi.pdf');
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Pengeluaran
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/pengeluaran', [AkuntansiLaporanPengeluaran::class, 'index'])
-                                ->name('pengeluaran');
+                            Route::get('/arus-kas', function () {
+                                return redirect()->route('akuntansi.laporan.arus-kas', request()->query(), 302);
+                            })->name('arus-kas');
 
-                            Route::get('/pengeluaran/pdf', [AkuntansiLaporanPengeluaran::class, 'cetakPDF'])
-                                ->name('pengeluaran.pdf');
-
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Laba Rugi
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/laba-rugi', [AkuntansiLaporanLabaRugi::class, 'index'])
-                                ->name('laba-rugi');
-
-                            Route::get('/laba-rugi/pdf', [AkuntansiLaporanLabaRugi::class, 'cetakPDF'])
-                                ->name('laba-rugi.pdf');
-
-
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Arus Kas
-                            |--------------------------------------------------------------------------
-                            */
-                            Route::get('/arus-kas', [AkuntansiLaporanArusKas::class, 'index'])
-                                ->name('arus-kas');
-
-                            Route::get('/arus-kas/pdf', [AkuntansiLaporanArusKas::class, 'cetakPDF'])
-                                ->name('arus-kas.pdf');
+                            Route::get('/arus-kas/pdf', function () {
+                                return redirect()->route('akuntansi.laporan.arus-kas.pdf', request()->query(), 302);
+                            })->name('arus-kas.pdf');
                         });
                 });
         });
@@ -951,17 +930,16 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
             /*
             |--------------------------------------------------------------------------
-            | Transaksi (reuse modul Keuangan)
+            | Redirect transaksi operasional ke modul Keuangan
             |--------------------------------------------------------------------------
             */
-            Route::prefix('transaksi')
-                ->group(function () {
-                    Route::get('/pendapatan', [TransaksiPendapatanLainnya::class, 'index'])
-                        ->name('pendapatan.index');
+            Route::get('/transaksi/pendapatan', function () {
+                return redirect()->route('keuangan.transaksi.pendapatan-lainnya', request()->query(), 302);
+            })->name('transaksi.pendapatan.redirect');
 
-                    Route::get('/pengeluaran', [TransaksiPengeluaran::class, 'index'])
-                        ->name('pengeluaran.index');
-                });
+            Route::get('/transaksi/pengeluaran', function () {
+                return redirect()->route('keuangan.transaksi.pengeluaran', request()->query(), 302);
+            })->name('transaksi.pengeluaran.redirect');
 
             /*
             |--------------------------------------------------------------------------
@@ -969,7 +947,7 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             |--------------------------------------------------------------------------
             */
             Route::get('/konfigurasi', [AkuntansiKonfigurasiJurnal::class, 'index'])
-                ->name('konfigurasi');
+                ->name('konfigurasi.jurnal');
 
             /*
             |--------------------------------------------------------------------------
@@ -979,8 +957,12 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             Route::get('/jurnal', [AkuntansiLaporanJurnalUmum::class, 'index'])
                 ->name('jurnal.index');
 
-            Route::get('/buku-besar', [AkuntansiLaporanBukuBesar::class, 'index'])
-                ->name('buku-besar.index');
+            Route::get('/jurnal/pdf', [AkuntansiLaporanJurnalUmum::class, 'cetakPDF'])
+                ->name('jurnal.pdf');
+
+            Route::get('/buku-besar', function () {
+                return redirect()->route('akuntansi.laporan.buku-besar', request()->query(), 302);
+            })->name('buku-besar.index');
 
             /*
             |--------------------------------------------------------------------------
@@ -990,20 +972,41 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             Route::prefix('laporan')
                 ->name('laporan.')
                 ->group(function () {
+                    Route::get('/buku-besar', [AkuntansiLaporanBukuBesar::class, 'index'])
+                        ->name('buku-besar');
+
+                    Route::get('/buku-besar/pdf', [AkuntansiLaporanBukuBesar::class, 'cetakPDF'])
+                        ->name('buku-besar.pdf');
+
                     Route::get('/pendapatan', [AkuntansiLaporanPendapatan::class, 'index'])
                         ->name('pendapatan');
+
+                    Route::get('/pendapatan/pdf', [AkuntansiLaporanPendapatan::class, 'cetakPDF'])
+                        ->name('pendapatan.pdf');
 
                     Route::get('/pengeluaran', [AkuntansiLaporanPengeluaran::class, 'index'])
                         ->name('pengeluaran');
 
+                    Route::get('/pengeluaran/pdf', [AkuntansiLaporanPengeluaran::class, 'cetakPDF'])
+                        ->name('pengeluaran.pdf');
+
                     Route::get('/laba-rugi', [AkuntansiLaporanLabaRugi::class, 'index'])
                         ->name('laba-rugi');
+
+                    Route::get('/laba-rugi/pdf', [AkuntansiLaporanLabaRugi::class, 'cetakPDF'])
+                        ->name('laba-rugi.pdf');
 
                     Route::get('/neraca', [AkuntansiLaporanNeraca::class, 'index'])
                         ->name('neraca');
 
+                    Route::get('/neraca/pdf', [AkuntansiLaporanNeraca::class, 'cetakPDF'])
+                        ->name('neraca.pdf');
+
                     Route::get('/arus-kas', [AkuntansiLaporanArusKas::class, 'index'])
                         ->name('arus-kas');
+
+                    Route::get('/arus-kas/pdf', [AkuntansiLaporanArusKas::class, 'cetakPDF'])
+                        ->name('arus-kas.pdf');
                 });
         });
 });
