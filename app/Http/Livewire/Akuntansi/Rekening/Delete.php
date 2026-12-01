@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiRekening;
+namespace App\Http\Livewire\Akuntansi\Rekening;
 
 use Livewire\Component;
 
@@ -8,6 +8,6 @@ class Delete extends Component
 {
     public function render()
     {
-        return view('livewire.keuangan.akuntansi-rekening.delete');
+        return view('livewire.akuntansi.rekening.delete');
     }
 }

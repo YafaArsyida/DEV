@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiKelompokRekening;
+namespace App\Http\Livewire\Akuntansi\KelompokRekening;
 
 use App\Models\AkuntansiKelompokRekening;
 use Livewire\Component;
@@ -26,7 +26,7 @@ class Index extends Component
             $kelompok->where('nama_kelompok_rekening', 'like', '%' . $this->search . '%');
         }
         $kelompok = $kelompok->get();
-        return view('livewire.keuangan.akuntansi-kelompok-rekening.index', [
+        return view('livewire.akuntansi.kelompok-rekening.index', [
             'kelompok' => $kelompok
         ]);
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanPendapatan;
+namespace App\Http\Livewire\Akuntansi\Laporan\Pendapatan;
 
 use App\Http\Controllers\HelperController;
 use App\Models\AkuntansiJurnal;
@@ -176,7 +176,7 @@ class Index extends Component
             ];
         });
 
-        return view('livewire.keuangan.akuntansi-laporan-pendapatan.index', [
+        return view('livewire.akuntansi.laporan.pendapatan.index', [
                 'pendapatanPerBulan' => $pendapatanPerBulan,
                 'bulanHeaders' => $bulanHeaders,
                 'bulanIndo' => $bulanIndo,

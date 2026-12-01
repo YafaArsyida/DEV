@@ -22,7 +22,7 @@
         </div>
         <div class="row justify-content-center">
             <div class="col-xxl-12">
-                @livewire('keuangan.akuntansi-laporan-pendapatan.index')   
+                @livewire('akuntansi.laporan.pendapatan.index')   
             </div>
         </div>
     </div>

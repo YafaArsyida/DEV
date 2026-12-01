@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanNeraca;
+namespace App\Http\Livewire\Akuntansi\Laporan\Neraca;
 
 use App\Models\AkuntansiJurnalDetail;
 use App\Models\Jenjang;
@@ -236,7 +236,7 @@ class Index extends Component
         $this->totalPassiva = $this->totalKewajiban + $this->totalEkuitas;
         $this->selisihNeraca = $this->totalAset - $this->totalPassiva;
 
-        return view('livewire.keuangan.akuntansi-laporan-neraca.index',
+        return view('livewire.akuntansi.laporan.neraca.index',
             [
                 'kelompok' => $kelompok,
                 'labaRugi' => $this->labaRugi,

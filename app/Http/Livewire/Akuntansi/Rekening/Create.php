@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiRekening;
+namespace App\Http\Livewire\Akuntansi\Rekening;
 
 use App\Models\AkuntansiKelompokRekening;
 use App\Models\AkuntansiRekening;
@@ -77,7 +77,7 @@ class Create extends Component
     public function render()
     {
         $select_kelompok = AkuntansiKelompokRekening::get();
-        return view('livewire.keuangan.akuntansi-rekening.create', [
+        return view('livewire.akuntansi.rekening.create', [
             'select_kelompok' => $select_kelompok,
         ]);
     }

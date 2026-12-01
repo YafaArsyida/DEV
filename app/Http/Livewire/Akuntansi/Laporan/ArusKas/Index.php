@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanArusKas;
+namespace App\Http\Livewire\Akuntansi\Laporan\ArusKas;
 
 use App\Models\AkuntansiJurnalDetail;
 use Carbon\Carbon;
@@ -310,7 +310,7 @@ class Index extends Component
         */
         $saldoAkhir = $saldoAwal + $totalKasMasuk - $totalKasKeluar;
 
-        return view('livewire.keuangan.akuntansi-laporan-arus-kas.index',
+        return view('livewire.akuntansi.laporan.arus-kas.index',
             [
                 'transaksiJurnal' => $transaksiJurnal,
                 'saldoAwal'       => $saldoAwal,

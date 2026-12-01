@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiRekening;
+namespace App\Http\Livewire\Akuntansi\Rekening;
 
 use App\Models\AkuntansiKelompokRekening;
 use App\Models\AkuntansiRekening;
@@ -44,7 +44,7 @@ class Index extends Component
 
         $rekening = $query->orderBy('kode_rekening', 'ASC')->get();
 
-        return view('livewire.keuangan.akuntansi-rekening.index', [
+        return view('livewire.akuntansi.rekening.index', [
             'select_kelompok' => $select_kelompok,
             'rekening' => $rekening
         ]);

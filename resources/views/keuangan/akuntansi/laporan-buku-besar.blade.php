@@ -20,7 +20,7 @@
                 </div>
             </div>
         </div>
-        @livewire('keuangan.akuntansi-laporan-buku-besar.index')   
+        @livewire('akuntansi.laporan.buku-besar.index')   
     </div>
 </div>
 @endsection

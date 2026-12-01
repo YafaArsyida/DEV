@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanJurnalUmum;
+namespace App\Http\Livewire\Akuntansi\Laporan\JurnalUmum;
 
 use App\Models\AkuntansiJurnal;
 use Carbon\Carbon;
@@ -169,7 +169,7 @@ class Index extends Component
 
         $transaksiJurnal = $query->paginate($this->perPage);
 
-        return view('livewire.keuangan.akuntansi-laporan-jurnal-umum.index', [
+        return view('livewire.akuntansi.laporan.jurnal-umum.index', [
             // 'select_bulan' => $select_bulan,
             'transaksiJurnal' => $transaksiJurnal,
         ]);

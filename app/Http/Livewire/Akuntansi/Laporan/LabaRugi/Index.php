@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanLabaRugi;
+namespace App\Http\Livewire\Akuntansi\Laporan\LabaRugi;
 
 use App\Http\Controllers\HelperController;
 use App\Models\AkuntansiJurnal;
@@ -325,7 +325,7 @@ class Index extends Component
         // ==========================================
         // VIEW
         // ==========================================
-        return view('livewire.keuangan.akuntansi-laporan-laba-rugi.index', [
+        return view('livewire.akuntansi.laporan.laba-rugi.index', [
                 // DATA UTAMA
                 'pendapatanPerBulan' => $pendapatanPerBulan,
                 'bebanPerBulan' => $bebanPerBulan,

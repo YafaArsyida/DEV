@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiKelompokRekening;
+namespace App\Http\Livewire\Akuntansi\KelompokRekening;
 
 use App\Models\AkuntansiKelompokRekening;
 use Livewire\Component;
@@ -57,6 +57,6 @@ class Create extends Component
 
     public function render()
     {
-        return view('livewire.keuangan.akuntansi-kelompok-rekening.create');
+        return view('livewire.akuntansi.kelompok-rekening.create');
     }
 }

@@ -20,7 +20,7 @@
                 </div>
             </div>
         </div>
-        @livewire('keuangan.akuntansi-laporan-arus-kas.index')   
+        @livewire('akuntansi.laporan.arus-kas.index')   
     </div>
 </div>
 @endsection

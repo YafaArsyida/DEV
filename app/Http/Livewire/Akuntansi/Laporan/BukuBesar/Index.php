@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\AkuntansiLaporanBukuBesar;
+namespace App\Http\Livewire\Akuntansi\Laporan\BukuBesar;
 
 use App\Models\AkuntansiJurnalDetail;
 use App\Models\AkuntansiRekening;
@@ -256,7 +256,7 @@ class Index extends Component
             }
         }
 
-        return view('livewire.keuangan.akuntansi-laporan-buku-besar.index', [
+        return view('livewire.akuntansi.laporan.buku-besar.index', [
             'jenisAkunRekening' => $jenisAkunRekening,
             'selectedRekeningData' => $selectedRekeningData,
             'transaksiJurnal' => $transaksiJurnal,

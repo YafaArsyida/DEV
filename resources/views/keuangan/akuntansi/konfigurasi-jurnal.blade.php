@@ -20,16 +20,16 @@
         <div class="row">
             <!--end col-->
             <div class="col-xxl-4 pe-1">
-                @livewire('keuangan.akuntansi-kelompok-rekening.index')   
-                @livewire('keuangan.akuntansi-kelompok-rekening.create')   
-                @livewire('keuangan.akuntansi-kelompok-rekening.edit')   
-                @livewire('keuangan.akuntansi-kelompok-rekening.delete')   
+                @livewire('akuntansi.kelompok-rekening.index')   
+                @livewire('akuntansi.kelompok-rekening.create')   
+                @livewire('akuntansi.kelompok-rekening.edit')   
+                @livewire('akuntansi.kelompok-rekening.delete')   
             </div>
             <div class="col-xxl-8 ps-0">
-                @livewire('keuangan.akuntansi-rekening.index')   
-                @livewire('keuangan.akuntansi-rekening.create')   
-                @livewire('keuangan.akuntansi-rekening.edit')   
-                @livewire('keuangan.akuntansi-rekening.delete')   
+                @livewire('akuntansi.rekening.index')   
+                @livewire('akuntansi.rekening.create')   
+                @livewire('akuntansi.rekening.edit')   
+                @livewire('akuntansi.rekening.delete')   
             </div>
         </div>        
     </div>
