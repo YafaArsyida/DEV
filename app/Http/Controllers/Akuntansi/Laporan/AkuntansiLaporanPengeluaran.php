@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Keuangan;
+namespace App\Http\Controllers\Akuntansi\Laporan;
 
 use App\Http\Controllers\Controller;
 use App\Services\Reports\AkuntansiLaporanPengeluaranReportService;
