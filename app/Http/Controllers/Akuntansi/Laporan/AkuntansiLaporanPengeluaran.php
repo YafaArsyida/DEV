@@ -18,7 +18,7 @@ class AkuntansiLaporanPengeluaran extends Controller
 
     public function index()
     {
-        return view('keuangan.akuntansi.laporan-pengeluaran');
+        return view('akuntansi.laporan.pengeluaran');
     }
 
     public function cetakPDF(Request $request)
@@ -29,7 +29,7 @@ class AkuntansiLaporanPengeluaran extends Controller
 
         $data = $this->reportService->getData($request);
 
-        return Pdf::loadView('reports.keuangan.akuntansi-laporan-pengeluaran', $data)
+        return Pdf::loadView('reports.akuntansi.laporan-pengeluaran', $data)
             ->setPaper('a4', 'landscape')
             ->stream('laporan_pengeluaran.pdf');
     }

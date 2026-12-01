@@ -9,6 +9,6 @@ class AkuntansiJurnalDetail extends Controller
 {
     public function index()
     {
-        return view('keuangan.akuntansi.jurnal-detail');
+        return view('akuntansi.jurnal.detail');
     }
 }

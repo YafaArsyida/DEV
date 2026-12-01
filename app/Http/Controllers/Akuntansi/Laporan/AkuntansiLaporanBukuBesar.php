@@ -20,7 +20,7 @@ class AkuntansiLaporanBukuBesar extends Controller
 
     public function index()
     {
-        return view('keuangan.akuntansi.laporan-buku-besar');
+        return view('akuntansi.laporan.buku-besar');
     }
 
     public function cetakPDF(Request $request)
@@ -61,7 +61,7 @@ class AkuntansiLaporanBukuBesar extends Controller
             trim($data['rekening']->nama_rekening)
         );
 
-        return Pdf::loadView('reports.keuangan.akuntansi-laporan-buku-besar', $data)
+        return Pdf::loadView('reports.akuntansi.laporan-buku-besar', $data)
             ->setPaper('a4', 'landscape')
             ->stream('Laporan_Buku_Besar_' . $data['rekening']->kode_rekening . '_' . $filenameRekening . '.pdf');
     }

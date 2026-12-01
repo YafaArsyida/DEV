@@ -19,7 +19,7 @@ class AkuntansiLaporanNeraca extends Controller
 
     public function index()
     {
-        return view('keuangan.akuntansi.laporan-neraca');
+        return view('akuntansi.laporan.neraca');
     }
 
     public function cetakPDF(Request $request)
@@ -48,7 +48,7 @@ class AkuntansiLaporanNeraca extends Controller
 
         $data = $this->reportService->getData($request);
 
-        return Pdf::loadView('reports.keuangan.akuntansi-laporan-neraca', $data)
+        return Pdf::loadView('reports.akuntansi.laporan-neraca', $data)
             ->setPaper('a4', 'portrait')
             ->stream('laporan_neraca.pdf');
     }
