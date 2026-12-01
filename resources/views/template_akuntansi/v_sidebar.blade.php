@@ -1,10 +1,3 @@
-@php
-    $kasBankActive = request()->routeIs('akuntansi.kas-bank.*');
-    $transaksiActive = request()->routeIs('akuntansi.pendapatan.*') || request()->routeIs('akuntansi.pengeluaran.*');
-    $jurnalActive = request()->routeIs('akuntansi.jurnal.*') || request()->routeIs('akuntansi.buku-besar.*');
-    $laporanActive = request()->routeIs('akuntansi.laporan.*');
-@endphp
-
 <div class="app-menu navbar-menu">
     <!-- LOGO -->
     <div class="navbar-brand-box">
@@ -34,15 +27,19 @@
     <div id="scrollbar">
         <div class="container-fluid" style="max-width: 100%">
             <div id="two-column-menu"></div>
-            
+
             <ul class="navbar-nav" id="navbar-nav">
 
                 {{-- DASHBOARD --}}
+                <li class="menu-title">
+                    <span>Dashboard</span>
+                </li>
+
                 <li class="nav-item">
                     <a href="{{ route('akuntansi.dashboard') }}"
                         class="nav-link menu-link {{ request()->routeIs('akuntansi.dashboard') ? 'active' : '' }}">
                         <i class="ri-dashboard-3-line"></i>
-                        <span data-key="t-dashboard-keuangan">Dashboard Keuangan</span>
+                        <span data-key="t-dashboard-akuntansi">Dashboard Akuntansi</span>
                     </a>
                 </li>
 
@@ -112,9 +109,38 @@
                     </a>
                 </li>
 
-                {{-- AKUNTANSI --}}
+                {{-- PENGATURAN --}}
                 <li class="menu-title">
-                    <span>Akuntansi</span>
+                    <span>Pengaturan</span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.konfigurasi') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.konfigurasi') ? 'active' : '' }}">
+                        <i class="ri-settings-4-line"></i>
+                        <span data-key="t-konfigurasi-akuntansi">Konfigurasi Akuntansi</span>
+                    </a>
+                </li>
+
+                {{-- LAPORAN AKUNTANSI --}}
+                <li class="menu-title">
+                    <span>Laporan Akuntansi</span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.pendapatan') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pendapatan') ? 'active' : '' }}">
+                        <i class="ri-arrow-up-circle-line"></i>
+                        <span data-key="t-laporan-pendapatan">Laporan Pendapatan</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.pengeluaran') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pengeluaran') ? 'active' : '' }}">
+                        <i class="ri-arrow-down-circle-line"></i>
+                        <span data-key="t-laporan-pengeluaran">Laporan Pengeluaran</span>
+                    </a>
                 </li>
 
                 <li class="nav-item">
@@ -133,16 +159,27 @@
                     </a>
                 </li>
 
-                {{-- LAPORAN --}}
-                <li class="menu-title">
-                    <span>Laporan</span>
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.laba-rugi') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.laba-rugi') ? 'active' : '' }}">
+                        <i class="ri-file-chart-line"></i>
+                        <span data-key="t-laporan-laba-rugi">Laporan Laba Rugi</span>
+                    </a>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('akuntansi.laporan.index') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.*') ? 'active' : '' }}">
-                        <i class="ri-file-chart-line"></i>
-                        <span data-key="t-laporan-keuangan">Laporan Keuangan</span>
+                    <a href="{{ route('akuntansi.laporan.neraca') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.neraca') ? 'active' : '' }}">
+                        <i class="ri-layout-masonry-line"></i>
+                        <span data-key="t-neraca">Neraca</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.arus-kas') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.arus-kas') ? 'active' : '' }}">
+                        <i class="ri-water-flash-line"></i>
+                        <span data-key="t-laporan-arus-kas">Laporan Arus Kas</span>
                     </a>
                 </li>
 

@@ -951,32 +951,59 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
             /*
             |--------------------------------------------------------------------------
-            | Transaksi
+            | Transaksi (reuse modul Keuangan)
             |--------------------------------------------------------------------------
             */
-            Route::get('/pendapatan', [AkuntansiController::class, 'pendapatan'])
-                ->name('pendapatan.index');
+            Route::prefix('transaksi')
+                ->group(function () {
+                    Route::get('/pendapatan', [TransaksiPendapatanLainnya::class, 'index'])
+                        ->name('pendapatan.index');
 
-            Route::get('/pengeluaran', [AkuntansiController::class, 'pengeluaran'])
-                ->name('pengeluaran.index');
+                    Route::get('/pengeluaran', [TransaksiPengeluaran::class, 'index'])
+                        ->name('pengeluaran.index');
+                });
 
             /*
             |--------------------------------------------------------------------------
-            | Akuntansi
+            | Pengaturan (reuse modul Keuangan)
             |--------------------------------------------------------------------------
             */
-            Route::get('/jurnal', [AkuntansiController::class, 'jurnalUmum'])
+            Route::get('/konfigurasi', [AkuntansiKonfigurasiJurnal::class, 'index'])
+                ->name('konfigurasi');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Jurnal & Buku Besar (reuse modul Keuangan)
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/jurnal', [AkuntansiLaporanJurnalUmum::class, 'index'])
                 ->name('jurnal.index');
 
-            Route::get('/buku-besar', [AkuntansiController::class, 'bukuBesar'])
+            Route::get('/buku-besar', [AkuntansiLaporanBukuBesar::class, 'index'])
                 ->name('buku-besar.index');
 
             /*
             |--------------------------------------------------------------------------
-            | Laporan
+            | Laporan (reuse modul Keuangan)
             |--------------------------------------------------------------------------
             */
-            Route::get('/laporan', [AkuntansiController::class, 'laporanKeuangan'])
-                ->name('laporan.index');
+            Route::prefix('laporan')
+                ->name('laporan.')
+                ->group(function () {
+                    Route::get('/pendapatan', [AkuntansiLaporanPendapatan::class, 'index'])
+                        ->name('pendapatan');
+
+                    Route::get('/pengeluaran', [AkuntansiLaporanPengeluaran::class, 'index'])
+                        ->name('pengeluaran');
+
+                    Route::get('/laba-rugi', [AkuntansiLaporanLabaRugi::class, 'index'])
+                        ->name('laba-rugi');
+
+                    Route::get('/neraca', [AkuntansiLaporanNeraca::class, 'index'])
+                        ->name('neraca');
+
+                    Route::get('/arus-kas', [AkuntansiLaporanArusKas::class, 'index'])
+                        ->name('arus-kas');
+                });
         });
 });

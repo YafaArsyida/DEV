@@ -1,4 +1,4 @@
-@extends('template_keuangan.v_template')
+@extends(request()->routeIs('akuntansi.*') ? 'template_akuntansi.v_template' : 'template_keuangan.v_template')
 @section('content')
 <div class="page-content">
     <div class="container-fluid" style="max-width: 100%">
