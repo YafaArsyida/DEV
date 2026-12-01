@@ -423,6 +423,37 @@
                     </a>
                 </div>
 
+                {{-- AKUNTANSI --}}
+                <div class="col-xl-4 col-md-6">
+                    <a href="{{ route('akuntansi.dashboard') }}"
+                        class="text-decoration-none">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
+                            <div class="card-body p-4">
+
+                                <div class="d-flex justify-content-between align-items-start mb-4">
+                                    <div class="avatar-md">
+                                        <div class="avatar-title bg-success-subtle text-success rounded-3 fs-4">
+                                            <i class="ri-book-2-line"></i>
+                                        </div>
+                                    </div>
+
+                                    <i class="ri-arrow-right-line text-muted fs-5"></i>
+                                </div>
+
+                                <h5 class="fw-bold text-dark mb-2">
+                                    Akuntansi
+                                </h5>
+
+                                <p class="text-muted mb-0">
+                                    Kelola jurnal umum, buku besar, neraca,
+                                    dan laporan keuangan secara terintegrasi.
+                                </p>
+
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
             </div>
         </div>
 
