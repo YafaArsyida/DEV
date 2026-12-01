@@ -18,6 +18,7 @@ use App\Http\Controllers\PeriodeAkademikController;
 use App\Http\Controllers\PPDB\PPDBAdminController;
 use App\Http\Controllers\PPDB\PPDBLandingController;
 use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\Akuntansi\AkuntansiController;
 
 use App\Http\Controllers\Keuangan\AkuntansiJurnalDetail;
 use App\Http\Controllers\Keuangan\AkuntansiKonfigurasiJurnal;
@@ -905,5 +906,77 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
                                 ->name('arus-kas.pdf');
                         });
                 });
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Akuntansi
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('akuntansi')
+        ->name('akuntansi.')
+        ->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Dashboard
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/', [AkuntansiController::class, 'dashboard'])
+                ->name('dashboard');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Kas & Bank
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('kas-bank')
+                ->name('kas-bank.')
+                ->group(function () {
+                    Route::get('/ringkasan', [AkuntansiController::class, 'ringkasanSaldo'])
+                        ->name('ringkasan');
+
+                    Route::get('/', [AkuntansiController::class, 'daftarKasBank'])
+                        ->name('index');
+
+                    Route::get('/mutasi', [AkuntansiController::class, 'mutasiKasBank'])
+                        ->name('mutasi');
+
+                    Route::get('/transfer', [AkuntansiController::class, 'transferKasBank'])
+                        ->name('transfer');
+
+                    Route::get('/rekonsiliasi', [AkuntansiController::class, 'rekonsiliasiKasBank'])
+                        ->name('rekonsiliasi');
+                });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Transaksi
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/pendapatan', [AkuntansiController::class, 'pendapatan'])
+                ->name('pendapatan.index');
+
+            Route::get('/pengeluaran', [AkuntansiController::class, 'pengeluaran'])
+                ->name('pengeluaran.index');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Akuntansi
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/jurnal', [AkuntansiController::class, 'jurnalUmum'])
+                ->name('jurnal.index');
+
+            Route::get('/buku-besar', [AkuntansiController::class, 'bukuBesar'])
+                ->name('buku-besar.index');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Laporan
+            |--------------------------------------------------------------------------
+            */
+            Route::get('/laporan', [AkuntansiController::class, 'laporanKeuangan'])
+                ->name('laporan.index');
         });
 });

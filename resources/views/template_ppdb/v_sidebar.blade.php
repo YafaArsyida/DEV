@@ -1,24 +1,5 @@
 <div class="app-menu navbar-menu">
     <div class="navbar-brand-box">
-        <!-- Dark Logo-->
-        {{-- <a href="index.html" class="logo logo-dark">
-            <span class="logo-sm">
-                <img src="{{asset('assets')}}/logo/atas.jpg" alt="" height="30">
-            </span>
-            <span class="logo-lg">
-                <img src="{{asset('assets')}}/logo/atas.jpg" alt="" height="40">
-            </span>
-        </a>
-        <!-- Light Logo-->
-        <a href="index.html" class="logo logo-light">
-            <span class="logo-sm">
-                <img src="{{asset('assets')}}/logo/atas.jpg" alt="" height="30">
-            </span>
-            <span class="logo-lg">
-                <img src="{{asset('assets')}}/logo/atas.jpg" alt="" height="40">
-            </span>
-        </a> --}}
-        <!-- Dark Logo-->
         <a href="index.html" class="logo logo-dark">
             <span class="logo-sm">
                 <span class="fw-bold fs-5">Teman</span>
