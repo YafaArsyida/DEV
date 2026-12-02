@@ -85,7 +85,7 @@
                             <h4 class="fw-bold mb-1 text-dark">Laporan Neraca</h4>
 
                             <div class="text-muted fs-13 mb-2">
-                                Yayasan Drul Khukama
+                                {{ config('app.name') }}
                                 <span class="mx-1">•</span>
                                 Unit {{ $namaJenjang }}
                             </div>

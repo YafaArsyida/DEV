@@ -19,6 +19,8 @@ use App\Http\Controllers\PPDB\PPDBAdminController;
 use App\Http\Controllers\PPDB\PPDBLandingController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Akuntansi\AkuntansiController;
+use App\Http\Controllers\Akuntansi\AkuntansiDashboard;
+use App\Http\Controllers\Akuntansi\AkuntansiDaftarKasBank;
 use App\Http\Controllers\Akuntansi\AkuntansiJurnalDetail;
 use App\Http\Controllers\Akuntansi\AkuntansiKonfigurasiJurnal;
 use App\Http\Controllers\Akuntansi\Laporan\AkuntansiLaporanArusKas;
@@ -900,7 +902,7 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             | Dashboard
             |--------------------------------------------------------------------------
             */
-            Route::get('/', [AkuntansiController::class, 'dashboard'])
+            Route::get('/', [AkuntansiDashboard::class, 'index'])
                 ->name('dashboard');
 
             /*
@@ -911,11 +913,11 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
             Route::prefix('kas-bank')
                 ->name('kas-bank.')
                 ->group(function () {
+                    Route::get('/', [AkuntansiDaftarKasBank::class, 'index'])
+                        ->name('index');
+
                     Route::get('/ringkasan', [AkuntansiController::class, 'ringkasanSaldo'])
                         ->name('ringkasan');
-
-                    Route::get('/', [AkuntansiController::class, 'daftarKasBank'])
-                        ->name('index');
 
                     Route::get('/mutasi', [AkuntansiController::class, 'mutasiKasBank'])
                         ->name('mutasi');
@@ -958,10 +960,6 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
             Route::get('/jurnal/pdf', [AkuntansiLaporanJurnalUmum::class, 'cetakPDF'])
                 ->name('jurnal.pdf');
-
-            Route::get('/buku-besar', function () {
-                return redirect()->route('akuntansi.laporan.buku-besar', request()->query(), 302);
-            })->name('buku-besar.index');
 
             /*
             |--------------------------------------------------------------------------

@@ -84,14 +84,14 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
+                {{-- <li class="nav-item">
                     <a href="{{ route('akuntansi.kas-bank.rekonsiliasi') }}"
                         class="nav-link menu-link {{ request()->routeIs('akuntansi.kas-bank.rekonsiliasi') ? 'active' : '' }}">
                         <i class="ri-scales-3-line"></i>
                         <span data-key="t-rekonsiliasi">Rekonsiliasi</span>
                         <span class="badge bg-warning-subtle text-warning ms-1 fs-10">Demo</span>
                     </a>
-                </li>
+                </li> --}}
 
                 {{-- PENGATURAN --}}
                 <li class="menu-title">

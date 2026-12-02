@@ -22,7 +22,7 @@
     
             {{-- ACTION --}}
             <div class="d-flex gap-2 flex-wrap">
-                @if ($selectedJenjang && $selectedTahunAjar)
+                @if ($selectedJenjang && $selectedTahunAjar && $selectedKategoriTagihan)
                 <button
                     type="button"
                     wire:click="cetakLaporanJenisTagihan"
