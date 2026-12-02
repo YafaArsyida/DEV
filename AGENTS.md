@@ -32,15 +32,16 @@ Do not invent commands that are not defined here. In particular, there is no `co
 
 ## 3. Active Modules and Routes
 
-- `php artisan route:list --json` currently reports 130 routes: `keuangan` 60, `ppdb` 36, `akademik` 17, `livewire` 4, unnamed 4, `ignition` 3, `login` 2, `sanctum` 1, `logout` 1, `landing` 1, `portal` 1.
+- `php artisan route:list --json` currently reports 156 routes: `keuangan` 60, `ppdb` 37, `akuntansi` 23, `akademik` 19, unnamed 4, `livewire` 4, `ignition` 3, `login` 2, `sanctum` 1, `logout` 1, `landing` 1, `portal` 1.
 - Active UI areas:
   - Portal/Login: `app/Http/Controllers/Portal/PortalController.php`, `app/Http/Controllers/LoginController.php`.
   - PPDB: `app/Http/Controllers/PPDB`, `app/Http/Livewire/PPDB`, `app/Services/PPDB`.
   - Akademik: `app/Http/Controllers/Akademik`, root-level academic controllers (for example `GuruController`, `JadwalMengajarController`), `app/Http/Livewire/Akademik`.
   - Keuangan: `app/Http/Controllers/Keuangan`, `app/Http/Livewire/Keuangan`, `app/Services/Reports`.
-- Main admin route group: `routes/web.php:312`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']`, 88 routes.
+  - Akuntansi: `app/Http/Controllers/Akuntansi`, `app/Http/Livewire/Akuntansi`; see section 5a.
+- Main admin route group: `routes/web.php:329`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']`, 114 routes.
 - PPDB parent route group: `routes/web.php:165`, middleware `['auth', 'peran:ORANG_TUA']`, 12 routes.
-- `routes/web.php` has 888 lines. Route names use module prefixes such as `keuangan.*`, `ppdb.*`, `akademik.*`, `login.*`, `portal`, and `logout`.
+- `routes/web.php` has 1009 lines. Route names use module prefixes such as `keuangan.*`, `akuntansi.*`, `ppdb.*`, `akademik.*`, `login.*`, `portal`, and `logout`.
 - API routes are limited to `routes/api.php`: `POST /api/absensi/webhook` and `GET /api/user` (`auth:sanctum`).
 - Inactive code: SmartCanteen has 40 Livewire files and 8 models, KoperasiPintar has 17 and 9, SmartPass has 8 and 4. Their route block is commented out at `routes/web.php:266-303`.
 - `ManajemenKepegawaian` is also commented out at `routes/web.php:311`.
@@ -66,6 +67,18 @@ Do not invent commands that are not defined here. In particular, there is no `co
 - SmartCanteen, KoperasiPintar, and SmartPass have full code, models, and views but no active routes. Treat them as dormant unless the task explicitly targets them.
 - Shared Livewire areas: `app/Http/Livewire/Pegawai`, `Jabatan`, `FormulirEkstrakurikuler`, and `Landing`. Some shared components have missing view paths; check `docs/known-issues.md` before reusing them.
 - When adding a screen, mirror the closest existing controller or Livewire component in the same module. Do not force one architecture across modules.
+
+### 5a. Keuangan-Akuntansi boundary
+
+- Operational transactions belong to Keuangan (tagihan, tabungan, EduPay, pendapatan lainnya, pengeluaran). Do not add operational transaction screens to Akuntansi.
+- Accounting recording and reporting belong to Akuntansi (konfigurasi jurnal, rekening, kelompok rekening, jurnal, buku besar, neraca, laba rugi, pendapatan, pengeluaran, arus kas, PDF).
+- `App\Services\AccountingService` is the shared integration service. Keuangan calls it to create/update/reverse/delete journals; do not duplicate journal logic in controllers or Livewire.
+- Akuntansi controllers use namespace `App\Http\Controllers\Akuntansi` (reports under `App\Http\Controllers\Akuntansi\Laporan`).
+- Akuntansi Livewire uses namespace `App\Http\Livewire\Akuntansi` with aliases `akuntansi.*`.
+- Akuntansi pages use `resources/views/akuntansi`; Livewire views use `resources/views/livewire/akuntansi`; PDF templates use `resources/views/reports/akuntansi`.
+- Keep `keuangan.akuntansi.*` compatibility redirects/aliases until the user explicitly approves removing them. They must not register duplicate route names.
+- Akuntansi report filters reuse `keuangan.parameter.informasi-tahun-ajar` and `keuangan.parameter.jenjang` through the `parameterUpdated` event. Do not fork these components without a reason.
+- Full architecture detail: `docs/architecture/keuangan-akuntansi-separation.md`.
 
 ## 6. Livewire 2 Conventions
 
@@ -110,6 +123,7 @@ Do not invent commands that are not defined here. In particular, there is no `co
 - Module layouts:
   - Akademik: `@extends('template_akademik.v_template')`.
   - Keuangan: `@extends('template_keuangan.v_template')`.
+  - Akuntansi: `@extends('template_akuntansi.v_template')`.
   - PPDB: `template_ppdb.v_template` and `template_portal_ppdb.v_template`.
   - Portal, login, and PPDB landing pages are standalone HTML documents; they do not `@extends`.
 - Use `@section('content')` with the module template. Do not introduce `layouts.app`; that view does not exist in this repository.
@@ -135,12 +149,15 @@ Do not invent commands that are not defined here. In particular, there is no `co
 - Read that file before modifying routes, layouts, Livewire view paths, authentication, webhooks, seeders, or migration-dependent code.
 - Do not fix unrelated known issues as part of another task. Do not change security-sensitive code without explicit instruction.
 - Do not repeat credentials, tokens, or other sensitive values from the audit in code, commits, or responses.
+- KI-03 (`keuangan.akuntansi.jurnal-detail`) is resolved and retained only as a compatibility route. Do not treat it as active menu navigation.
 
 ## 12. Do-Not-Assume Checklist
 
 Before coding, do not assume:
 
-- All modules share one architecture. Akademik, Keuangan, and PPDB differ.
+- All modules share one architecture. Akademik, Keuangan, Akuntansi, and PPDB differ.
+- Akuntansi is still nested inside Keuangan. It has its own controller/Livewire/view namespaces; see section 5a.
+- `keuangan.akuntansi.*` routes are active implementations. They are compatibility redirects/aliases; the canonical Akuntansi module is `akuntansi.*`.
 - FormRequests validate or authorize requests. They are unused stubs in active flows.
 - Policies or Gates enforce authorization. Authorization is `peran` middleware.
 - SmartCanteen, KoperasiPintar, or SmartPass are active. They have no routes.

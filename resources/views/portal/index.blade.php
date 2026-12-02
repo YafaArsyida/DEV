@@ -265,7 +265,7 @@
 
 
                 {{-- JURNAL --}}
-                <div class="col-xl-4 col-md-6">
+                {{-- <div class="col-xl-4 col-md-6">
                     <a href="{{ route('keuangan.dashboard') }}"
                         class="text-decoration-none">
                         <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
@@ -293,11 +293,11 @@
                             </div>
                         </div>
                     </a>
-                </div>
+                </div> --}}
 
 
                 {{-- PERPUSTAKAAN --}}
-                <div class="col-xl-4 col-md-6">
+                {{-- <div class="col-xl-4 col-md-6">
                     <a href="{{ route('keuangan.dashboard') }}"
                         class="text-decoration-none">
                         <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
@@ -325,11 +325,11 @@
                             </div>
                         </div>
                     </a>
-                </div>
+                </div> --}}
 
 
                 {{-- KOPERASI --}}
-                <div class="col-xl-4 col-md-6">
+                {{-- <div class="col-xl-4 col-md-6">
                     <a href="{{ route('keuangan.dashboard') }}"
                         class="text-decoration-none">
                         <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
@@ -357,11 +357,11 @@
                             </div>
                         </div>
                     </a>
-                </div>
+                </div> --}}
 
 
                 {{-- PRESENSI --}}
-                <div class="col-xl-4 col-md-6">
+                {{-- <div class="col-xl-4 col-md-6">
                     <a href="{{ route('keuangan.dashboard') }}"
                         class="text-decoration-none">
                         <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
@@ -389,7 +389,7 @@
                             </div>
                         </div>
                     </a>
-                </div>
+                </div> --}}
 
 
                 {{-- KEPEGAWAIAN --}}

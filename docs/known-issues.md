@@ -1,10 +1,12 @@
 # Known Issues and Audit Findings
 
-Last inspected: 2026-11-27
+Last inspected: 2026-12-02
 
-Scope: read-only audit of the TemanSekolah repository. No source code, migrations, database, configuration, dependencies, or Git history were changed. This document records observed findings only; it is not a remediation plan.
+Scope: read-only audit of the TemanSekolah repository. No migrations, seeders, or destructive database commands were executed. This document records observed findings; it is not a remediation plan.
 
-Method: `php artisan route:list --json`, `composer show`, `npm run`, file inspection, filesystem checks, and `git log`. No database queries, migrations, seeders, or HTTP requests were executed.
+Method: `php artisan route:list --json`, file inspection, filesystem checks, `git log`, authenticated read-only GET requests for Akuntansi/Keuangan pages and PDFs, and read-only journal data queries during the Stage 5 Keuangan-Akuntansi separation verification.
+
+Stage 5 refactor note (2026-12-02): the Akuntansi module was separated from Keuangan. Controllers now live in `App\Http\Controllers\Akuntansi`, Livewire in `App\Http\Livewire\Akuntansi`, pages in `resources/views/akuntansi`, Livewire views in `resources/views/livewire/akuntansi`, and PDF templates in `resources/views/reports/akuntansi`. See `docs/architecture/keuangan-akuntansi-separation.md`.
 
 ## How to use this document
 
@@ -19,7 +21,7 @@ Method: `php artisan route:list --json`, `composer show`, `npm run`, file inspec
 | --- | --- | --- | --- | --- |
 | KI-01 | High | Akademik route | `akademik.laporan` targets a controller with no `index` method; sidebar link is active | Open |
 | KI-02 | High | Keuangan route | `keuangan.sistem.jenjang-tahun-ajar` extends a missing layout and uses missing Livewire aliases | Open |
-| KI-03 | Medium | Keuangan route | `keuangan.akuntansi.jurnal-detail` extends a missing layout and uses a missing Livewire alias | Open |
+| KI-03 | Medium | Keuangan route | `keuangan.akuntansi.jurnal-detail` extends a missing layout and uses a missing Livewire alias | Resolved (Stage 5) |
 | KI-04 | Low | PPDB route | `POST ppdb/{jenjang}/login` targets a missing `authenticate` method; Livewire login is the active flow | Open |
 | KI-05 | Medium | Views/layouts | `layouts.app` and `template_machine.*` are missing; several legacy views cannot render | Open |
 | KI-06 | Medium | SmartCanteen/SmartPass | Livewire classes render view paths that do not exist; modules are unrouted | Open |
@@ -67,19 +69,21 @@ Status: not fixed.
 
 ## KI-03: `keuangan.akuntansi.jurnal-detail` route is broken
 
-Observed:
+Observed (original audit):
 
-- `routes/web.php:790-791` registers `GET /keuangan/akuntansi/jurnal-detail` as `[AkuntansiJurnalDetail::class, 'index']` with name `keuangan.akuntansi.jurnal-detail`.
-- `app/Http/Controllers/Keuangan/AkuntansiJurnalDetail.php:12` returns `view('keuangan.akuntansi.jurnal-detail')`.
-- `resources/views/keuangan/akuntansi/jurnal-detail.blade.php:1` extends `template_machine.v_template`, which does not exist.
-- The view also uses `@livewire('parameter.jenjang-tahun-ajar')` at line 12. That alias does not exist; the active alias is `keuangan.parameter.jenjang-tahun-ajar`.
+- `routes/web.php` registered `GET /keuangan/akuntansi/jurnal-detail` as `[AkuntansiJurnalDetail::class, 'index']` with name `keuangan.akuntansi.jurnal-detail`.
+- The controller returned `view('keuangan.akuntansi.jurnal-detail')`.
+- The old view extended `template_machine.v_template`, which does not exist, and used `@livewire('parameter.jenjang-tahun-ajar')`, which does not exist.
 - No Blade file references `route('keuangan.akuntansi.jurnal-detail')`.
 
-Impact (Inferred):
+Resolution (Stage 5, 2026-12-02):
 
-- Direct access to the route will fail. It is not linked from the active sidebar.
+- The controller moved to `app/Http/Controllers/Akuntansi/AkuntansiJurnalDetail.php` and now returns `view('akuntansi.jurnal.detail')`.
+- The view moved to `resources/views/akuntansi/jurnal/detail.blade.php`, extends `template_akuntansi.v_template`, and uses the active alias `keuangan.parameter.jenjang-tahun-ajar`.
+- The route name is intentionally retained for compatibility; the page is not linked from the Akuntansi sidebar.
+- Verified with an authenticated read-only GET request: `GET /keuangan/akuntansi/jurnal-detail` returned HTTP 200.
 
-Status: not fixed.
+Status: resolved. The route remains as a compatibility alias, not as an active menu entry.
 
 ## KI-04: PPDB `authenticate` route target is missing
 
@@ -104,19 +108,19 @@ Observed:
 - `resources/views/template_machine` does not exist. References to `template_machine.v_template`, `template_machine.v_head`, `template_machine.v_footer`, and `template_machine.v_script` exist in:
   - `resources/views/v_home.blade.php`
   - `resources/views/keuangan/sistem/jenjang-tahun-ajar.blade.php`
-  - `resources/views/keuangan/akuntansi/jurnal-detail.blade.php`
   - `resources/views/keuangan/administrasi/manajemen-kepegawaian.blade.php`
   - `resources/views/SMARTPASS/ADMINNISTRASI/kelas-siswa/v_index.blade.php`
   - the inactive `template_machine_*` templates.
+- The former `resources/views/keuangan/akuntansi/jurnal-detail.blade.php` reference was removed during the Stage 5 Akuntansi move; it now lives at `resources/views/akuntansi/jurnal/detail.blade.php` and extends `template_akuntansi.v_template`.
 - `v_home.blade.php` and `livewire/siswa-ekstrakurikuler/detail.blade.php` are not referenced by application code.
 - `keuangan/administrasi/manajemen-kepegawaian.blade.php` corresponds to `ManajemenKepegawaian`, whose route is commented out at `routes/web.php:311`.
 - `SMARTPASS/...` views belong to the unrouted SmartPass module.
 
 Impact (Inferred):
 
-- Two active routes are affected (KI-02 and KI-03). The other references are dormant or legacy.
+- One active route is affected (`keuangan.sistem.jenjang-tahun-ajar`, KI-02). The other references are dormant or legacy. KI-03 no longer contributes to this finding.
 
-Status: not fixed.
+Status: open (reduced scope after Stage 5; KI-03 is resolved).
 
 ## KI-06: SmartCanteen and SmartPass view paths do not match
 

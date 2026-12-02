@@ -2,9 +2,9 @@
 
 This document inventories the functional modules of TemanSekolah, their status, entry points, internal structure, and dependencies. It complements [overview.md](./overview.md) and [database.md](./database.md).
 
-- Verification date: 2026-11-27
-- Evidence: static inspection plus `php artisan route:list --json`
-- Database state: not inspected; schema statements are migration/model evidence only
+- Verification date: 2026-12-02
+- Evidence: static inspection, `php artisan route:list --json`, authenticated read-only GET requests for Akuntansi/Keuangan pages and PDFs, and read-only journal data checks
+- Database state: schema statements remain migration/model evidence; journal data was inspected read-only during the Stage 5 verification
 
 ## Classification
 
@@ -19,15 +19,16 @@ This document inventories the functional modules of TemanSekolah, their status, 
 | Module | Class | Routes | Livewire files | Primary access |
 | --- | --- | --- | --- | --- |
 | Portal / Authentication | Active | 8 (`portal`, `login.*`, `logout`, `landing.ekstrakurikuler`, `ppdb.login`, `ppdb.authenticate`, `ppdb.logout`) | 2 PPDB auth | Public / `guest` / `auth` |
-| PPDB / SPMB | Active | 36 | 77 | Public, `guest`, `auth`, `peran:ORANG_TUA`, staff group |
-| Akademik | Active | 17 | 62 | Staff group |
-| Keuangan | Active | 60 | 164 | Staff group |
+| PPDB / SPMB | Active | 37 | 77 | Public, `guest`, `auth`, `peran:ORANG_TUA`, staff group |
+| Akademik | Active | 19 | 62 | Staff group |
+| Keuangan | Active | 60 (incl. 16 legacy `keuangan.akuntansi.*` redirects/aliases) | 149 | Staff group |
+| Akuntansi | Active | 23 | 15 | Staff group |
 | Manajemen Kepegawaian | Partially active / legacy | 0 (commented) | Shared `Pegawai` (8), `Jabatan` (4) | None |
 | SmartCanteen | Inactive / unrouted | 0 (commented) | 40 | None |
 | KoperasiPintar | Inactive / unrouted | 0 (commented) | 17 | None |
 | SmartPass | Inactive / unrouted | 0 (commented) | 8 | None |
 
-The staff group is `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']` (`routes/web.php:312`). The PPDB parent group is `['auth', 'peran:ORANG_TUA']` (`routes/web.php:165`).
+The staff group is `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']` (`routes/web.php:329`). The PPDB parent group is `['auth', 'peran:ORANG_TUA']` (`routes/web.php:166`).
 
 ---
 
@@ -279,7 +280,7 @@ Academic master data and operations: education levels (`jenjang`), academic year
 Active.
 
 ### Purpose and business domain
-School finance: student billing (`tagihan`), bill types and categories, payments, receipts, savings (`tabungan`) for students and employees, EduPay balances for students and employees, other income, expenses, accounting journals and reports, financial reports, and administrative documents.
+School finance operations: student billing (`tagihan`), bill types and categories, payments, receipts, savings (`tabungan`) for students and employees, EduPay balances for students and employees, other income, expenses, operational reports, the Keuangan dashboard, and administrative documents. Accounting recording and accounting reporting live in the separate **Akuntansi** module.
 
 ### Routes
 60 routes, all in the staff group:
@@ -289,27 +290,25 @@ School finance: student billing (`tagihan`), bill types and categories, payments
 - **Administrasi:** `keuangan.administrasi.penempatan-siswa`.
 - **Tagihan:** `keuangan.tagihan.konfigurasi`, `keuangan.tagihan.siswa` (+ `.pdf`, `.detail-pdf`), `keuangan.tagihan.jenis` (+ `.pdf`, `.detail-pdf`).
 - **Transaksi:** `keuangan.transaksi.tagihan-siswa` (+ `.kuitansi`), `tabungan-siswa`, `edupay-siswa`, `edupay-pegawai`, `tabungan-pegawai`, `pendapatan-lainnya`, `pengeluaran` (each with PDF/kuitansi where applicable).
-- **Akuntansi:** `keuangan.akuntansi.konfigurasi`, `keuangan.akuntansi.jurnal-detail` (broken, KI-03), and 7 report families with HTML + PDF endpoints: `arus-kas`, `buku-besar`, `jurnal-umum`, `laba-rugi`, `neraca`, `pendapatan`, `pengeluaran`.
+- **Legacy Akuntansi compatibility:** 16 `keuangan.akuntansi.*` routes remain only for backward compatibility. `keuangan.akuntansi.konfigurasi` and the report families redirect (302) to `akuntansi.*`; `keuangan.akuntansi.jurnal-detail` is still a real endpoint that renders `akuntansi.jurnal.detail`. See `docs/architecture/keuangan-akuntansi-separation.md`.
 - **Laporan:** `keuangan.laporan.siswa.edupay`, `keuangan.laporan.siswa.tabungan`, `keuangan.laporan.pegawai.edupay`, `keuangan.laporan.pegawai.tabungan`, `keuangan.laporan.pembayaran.tagihan-siswa`, `keuangan.laporan.tagihan.siswa`, `keuangan.laporan.tagihan.kelas.pdf`, `keuangan.laporan.rekapitulasi-keuangan-siswa`.
 
 ### Main controllers
-`app/Http/Controllers/Keuangan` (32 files). Controllers are mostly thin page/PDF endpoints; some are heavy:
+`app/Http/Controllers/Keuangan` (23 files). Controllers are mostly thin page/PDF endpoints; some are heavy. Accounting controllers are **not** here; they live in `app/Http/Controllers/Akuntansi`.
 
 - `KeuanganDashboard`.
 - `JenjangTahunAjar`, `DokumenAdministrasi`, `PenggunaJenjang`.
 - `PenempatanSiswaController` (aliased `KeuanganPenempatanSiswaController`).
 - `KonfigurasiTagihanSiswa`, `TagihanSiswa`, `JenisTagihanSiswa`.
 - `TransaksiTagihanSiswa` (253+ lines), `TransaksiTabunganSiswa` (369 lines), `TransaksiEduPaySiswa` (253 lines), `TransaksiTabunganPegawai`, `TransaksiEduPayPegawai`, `TransaksiPendapatanLainnya`, `TransaksiPengeluaran`.
-- `AkuntansiJurnalDetail` (broken, KI-03), `AkuntansiKonfigurasiJurnal`, and the `AkuntansiLaporan*` controllers.
 - `LaporanTagihanSiswa`, `LaporanPembayaranTagihanSiswa`, `LaporanTabunganSiswa`, `LaporanTabunganPegawai`, `LaporanEduPaySiswa`, `LaporanEduPayPegawai`, `LaporanRekapitulasiKeuanganSiswa`.
 
 ### Main Livewire components
-`app/Http/Livewire/Keuangan` (164 files), aliases `keuangan.*`. Major groups:
+`app/Http/Livewire/Keuangan` (149 files), aliases `keuangan.*`. Major groups:
 
-- `Parameter\*` (15) -> `keuangan.parameter.*` - jenjang/academic-year selectors.
+- `Parameter\*` (15) -> `keuangan.parameter.*` - shared jenjang/academic-year selectors (also used by Akuntansi report pages).
 - `Widget\*` (11) -> `keuangan.widget.*` - dashboard cards.
 - `Pengguna\*`, `AksesJenjang\*` -> `keuangan.pengguna.*`, `keuangan.akses-jenjang.*`.
-- `AkuntansiRekening\*`, `AkuntansiKelompokRekening\*`, `AkuntansiLaporan*\*` -> `keuangan.akuntansi-*.*`.
 - `JenisTagihanSiswa\*`, `KategoriTagihanSiswa\*`, `TagihanSiswa\*`, `TagihanJenis\*`.
 - `TransaksiTagihanSiswa\*` (10), `TransaksiTabunganSiswa\*` (6), `TransaksiEduPaySiswa\*` (6), `TransaksiTabunganPegawai\*` (2), `TransaksiEduPayPegawai\*` (2), `TransaksiPendapatanLainnya\*` (5), `TransaksiPengeluaran\*` (5).
 - `LaporanTagihanSiswa\*`, `LaporanPembayaranTagihanSiswa\*` (8), `LaporanTabunganSiswa\*` (7), `LaporanTabunganPegawai\*` (3), `LaporanEduPaySiswa\*` (7), `LaporanEduPayPegawai\*` (4), `LaporanRekapitulasiKeuangan\*`.
@@ -317,8 +316,8 @@ School finance: student billing (`tagihan`), bill types and categories, payments
 - `SuratTagihanSiswa\*`, `WhatsApp*\*`.
 
 ### Key views
-- `resources/views/keuangan/` - dashboard, sistem, administrasi, tagihan, transaksi, akuntansi, laporan.
-- `resources/views/template_keuangan.v_template` and sidebar.
+- `resources/views/keuangan/` - dashboard, sistem, administrasi, tagihan, transaksi, laporan.
+- `resources/views/template_keuangan.v_template` and sidebar. The Keuangan sidebar no longer links to Akuntansi.
 - Livewire views under `resources/views/livewire/keuangan/`.
 - `resources/views/livewire/keuangan/smart-canteen/*` and `livewire/keuangan/smart-pass/*` are orphaned dormant-module views (KI-06).
 
@@ -349,11 +348,79 @@ School finance: student billing (`tagihan`), bill types and categories, payments
 
 ### Known issues / limitations
 - `keuangan.sistem.jenjang-tahun-ajar` extends a missing layout and uses nonexistent aliases `jenjang.*` / `tahun-ajar.*` (KI-02).
-- `keuangan.akuntansi.jurnal-detail` extends a missing layout and uses alias `parameter.jenjang-tahun-ajar` instead of `keuangan.parameter.jenjang-tahun-ajar` (KI-03).
-- `AkuntansiJurnalDetail::totalPendapatan()` references relation `ms_akuntansi_rekening`, but the actual relation/table is `akuntansi_rekening`; likely broken. **Inferred**.
-- `AkuntansiRekening::saldo_akhir()` queries `is_canceled`, which is not in the model's `$fillable`; assumed to be a real column. **Unverified**.
+- The 16 legacy `keuangan.akuntansi.*` routes are intentionally retained for compatibility. Do not remove them without checking external bookmarks/integrations.
 - `TagihanSiswa` scopes reference legacy tables `ms_tagihan` and `ms_kategori_tagihan`; current tables are `ms_tagihan_siswa` and `ms_kategori_tagihan_siswa`. **Inferred** stale.
 - `Kelas::totalEstimasi()` references `ms_tagihan` and `dt_transaksi`; legacy table names. **Inferred** stale.
+
+---
+
+## Akuntansi
+
+### Status
+Active. Separated from Keuangan during the Stage 1-4 refactor and verified in Stage 5.
+
+### Purpose and business domain
+Accounting configuration and reporting: journal configuration (rekenings and rekening groups), general journal, journal detail compatibility page, ledger (`buku besar`), balance sheet (`neraca`), profit and loss (`laba rugi`), income (`pendapatan`), expense (`pengeluaran`), cash flow (`arus kas`), accounting PDF reports, dashboard, and demo Kas & Bank screens.
+
+### Routes
+23 routes, all in the staff group:
+
+- Dashboard: `akuntansi.dashboard`.
+- **Kas & Bank:** `akuntansi.kas-bank.index`, `.ringkasan`, `.mutasi`, `.transfer`, `.rekonsiliasi`.
+- **Operational redirects:** `akuntansi.transaksi.pendapatan.redirect`, `akuntansi.transaksi.pengeluaran.redirect` redirect to the corresponding Keuangan transaction pages.
+- **Configuration:** `akuntansi.konfigurasi.jurnal`.
+- **Journal:** `akuntansi.jurnal.index`, `akuntansi.jurnal.pdf`.
+- **Reports:** `akuntansi.laporan.{buku-besar,pendapatan,pengeluaran,laba-rugi,neraca,arus-kas}` plus one `.pdf` endpoint each.
+
+The legacy `keuangan.akuntansi.*` paths remain in the Keuangan route group as compatibility redirects/aliases; they do not register duplicate route names.
+
+### Main controllers
+`app/Http/Controllers/Akuntansi` (12 files), namespace `App\Http\Controllers\Akuntansi`:
+
+- `AkuntansiController` - Kas & Bank demo pages (ringkasan, mutasi, transfer, rekonsiliasi).
+- `AkuntansiDashboard`, `AkuntansiDaftarKasBank`, `AkuntansiKonfigurasiJurnal`, `AkuntansiJurnalDetail`.
+- `Laporan\AkuntansiLaporanJurnalUmum`, `AkuntansiLaporanBukuBesar`, `AkuntansiLaporanNeraca`, `AkuntansiLaporanLabaRugi`, `AkuntansiLaporanPendapatan`, `AkuntansiLaporanPengeluaran`, `AkuntansiLaporanArusKas`.
+
+### Main Livewire components
+`app/Http/Livewire/Akuntansi` (15 files), aliases `akuntansi.*`:
+
+- `Rekening\{Index,Create,Edit,Delete}` -> `akuntansi.rekening.*`.
+- `KelompokRekening\{Index,Create,Edit,Delete}` -> `akuntansi.kelompok-rekening.*`.
+- `Laporan\{JurnalUmum,BukuBesar,Neraca,LabaRugi,Pendapatan,Pengeluaran,ArusKas}\Index` -> `akuntansi.laporan.*.index`.
+
+Report pages reuse the shared Keuangan filter components `keuangan.parameter.informasi-tahun-ajar` and `keuangan.parameter.jenjang`; the `parameterUpdated` event remains the contract between filters and reports.
+
+### Key views
+- `resources/views/akuntansi/` - dashboard, kas-bank, konfigurasi-jurnal, jurnal, laporan pages (22 files).
+- `resources/views/template_akuntansi.v_template` and `v_sidebar`.
+- Livewire views under `resources/views/livewire/akuntansi/` (15 files).
+- PDF templates under `resources/views/reports/akuntansi/` (7 files).
+
+### Models and tables
+- `AkuntansiJurnal` -> `akuntansi_jurnal`.
+- `AkuntansiJurnalDetail` -> `akuntansi_jurnal_detail`.
+- `AkuntansiRekening` -> `akuntansi_rekening`.
+- `AkuntansiKelompokRekening` -> `akuntansi_kelompok_rekening`.
+
+### Services
+- `App\Services\AccountingService` - shared integration service: static `create`, `update`, `reverse`, `delete`, and `generateNomorJurnal` (format `JVYYMMDD-0001`).
+- `app/Services/Reports/AkuntansiLaporan*ReportService` - accounting report data providers.
+
+### Internal dependencies
+- Reports read `akuntansi_jurnal` and `akuntansi_jurnal_detail`.
+- Rekening and kelompok rekening CRUD write `akuntansi_rekening` and `akuntansi_kelompok_rekening`.
+- PDF endpoints use the same report services as the HTML reports.
+
+### Cross-module dependencies
+- **Keuangan:** operational transactions call `AccountingService` to create, update, reverse, or delete journals. Akuntansi never creates operational transactions.
+- **Keuangan shared UI:** filter components `keuangan.parameter.*` are embedded in Akuntansi report pages.
+- **Keuangan legacy routes:** `keuangan.akuntansi.*` redirects point to `akuntansi.*`.
+
+### Known issues / limitations
+- Kas & Bank pages (ringkasan, mutasi, transfer, rekonsiliasi) are static demo pages with a demo badge; they do not read live balances.
+- `AkuntansiJurnalDetail::totalPendapatan()` references relation `ms_akuntansi_rekening`, but the actual relation/table is `akuntansi_rekening`; likely broken. **Inferred**.
+- `AkuntansiRekening::saldo_akhir()` queries `is_canceled`, which is not in the model's `$fillable`; assumed to be a real column. **Unverified**.
+- `keuangan.akuntansi.jurnal-detail` remains as a compatibility alias for the journal-detail page; it is not linked from the Akuntansi sidebar.
 
 ---
 
@@ -584,9 +651,9 @@ None dedicated.
 | `ms_jenjang`, `ms_tahun_ajar`, `ms_kelas` | Akademik | PPDB, Keuangan, SmartCanteen, SmartPass |
 | `ms_siswa`, `ms_penempatan_siswa` | Akademik | Keuangan, SmartCanteen, SmartPass |
 | `ms_pegawai`, `ms_jabatan` | Kepegawaian / Akademik | Keuangan, SmartPass |
-| `AccountingService` | Keuangan | Keuangan, dormant SmartCanteen |
-| `ReportService` classes | Shared | Akademik, Keuangan, PPDB |
-| `keuangan.parameter.*` / `keuangan.widget.*` | Keuangan | Akademik pages and dashboard |
+| `AccountingService` | Shared integration service | Keuangan, Akuntansi, dormant SmartCanteen |
+| `ReportService` classes | Shared | Akademik, Keuangan, Akuntansi, PPDB |
+| `keuangan.parameter.*` / `keuangan.widget.*` | Keuangan | Akademik pages, Akuntansi report filters, dashboard |
 | `akademik.siswa.*` | Akademik | Keuangan placement and billing pages |
 | `keuangan.pengguna.reset-password` | Keuangan | PPDB admin registrant page |
 
