@@ -21,7 +21,7 @@ class Akses extends Component
     {
         $this->authorizeManagement();
         $user = User::query()
-            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_PPDB'])
+            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_SPMB'])
             ->findOrFail($userId);
 
         $this->resetValidation();
@@ -60,7 +60,7 @@ class Akses extends Component
         }
 
         $user = User::query()
-            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_PPDB'])
+            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_SPMB'])
             ->findOrFail($this->userId);
 
         DB::transaction(function () use ($user, $activeIds) {
@@ -81,7 +81,7 @@ class Akses extends Component
     {
         $role = strtoupper(trim(auth()->user()?->peran ?? ''));
         abort_unless(
-            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true),
+            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_SPMB'], true),
             403
         );
     }

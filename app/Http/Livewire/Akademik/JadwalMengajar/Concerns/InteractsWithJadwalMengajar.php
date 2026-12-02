@@ -88,7 +88,7 @@ trait InteractsWithJadwalMengajar
         $peran = strtoupper(trim(auth()->user()->peran ?? ''));
 
         abort_unless(
-            in_array($peran, ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_PPDB'], true),
+            in_array($peran, ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_SPMB'], true),
             403
         );
     }

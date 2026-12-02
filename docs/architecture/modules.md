@@ -28,7 +28,7 @@ This document inventories the functional modules of TemanSekolah, their status, 
 | KoperasiPintar | Inactive / unrouted | 0 (commented) | 17 | None |
 | SmartPass | Inactive / unrouted | 0 (commented) | 8 | None |
 
-The staff group is `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']` (`routes/web.php:329`). The PPDB parent group is `['auth', 'peran:ORANG_TUA']` (`routes/web.php:166`).
+The staff group is `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB']` (`routes/web.php:329`). The PPDB parent group is `['auth', 'peran:ORANG_TUA']` (`routes/web.php:166`).
 
 ---
 
@@ -111,7 +111,7 @@ New-student admission (`Penerimaan Peserta Didik Baru` / `Sistem Penerimaan Muri
 - **Parent (`peran:ORANG_TUA`, 12):** `ppdb.dashboard`, `ppdb.profil`, `ppdb.pendaftaran.status`, `ppdb.pendaftaran.kirim-ulang`, `ppdb.pendaftaran.jalur`, `ppdb.pendaftaran.data-siswa`, `ppdb.pendaftaran.orang-tua`, `ppdb.pendaftaran.alamat`, `ppdb.pendaftaran.pendidikan`, `ppdb.pendaftaran.berkas`, `ppdb.pendaftaran.review`, `ppdb.logout` -> `PPDB\PPDBOrangTuaController` and `PPDB\Auth\LoginController`.
 - **Staff (12):** `ppdb.admin.dashboard`, `ppdb.admin.pendaftar`, `ppdb.admin.verifikasi`, `ppdb.admin.seleksi`, `ppdb.admin.pengumuman`, `ppdb.admin.daftar-ulang`, `ppdb.admin.laporan`, `ppdb.admin.laporan.pdf`, `ppdb.admin.laporan.berkas.zip`, `ppdb.admin.pengaturan`, `ppdb.admin.akses-petugas`, `ppdb.admin.berkas.preview` -> `PPDB\PPDBAdminController`.
 
-`ppdb.admin.akses-petugas` adds a nested `peran:SUPERADMIN,ADMIN,PETUGAS_PPDB` check.
+`ppdb.admin.akses-petugas` adds a nested `peran:SUPERADMIN,ADMIN,PETUGAS_SPMB` check.
 
 ### Main controllers
 - `App\Http\Controllers\PPDB\PPDBLandingController` - public landing pages (`sd`, `tk`, `kb_a`, `kb_b`).

@@ -94,7 +94,7 @@ class Edit extends Component
 
     private function petugasQuery()
     {
-        return User::query()->where('peran', 'PETUGAS_PPDB');
+        return User::query()->where('peran', 'PETUGAS_SPMB');
     }
 
     private function getActiveJenjangIds(array $ids): ?array
@@ -119,7 +119,7 @@ class Edit extends Component
     {
         $role = strtoupper(trim(auth()->user()?->peran ?? ''));
         abort_unless(
-            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true),
+            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_SPMB'], true),
             403
         );
     }

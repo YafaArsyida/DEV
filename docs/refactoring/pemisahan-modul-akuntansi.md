@@ -31,7 +31,7 @@ Repository saat ini memiliki **dua permukaan Akuntansi yang berjalan paralel**:
    - `keuangan.*`: 60 route.
    - `akuntansi.*`: 16 route.
    - Route terkait akuntansi seluruhnya: 32 route (16 lama di `keuangan.akuntansi.*` + 16 baru di `akuntansi.*`).
-   - Middleware kedua kelompok **identik**: `web`, `App\Http\Middleware\Authenticate`, `App\Http\Middleware\MiddlewarePeran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB`.
+   - Middleware kedua kelompok **identik**: `web`, `App\Http\Middleware\Authenticate`, `App\Http\Middleware\MiddlewarePeran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB`.
 
 4. **Temuan struktural utama**:
    - Route `keuangan.akuntansi.*` masih aktif dan masih ditautkan dari sidebar Keuangan.
@@ -548,7 +548,7 @@ Jalankan minimal secara manual setelah setiap phase. Tidak ada test suite otomat
 ### 13.1 Route & akses
 - [ ] `php artisan route:list` sukses tanpa exception.
 - [ ] Tidak ada route name duplikat (`akuntansi.*` vs `keuangan.akuntansi.*`).
-- [ ] Login sebagai SUPERADMIN/ADMIN/KEUANGAN/PETUGAS_PPDB dapat membuka `/keuangan` dan `/akuntansi`.
+- [ ] Login sebagai SUPERADMIN/ADMIN/KEUANGAN/PETUGAS_SPMB dapat membuka `/keuangan` dan `/akuntansi`.
 - [ ] Role di luar daftar ditolak 403; tamu ditolak 401.
 - [ ] Redirect lama `/keuangan/akuntansi/*` bekerja (bila dipilih strategi redirect).
 - [ ] `/akuntansi/transaksi/pendapatan` dan `/akuntansi/transaksi/pengeluaran` mengarah ke transaksi Keuangan (redirect) atau 404 yang disengaja.

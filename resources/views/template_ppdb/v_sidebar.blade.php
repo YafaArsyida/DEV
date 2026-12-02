@@ -99,7 +99,7 @@
                     </a>
                 </li>
 
-                @if (in_array(strtoupper(Auth::user()->peran ?? ''), ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true))
+                @if (in_array(strtoupper(Auth::user()->peran ?? ''), ['SUPERADMIN', 'ADMIN', 'PETUGAS_SPMB'], true))
                     <li class="nav-item">
                         <a href="{{ route('ppdb.admin.akses-petugas') }}"
                             class="nav-link menu-link {{ request()->routeIs('ppdb.admin.akses-petugas') ? 'active' : '' }}">

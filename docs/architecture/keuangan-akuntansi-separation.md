@@ -118,7 +118,7 @@ Transaksi Keuangan
 - Akuntansi: prefix `/akuntansi`, nama `akuntansi.*`, 26 route.
 - Keuangan: prefix `/keuangan`, nama `keuangan.*`, 60 route.
 - Route laporan Akuntansi: `akuntansi.laporan.*` dan `akuntansi.jurnal.*`; seluruh PDF memakai nama `akuntansi.*.pdf`.
-- Middleware kedua modul sama: `web`, `auth`, `peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB`.
+- Middleware kedua modul sama: `web`, `auth`, `peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB`.
 - Total route saat verifikasi: 159 (keuangan 60, akuntansi 26, ppdb 37, akademik 19, lainnya 17).
 - Tidak ada route name duplikat dan tidak ada URI+method duplikat pada hasil `route:list`.
 

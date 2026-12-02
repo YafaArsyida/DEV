@@ -32,7 +32,7 @@ class PreviewBerkas extends Component
 
         $isAdmin = in_array(
             strtoupper($user->peran ?? ''),
-            ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_PPDB'],
+            ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_SPMB'],
             true
         );
 

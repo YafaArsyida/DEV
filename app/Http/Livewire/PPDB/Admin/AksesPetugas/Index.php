@@ -17,12 +17,12 @@ class Index extends Component
     {
         $role = strtoupper(trim(auth()->user()?->peran ?? ''));
         abort_unless(
-            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true),
+            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_SPMB'], true),
             403
         );
 
         $pengguna = User::query()
-            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_PPDB'])
+            ->whereIn('peran', ['SUPERADMIN', 'PETUGAS_SPMB'])
             ->with('ms_jenjang')
             ->when(trim($this->search) !== '', function ($query) {
                 $search = trim($this->search);

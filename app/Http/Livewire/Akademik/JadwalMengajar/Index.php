@@ -161,7 +161,7 @@ class Index extends Component
 
         $canManage = in_array(
             strtoupper(trim(auth()->user()->peran ?? '')),
-            ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_PPDB'],
+            ['SUPERADMIN', 'ADMIN', 'KEUANGAN', 'PETUGAS_SPMB'],
             true
         );
 

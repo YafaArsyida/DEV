@@ -39,7 +39,7 @@ Do not invent commands that are not defined here. In particular, there is no `co
   - Akademik: `app/Http/Controllers/Akademik`, root-level academic controllers (for example `GuruController`, `JadwalMengajarController`), `app/Http/Livewire/Akademik`.
   - Keuangan: `app/Http/Controllers/Keuangan`, `app/Http/Livewire/Keuangan`, `app/Services/Reports`.
   - Akuntansi: `app/Http/Controllers/Akuntansi`, `app/Http/Livewire/Akuntansi`; see section 5a.
-- Main admin route group: `routes/web.php:329`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']`, 117 routes.
+- Main admin route group: `routes/web.php:329`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB']`, 117 routes.
 - PPDB parent route group: `routes/web.php:165`, middleware `['auth', 'peran:ORANG_TUA']`, 12 routes.
 - `routes/web.php` has 1021 lines. Route names use module prefixes such as `keuangan.*`, `akuntansi.*`, `ppdb.*`, `akademik.*`, `login.*`, `portal`, and `logout`.
 - API routes are limited to `routes/api.php`: `POST /api/absensi/webhook` and `GET /api/user` (`auth:sanctum`).
@@ -51,7 +51,7 @@ Do not invent commands that are not defined here. In particular, there is no `co
 
 - Auth guard is `web`; the provider maps to `App\Models\User` (`config/auth.php`).
 - `App\Models\User` uses table `ms_pengguna` and primary key `ms_pengguna_id`; the role column is `peran` (string). Do not assume a `users` table.
-- Active route middleware uses only these role values: `SUPERADMIN`, `ADMIN`, `KEUANGAN`, `PETUGAS_PPDB`, `ORANG_TUA`.
+- Active route middleware uses only these role values: `SUPERADMIN`, `ADMIN`, `KEUANGAN`, `PETUGAS_SPMB`, `ORANG_TUA`.
 - Additional role strings appear in application code and data: `GURU`, `PEGAWAI`, `KANTIN`, `TATA_USAHA`, `KEPALA_SEKOLAH`, `BK`, `KOMITE_SEKOLAH`. Do not assume they are wired to active routes.
 - Use `MiddlewarePeran` through the `peran` alias (`app/Http/Kernel.php:68`). It returns 401 for unauthenticated requests, uppercases and trims both sides, and returns 403 on mismatch (`app/Http/Middleware/MiddlewarePeran.php:20-44`).
 - Follow the existing route group for a module: `['auth', 'peran:...']`.

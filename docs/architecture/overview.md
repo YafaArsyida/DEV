@@ -189,15 +189,15 @@ Active route groups:
 
 | Group | Middleware | Scope |
 | --- | --- | --- |
-| Staff admin | `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']` | 60 Keuangan + 17 Akademik + 12 PPDB admin routes (`routes/web.php:312`) |
+| Staff admin | `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB']` | 60 Keuangan + 17 Akademik + 12 PPDB admin routes (`routes/web.php:312`) |
 | PPDB parent | `['auth', 'peran:ORANG_TUA']` | 12 routes (`routes/web.php:165`) |
-| Nested PPDB `akses-petugas` | `['peran:SUPERADMIN,ADMIN,PETUGAS_PPDB']` | PPDB staff-only sub-routes |
+| Nested PPDB `akses-petugas` | `['peran:SUPERADMIN,ADMIN,PETUGAS_SPMB']` | PPDB staff-only sub-routes |
 
-Note that `PETUGAS_PPDB` is allowed on the **entire** staff admin group, not just PPDB routes. This is the existing behavior; do not tighten it without an explicit request.
+Note that `PETUGAS_SPMB` is allowed on the **entire** staff admin group, not just PPDB routes. This is the existing behavior; do not tighten it without an explicit request.
 
 ### Role values
 
-Active role values used by route middleware: `SUPERADMIN`, `ADMIN`, `KEUANGAN`, `PETUGAS_PPDB`, `ORANG_TUA`.
+Active role values used by route middleware: `SUPERADMIN`, `ADMIN`, `KEUANGAN`, `PETUGAS_SPMB`, `ORANG_TUA`.
 
 Additional role strings appear in code and data but are **not** wired to active route groups: `GURU`, `PEGAWAI`, `KANTIN`, `TATA_USAHA`, `KEPALA_SEKOLAH`, `BK`, `KOMITE_SEKOLAH`. Do not assume they grant access.
 

@@ -326,7 +326,7 @@ Route::middleware(['auth', 'peran:GURU'])
             ->name('jadwal-mengajar-saya');
     });
 
-Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->group(function () {
+Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])->group(function () {
     /*
     |--------------------------------------------------------------------------
     | PPDB
@@ -377,7 +377,7 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
                 ->name('jadwal-kegiatan');
 
             Route::get('/akses-petugas', [PPDBAdminController::class, 'aksesPetugas'])
-                ->middleware('peran:SUPERADMIN,ADMIN,PETUGAS_PPDB')
+                ->middleware('peran:SUPERADMIN,ADMIN,PETUGAS_SPMB')
                 ->name('akses-petugas');
 
             Route::get('/berkas/preview/{berkasId}', [PPDBAdminController::class, 'showBerkas',])

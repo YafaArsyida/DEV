@@ -100,7 +100,7 @@
                                         <i class="ri-eye-line me-1"></i>
                                         Detail
                                     </button>
-                                    @if ($user->peran === 'PETUGAS_PPDB')
+                                    @if ($user->peran === 'PETUGAS_SPMB')
                                         <button
                                             type="button"
                                             data-bs-toggle="modal"
@@ -142,7 +142,7 @@
                                     <i class="ri-user-search-line fs-1 text-muted"></i>
                                     <h6 class="mt-2 mb-1">Petugas Tidak Ditemukan</h6>
                                     <p class="text-muted mb-0">
-                                        Tidak ada akun SUPERADMIN atau PETUGAS_PPDB yang sesuai dengan pencarian.
+                                        Tidak ada akun SUPERADMIN atau PETUGAS_SPMB yang sesuai dengan pencarian.
                                     </p>
                                 </div>
                             </td>

@@ -56,7 +56,7 @@ class Create extends Component
                 'nama' => $validated['nama'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
-                'peran' => 'PETUGAS_PPDB',
+                'peran' => 'PETUGAS_SPMB',
             ]);
             $user->ms_jenjang()->sync($jenjangIds);
         });
@@ -93,7 +93,7 @@ class Create extends Component
     {
         $role = strtoupper(trim(auth()->user()?->peran ?? ''));
         abort_unless(
-            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_PPDB'], true),
+            in_array($role, ['SUPERADMIN', 'ADMIN', 'PETUGAS_SPMB'], true),
             403
         );
     }

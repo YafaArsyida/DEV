@@ -42,7 +42,7 @@ Observed:
 - `routes/web.php:438` registers `GET /akademik/laporan` as `[LaporanController::class, 'index']` with name `akademik.laporan`.
 - `app/Http/Controllers/Akademik/LaporanController.php` contains only `class LaporanController extends Controller { // }`; there is no `index` method.
 - The link is present in the active Akademik sidebar: `resources/views/template_akademik/v_sidebar.blade.php:324`.
-- Route middleware: `web`, `App\Http\Middleware\Authenticate`, `App\Http\Middleware\MiddlewarePeran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB`.
+- Route middleware: `web`, `App\Http\Middleware\Authenticate`, `App\Http\Middleware\MiddlewarePeran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB`.
 
 Impact (Inferred):
 
