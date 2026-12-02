@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Keuangan;
+namespace App\Http\Controllers\Akuntansi;
 
 use App\Http\Controllers\Controller;
 use App\Services\Reports\TransaksiPengeluaranReportService;
@@ -18,7 +18,7 @@ class TransaksiPengeluaran extends Controller
 
     public function index()
     {
-        return view('keuangan.transaksi.pengeluaran');
+        return view('akuntansi.transaksi.pengeluaran');
     }
 
     public function cetakPDF(Request $request)
@@ -30,7 +30,7 @@ class TransaksiPengeluaran extends Controller
         $data = $this->reportService->getData($request);
 
         return Pdf::loadView(
-            'reports.keuangan.transaksi-pengeluaran',
+            'reports.akuntansi.transaksi-pengeluaran',
             $data
         )
             ->setPaper('a4', 'landscape')

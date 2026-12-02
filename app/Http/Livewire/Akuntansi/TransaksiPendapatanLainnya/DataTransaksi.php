@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPendapatanLainnya;
+namespace App\Http\Livewire\Akuntansi\TransaksiPendapatanLainnya;
 
 use App\Models\AkuntansiRekening;
 use App\Models\TransaksiPendapatanLainnya;
@@ -86,7 +86,7 @@ class DataTransaksi extends Component
             $params['tahun'] = $this->selectedTahunAjar;
         }
 
-        $url = route('keuangan.transaksi.pendapatan-lainnya.pdf', $params);
+        $url = route('akuntansi.transaksi.pendapatan-lainnya.pdf', $params);
 
         $this->emit('openNewTab', $url);
     }
@@ -161,7 +161,7 @@ class DataTransaksi extends Component
                 return $item;
             });
 
-        return view('livewire.keuangan.transaksi-pendapatan-lainnya.data-transaksi', [
+        return view('livewire.akuntansi.transaksi-pendapatan-lainnya.data-transaksi', [
             'data' => $data,
             'saldoAwal' => $saldoAwal,
         ]);

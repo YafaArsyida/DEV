@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPengeluaran;
+namespace App\Http\Livewire\Akuntansi\TransaksiPengeluaran;
 
 use App\Models\AkuntansiJurnal;
 use App\Models\AkuntansiJurnalDetail;
@@ -173,7 +173,7 @@ class InputTransaksi extends Component
 
     public function render()
     {
-        return view('livewire.keuangan.transaksi-pengeluaran.input-transaksi');
+        return view('livewire.akuntansi.transaksi-pengeluaran.input-transaksi');
     }
     private function normalizeAmount($value)
     {

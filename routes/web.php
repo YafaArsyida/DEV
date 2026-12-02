@@ -48,8 +48,8 @@ use App\Http\Controllers\Keuangan\PenggunaJenjang;
 use App\Http\Controllers\Keuangan\TagihanSiswa;
 use App\Http\Controllers\Keuangan\TransaksiEduPayPegawai;
 use App\Http\Controllers\Keuangan\TransaksiEduPaySiswa;
-use App\Http\Controllers\Keuangan\TransaksiPendapatanLainnya;
-use App\Http\Controllers\Keuangan\TransaksiPengeluaran;
+use App\Http\Controllers\Akuntansi\TransaksiPendapatanLainnya;
+use App\Http\Controllers\Akuntansi\TransaksiPengeluaran;
 use App\Http\Controllers\Keuangan\TransaksiTabunganPegawai;
 use App\Http\Controllers\Keuangan\TransaksiTabunganSiswa;
 use App\Http\Controllers\Keuangan\TransaksiTagihanSiswa;
@@ -632,11 +632,13 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
                     | Pendapatan
                     |--------------------------------------------------------------------------
                     */
-                    Route::get('/pendapatan-lainnya', [TransaksiPendapatanLainnya::class, 'index'])
-                        ->name('pendapatan-lainnya');
+                    Route::get('/pendapatan-lainnya', function () {
+                        return redirect()->route('akuntansi.transaksi.pendapatan-lainnya', request()->query(), 302);
+                    })->name('pendapatan-lainnya');
 
-                    Route::get('/pendapatan-lainnya/pdf', [TransaksiPendapatanLainnya::class, 'cetakPDF'])
-                        ->name('pendapatan-lainnya.pdf');
+                    Route::get('/pendapatan-lainnya/pdf', function () {
+                        return redirect()->route('akuntansi.transaksi.pendapatan-lainnya.pdf', request()->query(), 302);
+                    })->name('pendapatan-lainnya.pdf');
 
 
                     /*
@@ -644,11 +646,13 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
                     | Pengeluaran
                     |--------------------------------------------------------------------------
                     */
-                    Route::get('/pengeluaran', [TransaksiPengeluaran::class, 'index'])
-                        ->name('pengeluaran');
+                    Route::get('/pengeluaran', function () {
+                        return redirect()->route('akuntansi.transaksi.pengeluaran', request()->query(), 302);
+                    })->name('pengeluaran');
 
-                    Route::get('/pengeluaran/pdf', [TransaksiPengeluaran::class, 'cetakPDF'])
-                        ->name('pengeluaran.pdf');
+                    Route::get('/pengeluaran/pdf', function () {
+                        return redirect()->route('akuntansi.transaksi.pengeluaran.pdf', request()->query(), 302);
+                    })->name('pengeluaran.pdf');
                 });
             
 
@@ -931,16 +935,24 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB'])->gro
 
             /*
             |--------------------------------------------------------------------------
-            | Redirect transaksi operasional ke modul Keuangan
+            | Transaksi Pendapatan & Pengeluaran
             |--------------------------------------------------------------------------
             */
-            Route::get('/transaksi/pendapatan', function () {
-                return redirect()->route('keuangan.transaksi.pendapatan-lainnya', request()->query(), 302);
-            })->name('transaksi.pendapatan.redirect');
+            Route::get('/transaksi/pendapatan-lainnya', [TransaksiPendapatanLainnya::class, 'index'])
+                ->name('transaksi.pendapatan-lainnya');
 
-            Route::get('/transaksi/pengeluaran', function () {
-                return redirect()->route('keuangan.transaksi.pengeluaran', request()->query(), 302);
-            })->name('transaksi.pengeluaran.redirect');
+            Route::get('/transaksi/pendapatan-lainnya/pdf', [TransaksiPendapatanLainnya::class, 'cetakPDF'])
+                ->name('transaksi.pendapatan-lainnya.pdf');
+
+            Route::get('/transaksi/pengeluaran', [TransaksiPengeluaran::class, 'index'])
+                ->name('transaksi.pengeluaran');
+
+            Route::get('/transaksi/pengeluaran/pdf', [TransaksiPengeluaran::class, 'cetakPDF'])
+                ->name('transaksi.pengeluaran.pdf');
+
+            Route::get('/transaksi/pendapatan', function () {
+                return redirect()->route('akuntansi.transaksi.pendapatan-lainnya', request()->query(), 302);
+            })->name('transaksi.pendapatan.redirect');
 
             /*
             |--------------------------------------------------------------------------

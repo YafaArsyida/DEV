@@ -25,8 +25,8 @@
 
     $shortcut = [
         ['label' => 'Daftar Kas & Bank', 'icon' => 'ri-wallet-3-line', 'route' => 'akuntansi.kas-bank.index', 'tone' => 'primary'],
-        ['label' => 'Transaksi Pendapatan', 'icon' => 'ri-arrow-up-circle-line', 'route' => 'keuangan.transaksi.pendapatan-lainnya', 'tone' => 'success'],
-        ['label' => 'Transaksi Pengeluaran', 'icon' => 'ri-arrow-down-circle-line', 'route' => 'keuangan.transaksi.pengeluaran', 'tone' => 'danger'],
+        ['label' => 'Transaksi Pendapatan', 'icon' => 'ri-arrow-up-circle-line', 'route' => 'akuntansi.transaksi.pendapatan-lainnya', 'tone' => 'success'],
+        ['label' => 'Transaksi Pengeluaran', 'icon' => 'ri-arrow-down-circle-line', 'route' => 'akuntansi.transaksi.pengeluaran', 'tone' => 'danger'],
         ['label' => 'Jurnal Umum', 'icon' => 'ri-book-2-line', 'route' => 'akuntansi.jurnal.index', 'tone' => 'info'],
     ];
 @endphp

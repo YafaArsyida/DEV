@@ -32,7 +32,6 @@ Bertanggung jawab atas transaksi operasional sekolah:
 - Pembayaran dan kuitansi.
 - Tabungan siswa dan pegawai.
 - EduPay siswa dan pegawai.
-- Pendapatan lainnya dan pengeluaran.
 - Dashboard Keuangan dan laporan operasional Keuangan.
 
 ### Akuntansi
@@ -40,6 +39,7 @@ Bertanggung jawab atas transaksi operasional sekolah:
 Bertanggung jawab atas pencatatan dan pelaporan akuntansi:
 
 - Konfigurasi jurnal, rekening, dan kelompok rekening.
+- Transaksi Pendapatan dan Transaksi Pengeluaran operasional (pindah dari Keuangan).
 - Jurnal Umum dan halaman kompatibilitas Jurnal Detail.
 - Buku Besar, Neraca, Laba Rugi, Pendapatan, Pengeluaran, Arus Kas.
 - Laporan PDF Akuntansi.
@@ -51,8 +51,8 @@ Bertanggung jawab atas pencatatan dan pelaporan akuntansi:
 
 ```text
 app/Http/Controllers/
-├── Keuangan/                     # 23 controller operasional Keuangan
-└── Akuntansi/                    # 12 controller Akuntansi
+├── Keuangan/                     # 21 controller operasional Keuangan
+└── Akuntansi/                    # 14 controller Akuntansi
     ├── AkuntansiController.php
     ├── AkuntansiDashboard.php
     ├── AkuntansiDaftarKasBank.php
@@ -65,8 +65,8 @@ app/Http/Controllers/
 
 ```text
 app/Http/Livewire/
-├── Keuangan/                     # 149 komponen, alias keuangan.*
-└── Akuntansi/                    # 15 komponen, alias akuntansi.*
+├── Keuangan/                     # 139 komponen, alias keuangan.*
+└── Akuntansi/                    # 25 komponen, alias akuntansi.*
     ├── Rekening/
     ├── KelompokRekening/
     └── Laporan/
@@ -110,16 +110,16 @@ Transaksi Keuangan
 - `App\Services\AccountingService` tetap di lokasi lama dan tidak diubah pada Tahap 5.
 - Format nomor jurnal dipertahankan: `JVYYMMDD-0001` (contoh data aktual: `JV261201-0002`).
 - `AccountingService::create` memvalidasi minimal 2 detail, nominal > 0, posisi debit/kredit, dan keseimbangan debit-kredit.
-- Keuangan memanggil service dari `TransaksiPendapatanLainnya\InputTransaksi` dan `TransaksiPengeluaran\InputTransaksi`; widget Keuangan membaca `AkuntansiJurnalDetail`.
-- Akuntansi tidak membuat transaksi operasional; dua route `/akuntansi/transaksi/*` hanya redirect ke halaman transaksi Keuangan.
+- `Akuntansi\TransaksiPendapatanLainnya\InputTransaksi` dan `Akuntansi\TransaksiPengeluaran\InputTransaksi` memanggil service; widget Keuangan membaca `AkuntansiJurnalDetail`.
+- Akuntansi kini memiliki halaman transaksi operasional `/akuntansi/transaksi/pendapatan-lainnya` dan `/akuntansi/transaksi/pengeluaran`; Keuangan hanya menyediakan redirect kompatibilitas.
 
 ## E. Route
 
-- Akuntansi: prefix `/akuntansi`, nama `akuntansi.*`, 23 route.
+- Akuntansi: prefix `/akuntansi`, nama `akuntansi.*`, 26 route.
 - Keuangan: prefix `/keuangan`, nama `keuangan.*`, 60 route.
 - Route laporan Akuntansi: `akuntansi.laporan.*` dan `akuntansi.jurnal.*`; seluruh PDF memakai nama `akuntansi.*.pdf`.
 - Middleware kedua modul sama: `web`, `auth`, `peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB`.
-- Total route saat verifikasi: 156 (keuangan 60, akuntansi 23, ppdb 37, akademik 19, lainnya 17).
+- Total route saat verifikasi: 159 (keuangan 60, akuntansi 26, ppdb 37, akademik 19, lainnya 17).
 - Tidak ada route name duplikat dan tidak ada URI+method duplikat pada hasil `route:list`.
 
 ### Kompatibilitas
@@ -202,8 +202,11 @@ Yang dihapus pada Tahap 5 (setelah terbukti tidak dipakai):
 | `/keuangan/akuntansi/konfigurasi` | 302 -> `/akuntansi/konfigurasi` |
 | `/keuangan/akuntansi/laporan/*` | 302 -> route `akuntansi.laporan.*` |
 | `/keuangan/akuntansi/laporan/*/pdf?query` | 302 -> route PDF Akuntansi, query diteruskan |
-| `/akuntansi/transaksi/pendapatan` | 302 -> `/keuangan/transaksi/pendapatan-lainnya` |
-| `/akuntansi/transaksi/pengeluaran` | 302 -> `/keuangan/transaksi/pengeluaran` |
+| `/akuntansi/transaksi/pendapatan` | 302 -> `/akuntansi/transaksi/pendapatan-lainnya` |
+| `/akuntansi/transaksi/pendapatan-lainnya` | 200 (halaman transaksi Akuntansi) |
+| `/akuntansi/transaksi/pengeluaran` | 200 (halaman transaksi Akuntansi) |
+| `/keuangan/transaksi/pendapatan-lainnya` | 302 -> `/akuntansi/transaksi/pendapatan-lainnya` |
+| `/keuangan/transaksi/pengeluaran` | 302 -> `/akuntansi/transaksi/pengeluaran` |
 | `/keuangan/akuntansi/jurnal-detail` | 200 |
 
 ### PDF Akuntansi
@@ -243,7 +246,7 @@ Seluruh tujuh PDF diuji dengan parameter jenjang/periode dan mengembalikan `appl
 
 ## J. Catatan Teknis
 
-- Jangan memindahkan transaksi operasional ke Akuntansi atau sebaliknya.
+- Tagihan, tabungan, dan EduPay tetap di Keuangan. Transaksi Pendapatan dan Pengeluaran berada di Akuntansi; jangan menduplikasi halaman input di Keuangan.
 - Jangan menduplikasi logika jurnal di luar `AccountingService`.
 - Jangan menghapus redirect `keuangan.akuntansi.*` tanpa memastikan tidak ada pemakai eksternal.
 - `AkuntansiController` kini hanya berisi empat method Kas & Bank yang dirutekan. Method lain yang tidak terpakai sudah dihapus.

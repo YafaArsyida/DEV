@@ -152,21 +152,6 @@
                         </div>
                     </li>
             
-                    <li class="nav-item">
-                                <a class="nav-link menu-link {{ request()->routeIs('keuangan.transaksi.pendapatan-lainnya') ? 'active' : '' }}"
-                                    href="{{ route('keuangan.transaksi.pendapatan-lainnya') }}">
-                            <i class="mdi mdi-trending-up"></i>
-                            <span data-key="t-gaji-pegawai">Transaksi Pendapatan</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link menu-link {{ request()->routeIs('keuangan.transaksi.pengeluaran') ? 'active' : '' }}" 
-                            href="{{ route('keuangan.transaksi.pengeluaran') }}">
-                            <i class="mdi mdi-trending-down"></i>
-                            <span data-key="t-gaji-pegawai">Transaksi Pengeluaran</span>
-                        </a>
-                    </li>
-                     
                     <li class="menu-title"><span data-key="t-laporan">Laporan Akademik/Jenjang</span></li>
 
                     <!-- Pembayaran Tagihan Siswa -->

@@ -1,4 +1,4 @@
-@extends('template_keuangan.v_template')
+@extends('template_akuntansi.v_template')
 @section('content')
 <div class="page-content">
     <div class="container-fluid" style="max-width: 100%">
@@ -23,15 +23,15 @@
         <div class="row">
             <div class="col-xxl-4">
                 <div class="sticky-side-div">
-                    @livewire('keuangan.transaksi-pengeluaran.input-transaksi')
+                    @livewire('akuntansi.transaksi-pengeluaran.input-transaksi')
                 </div><!-- end card -->
             </div>
             <!--end col-->
             <div class="col-xxl-8">
-                @livewire('keuangan.transaksi-pengeluaran.data-transaksi')
-                @livewire('keuangan.transaksi-pengeluaran.detail')
-                @livewire('keuangan.transaksi-pengeluaran.edit')
-                @livewire('keuangan.transaksi-pengeluaran.delete')
+                @livewire('akuntansi.transaksi-pengeluaran.data-transaksi')
+                @livewire('akuntansi.transaksi-pengeluaran.detail')
+                @livewire('akuntansi.transaksi-pengeluaran.edit')
+                @livewire('akuntansi.transaksi-pengeluaran.delete')
             </div>
         </div>
     </div><!-- container-fluid -->

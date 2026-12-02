@@ -23,14 +23,14 @@
 
             {{-- ACTION --}}
             <div class="d-flex gap-2 flex-wrap">
-                <button type="button"
+                {{-- <button type="button"
                     data-bs-toggle="modal"
                     data-bs-target="#CreateAkuntansiRekening"
                     wire:click.prevent="$emit('CreateAkuntansiRekening')"
                     class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2">
                     <i class="ri-play-list-add-line"></i>
                     <span>Rekening Baru</span>
-                </button>
+                </button> --}}
             </div>
 
         </div>

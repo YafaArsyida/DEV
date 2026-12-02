@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPengeluaran;
+namespace App\Http\Livewire\Akuntansi\TransaksiPengeluaran;
 
 use App\Models\AkuntansiJurnalDetail;
 use App\Models\TransaksiPengeluaran;
@@ -141,6 +141,6 @@ class Delete extends Component
 
     public function render()
     {
-        return view('livewire.keuangan.transaksi-pengeluaran.delete');
+        return view('livewire.akuntansi.transaksi-pengeluaran.delete');
     }
 }

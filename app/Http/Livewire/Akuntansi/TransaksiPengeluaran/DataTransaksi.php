@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPengeluaran;
+namespace App\Http\Livewire\Akuntansi\TransaksiPengeluaran;
 
 use App\Models\AkuntansiRekening;
 use App\Models\Pengeluaran;
@@ -74,7 +74,7 @@ class DataTransaksi extends Component
 
         $this->dispatchBrowserEvent('alertify-success', ['message' => 'Laporan diproses.']);
 
-        $url = route('keuangan.transaksi.pengeluaran.pdf', [
+        $url = route('akuntansi.transaksi.pengeluaran.pdf', [
             'jenjang' => $this->selectedJenjang,
             'rekening' => $this->selectedRekening,
             'start_date' => $this->startDate,
@@ -153,7 +153,7 @@ class DataTransaksi extends Component
                 return $item;
             });
 
-        return view('livewire.keuangan.transaksi-pengeluaran.data-transaksi',[
+        return view('livewire.akuntansi.transaksi-pengeluaran.data-transaksi',[
             'data' => $data,
             'saldoAwal' => $saldoAwal,
         ]);

@@ -93,16 +93,24 @@
                     </a>
                 </li> --}}
 
-                {{-- PENGATURAN --}}
+                {{-- TRANSAKSI --}}
                 <li class="menu-title">
-                    <span>Pengaturan</span>
+                    <span>Transaksi</span>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('akuntansi.konfigurasi.jurnal') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akuntansi.konfigurasi.*') ? 'active' : '' }}">
-                        <i class="ri-settings-4-line"></i>
-                        <span data-key="t-konfigurasi-jurnal">Konfigurasi Jurnal</span>
+                    <a href="{{ route('akuntansi.transaksi.pendapatan-lainnya') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.transaksi.pendapatan-lainnya*') ? 'active' : '' }}">
+                        <i class="mdi mdi-trending-up"></i>
+                        <span data-key="t-transaksi-pendapatan">Transaksi Pendapatan</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.transaksi.pengeluaran') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.transaksi.pengeluaran*') ? 'active' : '' }}">
+                        <i class="mdi mdi-trending-down"></i>
+                        <span data-key="t-transaksi-pengeluaran">Transaksi Pengeluaran</span>
                     </a>
                 </li>
 
@@ -133,6 +141,22 @@
                 </li>
 
                 <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.pendapatan') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pendapatan*') ? 'active' : '' }}">
+                        <i class="ri-arrow-up-circle-line"></i>
+                        <span data-key="t-laporan-pendapatan">Pendapatan</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('akuntansi.laporan.pengeluaran') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pengeluaran*') ? 'active' : '' }}">
+                        <i class="ri-arrow-down-circle-line"></i>
+                        <span data-key="t-laporan-pengeluaran">Pengeluaran</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a href="{{ route('akuntansi.laporan.neraca') }}"
                         class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.neraca*') ? 'active' : '' }}">
                         <i class="ri-layout-masonry-line"></i>
@@ -156,19 +180,16 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a href="{{ route('akuntansi.laporan.pendapatan') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pendapatan*') ? 'active' : '' }}">
-                        <i class="ri-arrow-up-circle-line"></i>
-                        <span data-key="t-laporan-pendapatan">Pendapatan</span>
-                    </a>
+                {{-- PENGATURAN --}}
+                <li class="menu-title">
+                    <span>Pengaturan</span>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('akuntansi.laporan.pengeluaran') }}"
-                        class="nav-link menu-link {{ request()->routeIs('akuntansi.laporan.pengeluaran*') ? 'active' : '' }}">
-                        <i class="ri-arrow-down-circle-line"></i>
-                        <span data-key="t-laporan-pengeluaran">Pengeluaran</span>
+                    <a href="{{ route('akuntansi.konfigurasi.jurnal') }}"
+                        class="nav-link menu-link {{ request()->routeIs('akuntansi.konfigurasi.*') ? 'active' : '' }}">
+                        <i class="ri-settings-4-line"></i>
+                        <span data-key="t-konfigurasi-jurnal">Konfigurasi Jurnal</span>
                     </a>
                 </li>
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPengeluaran;
+namespace App\Http\Livewire\Akuntansi\TransaksiPengeluaran;
 
 use App\Models\AkuntansiJurnal;
 use App\Models\AkuntansiJurnalDetail;
@@ -189,6 +189,6 @@ class Edit extends Component
 
     public function render()
     {
-        return view('livewire.keuangan.transaksi-pengeluaran.edit');
+        return view('livewire.akuntansi.transaksi-pengeluaran.edit');
     }
 }

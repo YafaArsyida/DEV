@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Keuangan\TransaksiPendapatanLainnya;
+namespace App\Http\Livewire\Akuntansi\TransaksiPendapatanLainnya;
 
 use App\Models\TransaksiPendapatanLainnya;
 use Livewire\Component;
@@ -35,6 +35,6 @@ class Detail extends Component
 
     public function render()
     {
-        return view('livewire.keuangan.transaksi-pendapatan-lainnya.detail');
+        return view('livewire.akuntansi.transaksi-pendapatan-lainnya.detail');
     }
 }

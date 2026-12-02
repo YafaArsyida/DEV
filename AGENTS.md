@@ -32,16 +32,16 @@ Do not invent commands that are not defined here. In particular, there is no `co
 
 ## 3. Active Modules and Routes
 
-- `php artisan route:list --json` currently reports 156 routes: `keuangan` 60, `ppdb` 37, `akuntansi` 23, `akademik` 19, unnamed 4, `livewire` 4, `ignition` 3, `login` 2, `sanctum` 1, `logout` 1, `landing` 1, `portal` 1.
+- `php artisan route:list --json` currently reports 159 routes: `keuangan` 60, `ppdb` 37, `akuntansi` 26, `akademik` 19, unnamed 4, `livewire` 4, `ignition` 3, `login` 2, `sanctum` 1, `logout` 1, `landing` 1, `portal` 1.
 - Active UI areas:
   - Portal/Login: `app/Http/Controllers/Portal/PortalController.php`, `app/Http/Controllers/LoginController.php`.
   - PPDB: `app/Http/Controllers/PPDB`, `app/Http/Livewire/PPDB`, `app/Services/PPDB`.
   - Akademik: `app/Http/Controllers/Akademik`, root-level academic controllers (for example `GuruController`, `JadwalMengajarController`), `app/Http/Livewire/Akademik`.
   - Keuangan: `app/Http/Controllers/Keuangan`, `app/Http/Livewire/Keuangan`, `app/Services/Reports`.
   - Akuntansi: `app/Http/Controllers/Akuntansi`, `app/Http/Livewire/Akuntansi`; see section 5a.
-- Main admin route group: `routes/web.php:329`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']`, 114 routes.
+- Main admin route group: `routes/web.php:329`, middleware `['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_PPDB']`, 117 routes.
 - PPDB parent route group: `routes/web.php:165`, middleware `['auth', 'peran:ORANG_TUA']`, 12 routes.
-- `routes/web.php` has 1009 lines. Route names use module prefixes such as `keuangan.*`, `akuntansi.*`, `ppdb.*`, `akademik.*`, `login.*`, `portal`, and `logout`.
+- `routes/web.php` has 1021 lines. Route names use module prefixes such as `keuangan.*`, `akuntansi.*`, `ppdb.*`, `akademik.*`, `login.*`, `portal`, and `logout`.
 - API routes are limited to `routes/api.php`: `POST /api/absensi/webhook` and `GET /api/user` (`auth:sanctum`).
 - Inactive code: SmartCanteen has 40 Livewire files and 8 models, KoperasiPintar has 17 and 9, SmartPass has 8 and 4. Their route block is commented out at `routes/web.php:266-303`.
 - `ManajemenKepegawaian` is also commented out at `routes/web.php:311`.
@@ -70,7 +70,7 @@ Do not invent commands that are not defined here. In particular, there is no `co
 
 ### 5a. Keuangan-Akuntansi boundary
 
-- Operational transactions belong to Keuangan (tagihan, tabungan, EduPay, pendapatan lainnya, pengeluaran). Do not add operational transaction screens to Akuntansi.
+- Tagihan, tabungan, and EduPay transactions belong to Keuangan. Transaksi Pendapatan and Transaksi Pengeluaran are owned by Akuntansi (`akuntansi.transaksi.*`); Keuangan keeps compatibility redirects under `keuangan.transaksi.*`.
 - Accounting recording and reporting belong to Akuntansi (konfigurasi jurnal, rekening, kelompok rekening, jurnal, buku besar, neraca, laba rugi, pendapatan, pengeluaran, arus kas, PDF).
 - `App\Services\AccountingService` is the shared integration service. Keuangan calls it to create/update/reverse/delete journals; do not duplicate journal logic in controllers or Livewire.
 - Akuntansi controllers use namespace `App\Http\Controllers\Akuntansi` (reports under `App\Http\Controllers\Akuntansi\Laporan`).
