@@ -30,6 +30,13 @@ use App\Http\Controllers\Akuntansi\Laporan\AkuntansiLaporanLabaRugi;
 use App\Http\Controllers\Akuntansi\Laporan\AkuntansiLaporanNeraca;
 use App\Http\Controllers\Akuntansi\Laporan\AkuntansiLaporanPendapatan;
 use App\Http\Controllers\Akuntansi\Laporan\AkuntansiLaporanPengeluaran;
+use App\Http\Controllers\Kepegawaian\AdministrasiController as KepegawaianAdministrasiController;
+use App\Http\Controllers\Kepegawaian\KepegawaianDashboardController;
+use App\Http\Controllers\Kepegawaian\LaporanController as KepegawaianLaporanController;
+use App\Http\Controllers\Kepegawaian\MasterKepegawaianController;
+use App\Http\Controllers\Kepegawaian\PegawaiController;
+use App\Http\Controllers\Kepegawaian\PenggajianController as KepegawaianPenggajianController;
+use App\Http\Controllers\Kepegawaian\PresensiController as KepegawaianPresensiController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\Keuangan\DokumenAdministrasi;
@@ -1017,5 +1024,94 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])->gro
                     Route::get('/arus-kas/pdf', [AkuntansiLaporanArusKas::class, 'cetakPDF'])
                         ->name('arus-kas.pdf');
                 });
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Kepegawaian (Demo / Static UI)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('kepegawaian')
+        ->name('kepegawaian.')
+        ->group(function () {
+            Route::get('/', [KepegawaianDashboardController::class, 'index'])
+                ->name('dashboard');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Data Master
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('pegawai')->name('pegawai.')->group(function () {
+                Route::get('/', [PegawaiController::class, 'index'])->name('index');
+            });
+
+            Route::prefix('jabatan')->name('jabatan.')->group(function () {
+                Route::get('/', [MasterKepegawaianController::class, 'jabatan'])->name('index');
+            });
+
+            Route::prefix('unit-kerja')->name('unit-kerja.')->group(function () {
+                Route::get('/', [MasterKepegawaianController::class, 'unitKerja'])->name('index');
+            });
+
+            Route::prefix('status')->name('status.')->group(function () {
+                Route::get('/', [MasterKepegawaianController::class, 'status'])->name('index');
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Administrasi
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('dokumen')->name('dokumen.')->group(function () {
+                Route::get('/', [KepegawaianAdministrasiController::class, 'dokumen'])->name('index');
+            });
+
+            Route::prefix('riwayat')->name('riwayat.')->group(function () {
+                Route::get('/', [KepegawaianAdministrasiController::class, 'riwayat'])->name('index');
+            });
+
+            Route::prefix('kontrak')->name('kontrak.')->group(function () {
+                Route::get('/', [KepegawaianAdministrasiController::class, 'kontrak'])->name('index');
+            });
+
+            Route::prefix('cuti')->name('cuti.')->group(function () {
+                Route::get('/', [KepegawaianAdministrasiController::class, 'cuti'])->name('index');
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Kehadiran
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('presensi')->name('presensi.')->group(function () {
+                Route::get('/', [KepegawaianPresensiController::class, 'index'])->name('index');
+                Route::get('/rekap', [KepegawaianPresensiController::class, 'rekap'])->name('rekap');
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Penggajian
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('penggajian')->name('penggajian.')->group(function () {
+                Route::get('/', [KepegawaianPenggajianController::class, 'dashboard'])->name('dashboard');
+                Route::get('/komponen', [KepegawaianPenggajianController::class, 'komponen'])->name('komponen');
+                Route::get('/pengaturan', [KepegawaianPenggajianController::class, 'pengaturan'])->name('pengaturan');
+                Route::get('/proses', [KepegawaianPenggajianController::class, 'proses'])->name('proses');
+                Route::get('/riwayat', [KepegawaianPenggajianController::class, 'riwayat'])->name('riwayat');
+                Route::get('/slip', [KepegawaianPenggajianController::class, 'slip'])->name('slip');
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Laporan
+            |--------------------------------------------------------------------------
+            */
+            Route::prefix('laporan')->name('laporan.')->group(function () {
+                Route::get('/pegawai', [KepegawaianLaporanController::class, 'pegawai'])->name('pegawai');
+                Route::get('/presensi', [KepegawaianLaporanController::class, 'presensi'])->name('presensi');
+                Route::get('/penggajian', [KepegawaianLaporanController::class, 'penggajian'])->name('penggajian');
+            });
         });
 });
