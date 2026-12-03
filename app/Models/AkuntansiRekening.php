@@ -19,6 +19,7 @@ class AkuntansiRekening extends Model
         'akuntansi_kelompok_rekening_id',
         'kode_rekening',
         'nama_rekening',
+        'tipe_akun',
         'posisi_normal',
         'deskripsi',
     ];
