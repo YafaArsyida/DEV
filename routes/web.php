@@ -1117,33 +1117,52 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])->gro
             });
         });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Gelar Tutur Karya (Demo / Static UI)
-    |--------------------------------------------------------------------------
-    */
-    Route::prefix('gelar-tutur-karya')
-        ->name('gtk.')
-        ->group(function () {
-            Route::get('/', [GtkController::class, 'dashboard'])->name('dashboard');
-            Route::get('/kegiatan', [GtkController::class, 'kegiatan'])->name('kegiatan');
-            Route::get('/periode-jenjang', [GtkController::class, 'periode'])->name('periode');
-            Route::get('/sesi', [GtkController::class, 'sesi'])->name('sesi');
-            Route::get('/generator-jadwal', [GtkController::class, 'generator'])->name('generator');
-            Route::get('/monitoring', [GtkController::class, 'monitoring'])->name('monitoring');
-            Route::get('/pemesanan', [GtkController::class, 'pemesanan'])->name('pemesanan');
-            Route::get('/riwayat', [GtkController::class, 'riwayat'])->name('riwayat');
-            Route::get('/rekapitulasi', [GtkController::class, 'rekap'])->name('rekap');
-            Route::get('/rekapitulasi/export', [GtkController::class, 'exportRekap'])->name('rekap.export');
-
-            Route::prefix('portal')
-                ->name('portal.')
-                ->group(function () {
-                    Route::get('/', [GtkPortalController::class, 'dashboard'])->name('dashboard');
-                    Route::get('/pilih-jadwal', [GtkPortalController::class, 'pilih'])->name('pilih');
-                    Route::get('/jadwal-saya', [GtkPortalController::class, 'jadwal'])->name('jadwal');
-                    Route::get('/ganti-jadwal', [GtkPortalController::class, 'ganti'])->name('ganti');
-                    Route::get('/bukti-jadwal', [GtkPortalController::class, 'bukti'])->name('bukti');
-                });
-        });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Gelar Tutur Karya - Portal Publik Orang Tua
+|--------------------------------------------------------------------------
+| Dapat diakses tanpa login. Konteks siswa disimpan pada session setelah
+| melalui pencarian dan verifikasi ringan. Halaman admin tetap terpisah
+| di bawah prefix /gelar-tutur-karya/admin dengan middleware auth + peran.
+*/
+Route::prefix('gelar-tutur-karya')
+    ->name('gtk.public.')
+    ->middleware('throttle:60,1')
+    ->group(function () {
+        Route::get('/', [GtkPortalController::class, 'landing'])->name('landing');
+    });
+
+Route::prefix('gelar-tutur-karya/portal')
+    ->name('gtk.portal.')
+    ->middleware('throttle:180,1')
+    ->group(function () {
+        Route::get('/', [GtkPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/pilih-jadwal', [GtkPortalController::class, 'pilih'])->name('pilih');
+        Route::get('/jadwal-saya', [GtkPortalController::class, 'jadwal'])->name('jadwal');
+        Route::get('/ganti-jadwal', [GtkPortalController::class, 'ganti'])->name('ganti');
+        Route::get('/bukti-jadwal', [GtkPortalController::class, 'bukti'])->name('bukti');
+        Route::post('/ganti-siswa', [GtkPortalController::class, 'leave'])->name('leave');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Gelar Tutur Karya - Admin (Demo / Static UI)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])
+    ->prefix('gelar-tutur-karya/admin')
+    ->name('gtk.')
+    ->group(function () {
+        Route::get('/', [GtkController::class, 'dashboard'])->name('dashboard');
+        Route::get('/kegiatan', [GtkController::class, 'kegiatan'])->name('kegiatan');
+        Route::get('/periode-jenjang', [GtkController::class, 'periode'])->name('periode');
+        Route::get('/sesi', [GtkController::class, 'sesi'])->name('sesi');
+        Route::get('/generator-jadwal', [GtkController::class, 'generator'])->name('generator');
+        Route::get('/monitoring', [GtkController::class, 'monitoring'])->name('monitoring');
+        Route::get('/pemesanan', [GtkController::class, 'pemesanan'])->name('pemesanan');
+        Route::get('/riwayat', [GtkController::class, 'riwayat'])->name('riwayat');
+        Route::get('/rekapitulasi', [GtkController::class, 'rekap'])->name('rekap');
+        Route::get('/rekapitulasi/export', [GtkController::class, 'exportRekap'])->name('rekap.export');
+    });

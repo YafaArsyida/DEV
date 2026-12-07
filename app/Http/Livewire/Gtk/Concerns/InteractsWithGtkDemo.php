@@ -26,12 +26,39 @@ trait InteractsWithGtkDemo
         $this->dispatchBrowserEvent('hide-modal', ['modalId' => $modalId]);
     }
 
-    protected function currentStudent(GtkDemoStore $store): array
+    /**
+     * Ambil siswa aktif dari session portal. Identitas tidak pernah diambil
+     * dari parameter URL/frontend agar tidak dapat dimanipulasi.
+     */
+    protected function currentStudent(GtkDemoStore $store): ?array
     {
-        $username = session(GtkDemoStore::STUDENT_SESSION_KEY);
-        $siswa = $store->siswaByUsername($username) ?: $store->siswa('S001');
+        $identity = session(GtkDemoStore::STUDENT_SESSION_KEY);
 
-        session([GtkDemoStore::STUDENT_SESSION_KEY => $siswa['username']]);
+        if (! $identity) {
+            return null;
+        }
+
+        $siswa = $store->siswa($identity) ?: $store->siswaByUsername($identity);
+
+        if (! $siswa) {
+            session()->forget(GtkDemoStore::STUDENT_SESSION_KEY);
+
+            return null;
+        }
+
+        session([GtkDemoStore::STUDENT_SESSION_KEY => $siswa['id']]);
+
+        return $siswa;
+    }
+
+    protected function requireStudent(GtkDemoStore $store): array
+    {
+        $siswa = $this->currentStudent($store);
+
+        if (! $siswa) {
+            abort(redirect()->route('gtk.public.landing')
+                ->with('gtk_error', 'Sesi siswa tidak ditemukan. Silakan pilih siswa kembali.'));
+        }
 
         return $siswa;
     }

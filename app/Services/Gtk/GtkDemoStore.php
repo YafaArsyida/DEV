@@ -411,6 +411,62 @@ class GtkDemoStore
         return $dates;
     }
 
+    /**
+     * Jenjang yang memiliki periode aktif pada kegiatan. Dipakai untuk
+     * membatasi pencarian siswa hanya pada jenjang yang relevan.
+     *
+     * @return array<int, string>
+     */
+    public function eligibleJenjangIds(?string $kegiatanId = null): array
+    {
+        $kegiatanId = $kegiatanId ?: ($this->kegiatanAktif()['id'] ?? null);
+
+        $ids = [];
+        foreach ($this->data['periode_jenjang'] as $periode) {
+            if ($periode['kegiatan_id'] === $kegiatanId && ($periode['status'] ?? 'Aktif') === 'Aktif') {
+                $ids[$periode['jenjang_id']] = true;
+            }
+        }
+
+        return array_keys($ids);
+    }
+
+    /**
+     * Pencarian siswa terbatas berdasarkan jenjang/kelas dan kata kunci
+     * nama atau nomor induk. Pemanggil bertanggung jawab membatasi limit.
+     */
+    public function searchSiswa(string $keyword, ?string $jenjangId = null, ?string $kelasId = null, ?string $kegiatanId = null): array
+    {
+        $keyword = mb_strtolower(trim($keyword));
+        $eligible = $this->eligibleJenjangIds($kegiatanId);
+
+        $rows = array_filter($this->data['siswa'], static function (array $siswa) use ($keyword, $jenjangId, $kelasId, $eligible) {
+            if (! empty($eligible) && ! in_array($siswa['jenjang_id'], $eligible, true)) {
+                return false;
+            }
+
+            if ($jenjangId && $siswa['jenjang_id'] !== $jenjangId) {
+                return false;
+            }
+
+            if ($kelasId && $siswa['kelas_id'] !== $kelasId) {
+                return false;
+            }
+
+            if ($keyword !== '') {
+                $haystack = mb_strtolower($siswa['nama'].' '.$siswa['nomor_induk']);
+
+                if (mb_strpos($haystack, $keyword) === false) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        return array_values($rows);
+    }
+
     public function classesForJenjang(string $jenjangId, ?string $kegiatanId = null): array
     {
         $hasSlots = [];
@@ -476,17 +532,26 @@ class GtkDemoStore
 
     public function bookingForSlot(?string $slotId): ?array
     {
+        $bookings = $this->activeBookingsForSlot($slotId);
+
+        return $bookings[0] ?? null;
+    }
+
+    public function activeBookingsForSlot(?string $slotId): array
+    {
         if ($slotId === null) {
-            return null;
+            return [];
         }
 
-        foreach ($this->data['pemesanan'] as $pemesanan) {
-            if ($pemesanan['slot_id'] === $slotId && $pemesanan['status'] === 'Aktif') {
-                return $pemesanan;
-            }
-        }
+        return array_values(array_filter(
+            $this->data['pemesanan'],
+            static fn (array $pemesanan) => $pemesanan['slot_id'] === $slotId && $pemesanan['status'] === 'Aktif'
+        ));
+    }
 
-        return null;
+    public function slotCapacity(array $slot): int
+    {
+        return max(1, (int) ($slot['kapasitas'] ?? 1));
     }
 
     public function bookingById(?string $bookingId): ?array
@@ -496,17 +561,29 @@ class GtkDemoStore
 
     public function slotStatus(array $slot): string
     {
-        if ($this->bookingForSlot($slot['id'])) {
+        $booked = count($this->activeBookingsForSlot($slot['id']));
+        $capacity = $this->slotCapacity($slot);
+
+        if ($booked >= $capacity) {
             return 'terisi';
         }
 
-        return $slot['status'] === 'dinonaktifkan' ? 'dinonaktifkan' : 'tersedia';
+        if ($slot['status'] === 'dinonaktifkan') {
+            return 'dinonaktifkan';
+        }
+
+        if ($capacity > 1 && $booked === $capacity - 1) {
+            return 'hampir_penuh';
+        }
+
+        return 'tersedia';
     }
 
     public function slotStatusLabel(array $slot): string
     {
         return match ($this->slotStatus($slot)) {
-            'terisi' => 'Terisi',
+            'terisi' => 'Penuh',
+            'hampir_penuh' => 'Hampir Penuh',
             'dinonaktifkan' => 'Dinonaktifkan',
             default => 'Tersedia',
         };
@@ -525,7 +602,7 @@ class GtkDemoStore
                     return false;
                 }
 
-                return $slot['status_key'] === 'tersedia';
+                return in_array($slot['status_key'], ['tersedia', 'hampir_penuh'], true);
             }
         ));
     }
@@ -692,14 +769,20 @@ class GtkDemoStore
             return ['ok' => false, 'message' => 'Slot ini sedang dinonaktifkan oleh admin.'];
         }
 
+        $booked = 0;
+
         foreach ($this->data['pemesanan'] as $pemesanan) {
             if (
                 $pemesanan['slot_id'] === $slotId
                 && $pemesanan['status'] === 'Aktif'
                 && $pemesanan['id'] !== $ignoreBookingId
             ) {
-                return ['ok' => false, 'message' => 'Slot sudah terisi oleh siswa lain pada kelas ini.'];
+                $booked++;
             }
+        }
+
+        if ($booked >= $this->slotCapacity($slot)) {
+            return ['ok' => false, 'message' => 'Slot sudah penuh untuk kelas ini.'];
         }
 
         return ['ok' => true, 'message' => 'Slot tersedia.'];
@@ -1087,6 +1170,8 @@ class GtkDemoStore
         $booking = $this->bookingForSlot($slot['id']);
         $siswa = $booking ? $this->siswa($booking['siswa_id']) : null;
         $statusKey = $this->slotStatus($slot);
+        $capacity = $this->slotCapacity($slot);
+        $booked = count($this->activeBookingsForSlot($slot['id']));
 
         return $slot + [
             'kelas_nama' => $kelas['nama'] ?? $slot['kelas_id'],
@@ -1098,6 +1183,9 @@ class GtkDemoStore
             'siswa_id' => $booking['siswa_id'] ?? null,
             'siswa_nama' => $siswa['nama'] ?? null,
             'waktu_pemesanan' => $booking['waktu_pemesanan'] ?? null,
+            'kapasitas' => $capacity,
+            'terisi' => $booked,
+            'sisa' => max(0, $capacity - $booked),
             'status_key' => $statusKey,
             'status_label' => $this->slotStatusLabel($slot),
             'tanggal_label' => self::formatTanggal($slot['tanggal']),

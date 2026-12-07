@@ -16,8 +16,9 @@ class PilihJadwal extends Component
     public function mount(): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
-        $dates = $store->datesForJenjang($siswa['jenjang_id'], $store->kegiatanAktif()['id'] ?? null);
+        $siswa = $this->requireStudent($store);
+        $kegiatan = $store->kegiatanAktif();
+        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatan['id'] ?? null);
         $this->selectedDate = $dates[0] ?? '';
     }
 
@@ -29,7 +30,7 @@ class PilihJadwal extends Component
     public function selectSlot(string $slotId): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $slot = $store->slotById($slotId);
 
         if (! $slot || $slot['kelas_id'] !== $siswa['kelas_id']) {
@@ -52,11 +53,17 @@ class PilihJadwal extends Component
     public function confirm(): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
 
         if (! $store->isSelectionOpen($kegiatan)) {
             $this->notifyError('Periode pemilihan jadwal sedang tidak dibuka.');
+
+            return;
+        }
+
+        if ($store->activeBooking($siswa['id'], $kegiatan['id'] ?? null)) {
+            $this->notifyError('Anda sudah memiliki jadwal aktif. Gunakan menu Ganti Jadwal.');
 
             return;
         }
@@ -83,21 +90,24 @@ class PilihJadwal extends Component
     public function render()
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
-        $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
+        $kegiatanId = $kegiatan['id'] ?? null;
+        $booking = $store->activeBooking($siswa['id'], $kegiatanId);
 
-        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatan['id'] ?? null);
+        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatanId);
 
         if (! $this->selectedDate || ! in_array($this->selectedDate, $dates, true)) {
             $this->selectedDate = $dates[0] ?? '';
         }
 
+        $decorated = $store->decoratedSlots();
+
         $slots = array_values(array_filter(
-            $store->decoratedSlots(),
-            function (array $slot) use ($siswa, $kegiatan) {
+            $decorated,
+            function (array $slot) use ($siswa, $kegiatanId) {
                 return $slot['kelas_id'] === $siswa['kelas_id']
-                    && $slot['kegiatan_id'] === ($kegiatan['id'] ?? null)
+                    && $slot['kegiatan_id'] === $kegiatanId
                     && $slot['tanggal'] === $this->selectedDate;
             }
         ));
@@ -107,9 +117,9 @@ class PilihJadwal extends Component
         $dateStats = [];
         foreach ($dates as $date) {
             $dateSlots = array_values(array_filter(
-                $store->decoratedSlots(),
+                $decorated,
                 static fn (array $slot) => $slot['kelas_id'] === $siswa['kelas_id']
-                    && $slot['kegiatan_id'] === ($kegiatan['id'] ?? null)
+                    && $slot['kegiatan_id'] === $kegiatanId
                     && $slot['tanggal'] === $date
             ));
 
@@ -119,6 +129,7 @@ class PilihJadwal extends Component
             ];
         }
 
+        $availableSlots = $store->availableSlotsForStudent($siswa, $kegiatanId);
         $selectedSlot = $this->selectedSlotId ? $store->slotById($this->selectedSlotId) : null;
 
         return view('livewire.gtk.portal.pilih-jadwal', [
@@ -126,11 +137,13 @@ class PilihJadwal extends Component
             'kelas' => $store->kelas($siswa['kelas_id']),
             'jenjang' => $store->jenjang($siswa['jenjang_id']),
             'kegiatan' => $kegiatan,
+            'periode' => $store->periodeFor($siswa['jenjang_id'], $kegiatanId),
             'booking' => $booking ? $store->decorateBooking($booking) : null,
             'dates' => $dates,
             'dateStats' => $dateStats,
             'slots' => $slots,
             'selectionOpen' => $store->isSelectionOpen($kegiatan),
+            'hasAvailableSlots' => count($availableSlots) > 0,
             'selectedSlot' => $selectedSlot ? $store->decorateSlot($selectedSlot) : null,
         ]);
     }

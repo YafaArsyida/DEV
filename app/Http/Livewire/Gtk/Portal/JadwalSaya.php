@@ -12,19 +12,24 @@ class JadwalSaya extends Component
     public function render()
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
-        $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
+        $kegiatanId = $kegiatan['id'] ?? null;
+        $booking = $store->activeBooking($siswa['id'], $kegiatanId);
         $slot = $booking ? $store->slotById($booking['slot_id']) : null;
+        $availableSlots = $store->availableSlotsForStudent($siswa, $kegiatanId);
 
         return view('livewire.gtk.portal.jadwal-saya', [
             'siswa' => $siswa,
             'kelas' => $store->kelas($siswa['kelas_id']),
             'jenjang' => $store->jenjang($siswa['jenjang_id']),
             'kegiatan' => $kegiatan,
+            'periode' => $store->periodeFor($siswa['jenjang_id'], $kegiatanId),
             'booking' => $booking ? $store->decorateBooking($booking) : null,
             'slot' => $slot ? $store->decorateSlot($slot) : null,
             'changeOpen' => $store->isChangeOpen($kegiatan),
+            'selectionOpen' => $store->isSelectionOpen($kegiatan),
+            'hasAvailableSlots' => count($availableSlots) > 0,
         ]);
     }
 }

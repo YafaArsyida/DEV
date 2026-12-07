@@ -16,7 +16,7 @@ class GantiJadwal extends Component
     public function mount(): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
         $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
 
@@ -38,7 +38,7 @@ class GantiJadwal extends Component
     public function selectSlot(string $slotId): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $slot = $store->slotById($slotId);
 
         if (! $slot || $slot['kelas_id'] !== $siswa['kelas_id']) {
@@ -61,7 +61,7 @@ class GantiJadwal extends Component
     public function confirm(): void
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
         $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
 
@@ -98,10 +98,11 @@ class GantiJadwal extends Component
     public function render()
     {
         $store = $this->demo();
-        $siswa = $this->currentStudent($store);
+        $siswa = $this->requireStudent($store);
         $kegiatan = $store->kegiatanAktif();
-        $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
-        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatan['id'] ?? null);
+        $kegiatanId = $kegiatan['id'] ?? null;
+        $booking = $store->activeBooking($siswa['id'], $kegiatanId);
+        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatanId);
 
         if (! $this->selectedDate || ! in_array($this->selectedDate, $dates, true)) {
             $this->selectedDate = $dates[0] ?? '';
@@ -111,9 +112,9 @@ class GantiJadwal extends Component
 
         $slots = array_values(array_filter(
             $store->decoratedSlots(),
-            function (array $slot) use ($siswa, $kegiatan, $currentSlotId) {
+            function (array $slot) use ($siswa, $kegiatanId, $currentSlotId) {
                 return $slot['kelas_id'] === $siswa['kelas_id']
-                    && $slot['kegiatan_id'] === ($kegiatan['id'] ?? null)
+                    && $slot['kegiatan_id'] === $kegiatanId
                     && $slot['tanggal'] === $this->selectedDate
                     && $slot['id'] !== $currentSlotId;
             }
@@ -129,6 +130,7 @@ class GantiJadwal extends Component
             'kelas' => $store->kelas($siswa['kelas_id']),
             'jenjang' => $store->jenjang($siswa['jenjang_id']),
             'kegiatan' => $kegiatan,
+            'periode' => $store->periodeFor($siswa['jenjang_id'], $kegiatanId),
             'booking' => $booking ? $store->decorateBooking($booking) : null,
             'currentSlot' => $currentSlot ? $store->decorateSlot($currentSlot) : null,
             'dates' => $dates,
