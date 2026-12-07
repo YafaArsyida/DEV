@@ -23,10 +23,7 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->foreign('ms_tahun_ajar_id')
-                ->references('ms_tahun_ajar_id')
-                ->on('ms_tahun_ajar')
-                ->restrictOnDelete();
+            $table->softDeletes();
 
             $table->index('status');
             $table->index('ms_tahun_ajar_id');

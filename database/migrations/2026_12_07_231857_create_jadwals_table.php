@@ -18,16 +18,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->foreign('gtk_sesi_id')
-                ->references('gtk_sesi_id')
-                ->on('gtk_sesi')
-                ->cascadeOnDelete();
-
-            $table->foreign('ms_kelas_id')
-                ->references('ms_kelas_id')
-                ->on('ms_kelas')
-                ->restrictOnDelete();
-
             $table->unique(
                 ['gtk_sesi_id', 'ms_kelas_id', 'nomor_slot'],
                 'gtk_jadwal_slot_unique'

@@ -21,15 +21,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->foreign('gtk_kegiatan_id')
-                ->references('gtk_kegiatan_id')
-                ->on('gtk_kegiatan')
-                ->cascadeOnDelete();
-
-            $table->foreign('ms_jenjang_id')
-                ->references('ms_jenjang_id')
-                ->on('ms_jenjang')
-                ->restrictOnDelete();
 
             $table->unique(
                 ['gtk_kegiatan_id', 'ms_jenjang_id'],

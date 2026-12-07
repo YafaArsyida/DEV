@@ -24,21 +24,6 @@ return new class extends Migration
 
             $table->timestamp('created_at')->useCurrent();
 
-            $table->foreign('gtk_pemesanan_id')
-                ->references('gtk_pemesanan_id')
-                ->on('gtk_pemesanan')
-                ->cascadeOnDelete();
-
-            $table->foreign('gtk_jadwal_lama_id')
-                ->references('gtk_jadwal_id')
-                ->on('gtk_jadwal')
-                ->restrictOnDelete();
-
-            $table->foreign('gtk_jadwal_baru_id')
-                ->references('gtk_jadwal_id')
-                ->on('gtk_jadwal')
-                ->restrictOnDelete();
-
             $table->index(['gtk_pemesanan_id', 'created_at']);
             $table->index('aksi');
         });

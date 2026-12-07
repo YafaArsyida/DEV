@@ -23,16 +23,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->foreign('gtk_kegiatan_id')
-                ->references('gtk_kegiatan_id')
-                ->on('gtk_kegiatan')
-                ->restrictOnDelete();
-
-            $table->foreign('gtk_jadwal_id')
-                ->references('gtk_jadwal_id')
-                ->on('gtk_jadwal')
-                ->restrictOnDelete();
-
             // Satu siswa hanya mempunyai satu record per kegiatan.
             $table->unique(
                 ['gtk_kegiatan_id', 'ms_siswa_id'],
