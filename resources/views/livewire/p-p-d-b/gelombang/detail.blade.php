@@ -1,4 +1,3 @@
-
 <div wire:ignore.self class="modal fade" id="ModalDetailGelombang" tabindex="-1"
     aria-labelledby="ModalDetailGelombangLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
