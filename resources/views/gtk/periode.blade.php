@@ -1,18 +1,32 @@
 @extends('template_gtk.v_template')
 @section('content')
+    <div class="page-content">
+        <div class="container-fluid" style="max-width: 100%">
+            <div class="row">
+                <div class="col-xxl-12">
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-body p-3 p-lg-4">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                @livewire('keuangan.parameter.informasi-tahun-ajar', [
+                                    'heading' => 'Periode Jenjang Gelar Tutur Karya',
+                                    'showJenjang' => false,
+                                ])
 
-<div class="page-content">
-    <div class="container-fluid" style="max-width: 100%">
-        @include('gtk.partials.page-title', [
-            'title' => 'Periode Jenjang',
-            'section' => 'Master & Pengaturan',
-            'subtitle' => 'Atur rentang tanggal kegiatan untuk setiap jenjang. Periode antar jenjang boleh saling tumpang tindih.',
-        ])
+                                @livewire('gtk.parameter.tahun-ajar')
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        @include('gtk.partials.demo-notice')
-
-        @livewire('gtk.admin.periode')
+            <div class="row">
+                <div class="col-xxl-12">
+                    @livewire('gtk.admin.periode-jenjang.index')
+                    @livewire('gtk.admin.periode-jenjang.create')
+                    @livewire('gtk.admin.periode-jenjang.update')
+                    @livewire('gtk.admin.periode-jenjang.delete')
+                </div>
+            </div>
+        </div>
     </div>
-</div>
-
 @endsection

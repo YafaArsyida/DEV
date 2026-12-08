@@ -2,12 +2,6 @@
 @section('content')
     <div class="page-content">
         <div class="container-fluid" style="max-width: 100%">
-            @include('gtk.partials.page-title', [
-                'title' => 'GTK Kegiatan',
-                'section' => 'Master & Pengaturan',
-                'subtitle' => 'Kelola kegiatan Gelar Tutur Karya berdasarkan tahun ajar.',
-            ])
-
             <div class="row">
                 <div class="col-xxl-12">
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -26,7 +20,7 @@
             </div>
 
             <div class="row">
-                <div class="col-xxl-10">
+                <div class="col-xxl-12">
                     @livewire('gtk.admin.kegiatan.index')
                     @livewire('gtk.admin.kegiatan.create')
                     @livewire('gtk.admin.kegiatan.update')
