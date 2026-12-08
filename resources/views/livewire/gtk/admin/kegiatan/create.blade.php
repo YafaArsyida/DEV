@@ -53,33 +53,6 @@
                         </div>
                     </section>
 
-                    <section class="mb-4">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label for="create_dibuka_pada" class="form-label">
-                                    Dibuka Pada <span class="text-muted fw-normal">(Opsional)</span>
-                                </label>
-                                <input id="create_dibuka_pada" type="datetime-local"
-                                    wire:model.defer="form.dibuka_pada"
-                                    class="form-control @error('form.dibuka_pada') is-invalid @enderror">
-                                @error('form.dibuka_pada')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-12">
-                                <label for="create_ditutup_pada" class="form-label">
-                                    Ditutup Pada <span class="text-muted fw-normal">(Opsional)</span>
-                                </label>
-                                <input id="create_ditutup_pada" type="datetime-local"
-                                    wire:model.defer="form.ditutup_pada"
-                                    class="form-control @error('form.ditutup_pada') is-invalid @enderror">
-                                @error('form.ditutup_pada')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </section>
-
                     <section>
                         <label for="create_status" class="form-label">
                             Status <span class="text-danger">*</span>

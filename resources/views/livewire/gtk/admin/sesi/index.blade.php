@@ -23,6 +23,14 @@
                         </small>
                     </div>
                 </div>
+
+                @if ($periodeOptions->isNotEmpty())
+                    <button type="button" class="btn btn-primary rounded-pill px-4"
+                        data-bs-toggle="modal" data-bs-target="#ModalCreateSesi"
+                        wire:click="$emit('showCreateSesi', {{ $filterKegiatan ?: 'null' }})">
+                        <i class="ri-add-line me-1"></i> Tambah / Generate Sesi
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -61,10 +69,10 @@
                 <span class="spinner-border spinner-border-sm me-1"></span> Memuat data sesi...
             </div>
 
-            @if ($periodes->isEmpty())
+            @if ($sessions->isEmpty())
                 <div class="text-center text-muted py-5">
                     <i class="ri-inbox-line fs-32 d-block mb-2"></i>
-                    @if ($kegiatanList->isEmpty())
+                    @if ($periodeOptions->isEmpty())
                         <h6 class="mb-1">Belum ada periode jenjang</h6>
                         <p class="mb-3">Belum ada kegiatan dengan periode untuk jenjang dan tahun ajar ini.</p>
                         <a href="{{ route('gtk.periode') }}" class="btn btn-soft-primary rounded-pill px-4">
@@ -72,124 +80,84 @@
                         </a>
                     @elseif ($search !== '' || $filterKegiatan)
                         <h6 class="mb-1">Sesi tidak ditemukan</h6>
-                        <p class="mb-0">Tidak ada sesi atau periode yang cocok dengan pencarian dan filter.</p>
+                        <p class="mb-0">Tidak ada sesi yang cocok dengan pencarian dan filter.</p>
                     @else
-                        <h6 class="mb-1">Belum ada periode jenjang</h6>
-                        <p class="mb-0">Tambahkan periode jenjang sebelum mengatur sesi pelaksanaan.</p>
+                        <h6 class="mb-1">Belum ada sesi</h6>
+                        <p class="mb-0">Gunakan tombol Tambah / Generate Sesi untuk membuat sesi pada periode jenjang.</p>
                     @endif
                 </div>
             @else
-                @foreach ($periodes as $periode)
-                    <div class="card border rounded-4 overflow-hidden mb-4"
-                        wire:key="gtk-sesi-periode-{{ $periode->gtk_periode_jenjang_id }}">
-                        <div class="card-header bg-light-subtle border-bottom">
-                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                                <div class="d-flex align-items-start gap-3">
-                                    <div class="avatar-sm flex-shrink-0">
-                                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle">
-                                            <i class="ri-building-2-line"></i>
+                <div class="table-responsive">
+                    <table class="table table-hover table-nowrap align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-uppercase">No</th>
+                                <th class="text-uppercase">Kegiatan</th>
+                                <th class="text-uppercase">Tanggal</th>
+                                <th class="text-uppercase text-center">Urutan</th>
+                                <th class="text-uppercase text-center">Jam Mulai</th>
+                                <th class="text-uppercase text-center">Jam Selesai</th>
+                                <th class="text-uppercase text-center">Durasi</th>
+                                <th class="text-uppercase text-center">Jumlah Slot</th>
+                                <th class="text-uppercase text-center">Status</th>
+                                <th class="text-uppercase text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($sessions as $sesi)
+                                @php
+                                    $periode = $sesi->gtk_periode_jenjang;
+                                    $statusTone = $sesi->status === 'AKTIF' ? 'success' : 'secondary';
+                                    $durasi = \Carbon\Carbon::parse($sesi->jam_mulai)
+                                        ->diffInMinutes(\Carbon\Carbon::parse($sesi->jam_selesai));
+                                @endphp
+                                <tr wire:key="gtk-sesi-{{ $sesi->gtk_sesi_id }}">
+                                    <td>{{ ($sessions->firstItem() ?? 1) + $loop->index }}</td>
+                                    <td>{{ $periode->gtk_kegiatan->nama_kegiatan ?? '-' }}</td>
+                                    <td>{{ $sesi->tanggal?->locale('id')->translatedFormat('d F Y') ?? '-' }}</td>
+                                    <td class="text-center">{{ $sesi->urutan }}</td>
+                                    <td class="text-center">{{ substr($sesi->jam_mulai, 0, 5) }}</td>
+                                    <td class="text-center">{{ substr($sesi->jam_selesai, 0, 5) }}</td>
+                                    <td class="text-center">{{ $durasi }} menit</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-body border">
+                                            {{ $sesi->gtk_jadwal_count ?? 0 }} slot
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-{{ $statusTone }}-subtle text-{{ $statusTone }}">
+                                            {{ $sesi->status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a href="#ModalUpdateSesi" data-bs-toggle="modal"
+                                                class="btn btn-soft-primary btn-sm rounded-pill px-3"
+                                                title="Edit Sesi"
+                                                wire:click="$emit('loadDataSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})">
+                                                <i class="ri-mark-pen-line me-1"></i> Edit
+                                            </a>
+                                            <a href="#ModalDeleteSesi" data-bs-toggle="modal"
+                                                class="text-danger d-inline-block remove-item-btn align-self-center"
+                                                wire:click.prevent="$emit('confirmDeleteSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})"
+                                                title="Hapus Sesi">
+                                                <i class="ri-delete-bin-5-fill fs-14"></i>
+                                            </a>
                                         </div>
-                                    </div>
-                                    <div>
-                                        <h6 class="fw-bold mb-1">
-                                            {{ $periode->ms_jenjang->nama_jenjang ?? '-' }}
-                                            <span class="text-muted fw-normal">&middot;</span>
-                                            {{ $periode->gtk_kegiatan->nama_kegiatan ?? '-' }}
-                                        </h6>
-                                        <small class="text-muted">
-                                            {{ $periode->tanggal_mulai?->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                                            s.d.
-                                            {{ $periode->tanggal_selesai?->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                                            <span class="mx-1">&middot;</span>
-                                            {{ $periode->gtk_sesi->count() }} sesi
-                                        </small>
-                                    </div>
-                                </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
-                                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3"
-                                    data-bs-toggle="modal" data-bs-target="#ModalCreateSesi"
-                                    wire:click="$emit('showCreateSesi', {{ $periode->gtk_periode_jenjang_id }}, {{ $periode->gtk_kegiatan_id }})">
-                                    <i class="ri-add-line me-1"></i> Tambah / Generate Sesi
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table table-hover table-nowrap align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="text-uppercase">No</th>
-                                        <th class="text-uppercase">Tanggal</th>
-                                        <th class="text-uppercase text-center">Urutan</th>
-                                        <th class="text-uppercase text-center">Jam Mulai</th>
-                                        <th class="text-uppercase text-center">Jam Selesai</th>
-                                        <th class="text-uppercase text-center">Durasi</th>
-                                        <th class="text-uppercase text-center">Jumlah Slot</th>
-                                        <th class="text-uppercase text-center">Status</th>
-                                        <th class="text-uppercase text-center">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($periode->gtk_sesi as $key => $sesi)
-                                        @php
-                                            $statusTone = $sesi->status === 'AKTIF' ? 'success' : 'secondary';
-                                            $durasi = \Carbon\Carbon::parse($sesi->jam_mulai)
-                                                ->diffInMinutes(\Carbon\Carbon::parse($sesi->jam_selesai));
-                                        @endphp
-                                        <tr wire:key="gtk-sesi-{{ $sesi->gtk_sesi_id }}">
-                                            <td>{{ $key + 1 }}</td>
-                                            <td>{{ $sesi->tanggal?->locale('id')->translatedFormat('d F Y') ?? '-' }}</td>
-                                            <td class="text-center">{{ $sesi->urutan }}</td>
-                                            <td class="text-center">{{ substr($sesi->jam_mulai, 0, 5) }}</td>
-                                            <td class="text-center">{{ substr($sesi->jam_selesai, 0, 5) }}</td>
-                                            <td class="text-center">{{ $durasi }} menit</td>
-                                            <td class="text-center">
-                                                <span class="badge bg-light text-body border">
-                                                    {{ $sesi->gtk_jadwal_count ?? 0 }} slot
-                                                </span>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="badge bg-{{ $statusTone }}-subtle text-{{ $statusTone }}">
-                                                    {{ $sesi->status }}
-                                                </span>
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="d-flex justify-content-center gap-2">
-                                                    <a href="#ModalUpdateSesi" data-bs-toggle="modal"
-                                                        class="btn btn-soft-primary btn-sm rounded-pill px-3"
-                                                        title="Edit Sesi"
-                                                        wire:click="$emit('loadDataSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})">
-                                                        <i class="ri-mark-pen-line me-1"></i> Edit
-                                                    </a>
-                                                    <a href="#ModalDeleteSesi" data-bs-toggle="modal"
-                                                        class="text-danger d-inline-block remove-item-btn align-self-center"
-                                                        wire:click.prevent="$emit('confirmDeleteSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})"
-                                                        title="Hapus Sesi">
-                                                        <i class="ri-delete-bin-5-fill fs-14"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center text-muted py-4">
-                                                Belum ada sesi pada periode ini.
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endforeach
-
-                @if ($periodes->hasPages())
+                @if ($sessions->hasPages())
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
                         <div class="text-muted fs-13">
-                            Menampilkan {{ $periodes->firstItem() ?? 0 }}-{{ $periodes->lastItem() ?? 0 }}
-                            dari {{ $periodes->total() }} periode jenjang
+                            Menampilkan {{ $sessions->firstItem() ?? 0 }}-{{ $sessions->lastItem() ?? 0 }}
+                            dari {{ $sessions->total() }} sesi
                         </div>
-                        {{ $periodes->links() }}
+                        {{ $sessions->links() }}
                     </div>
                 @endif
             @endif

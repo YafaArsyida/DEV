@@ -14,8 +14,6 @@ class Create extends Component
     public $form = [
         'nama_kegiatan' => '',
         'deskripsi' => '',
-        'dibuka_pada' => null,
-        'ditutup_pada' => null,
         'status' => 'DRAFT',
     ];
 
@@ -28,7 +26,6 @@ class Create extends Component
         'selectedTahunAjar.required' => 'Tahun ajar wajib dipilih.',
         'selectedTahunAjar.exists' => 'Tahun ajar yang dipilih tidak tersedia.',
         'form.nama_kegiatan.required' => 'Nama kegiatan wajib diisi.',
-        'form.ditutup_pada.after' => 'Waktu tutup portal harus setelah waktu buka portal.',
     ];
 
     public function mount(): void
@@ -40,11 +37,6 @@ class Create extends Component
 
     protected function rules(): array
     {
-        $ditutupRules = ['nullable', 'date'];
-        if (! empty($this->form['dibuka_pada']) && ! empty($this->form['ditutup_pada'])) {
-            $ditutupRules[] = 'after:form.dibuka_pada';
-        }
-
         return [
             'selectedTahunAjar' => [
                 'required',
@@ -53,8 +45,6 @@ class Create extends Component
             ],
             'form.nama_kegiatan' => 'required|string|max:150',
             'form.deskripsi' => 'nullable|string',
-            'form.dibuka_pada' => 'nullable|date',
-            'form.ditutup_pada' => $ditutupRules,
             'form.status' => 'required|in:DRAFT,AKTIF,SELESAI,NONAKTIF',
         ];
     }
@@ -90,7 +80,6 @@ class Create extends Component
 
     public function save(): void
     {
-        $this->normalizeDates();
         $validated = $this->validate();
 
         $attributes = $validated['form'];
@@ -122,23 +111,12 @@ class Create extends Component
             ->value('ms_tahun_ajar_id');
     }
 
-    private function normalizeDates(): void
-    {
-        foreach (['dibuka_pada', 'ditutup_pada'] as $field) {
-            if (empty($this->form[$field])) {
-                $this->form[$field] = null;
-            }
-        }
-    }
-
     private function resetForm(): void
     {
         $this->resetValidation();
         $this->form = [
             'nama_kegiatan' => '',
             'deskripsi' => '',
-            'dibuka_pada' => null,
-            'ditutup_pada' => null,
             'status' => 'DRAFT',
         ];
     }

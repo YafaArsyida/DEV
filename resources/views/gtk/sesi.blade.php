@@ -7,9 +7,8 @@
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
                         <div class="card-body p-3 p-lg-4">
                             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                                @livewire('keuangan.parameter.informasi-tahun-ajar', [
+                                @livewire('gtk.parameter.sesi', [
                                     'heading' => 'Sesi Gelar Tutur Karya',
-                                    'showJenjang' => false,
                                 ])
 
                                 @livewire('gtk.parameter.tahun-ajar', ['showJenjang' => true])

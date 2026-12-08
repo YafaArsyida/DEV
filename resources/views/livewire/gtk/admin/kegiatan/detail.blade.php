@@ -51,22 +51,6 @@
                         </div>
                     </div>
 
-                    <div class="border rounded-4 p-3 mb-3">
-                        <div class="text-muted small mb-1">Dibuka Pada</div>
-                        <div class="fw-medium text-dark">
-                            <i class="ri-time-line text-primary me-2"></i>
-                            {{ optional($kegiatan->dibuka_pada)->format('d M Y H:i') ?? 'Belum ditentukan' }}
-                        </div>
-                    </div>
-
-                    <div class="border rounded-4 p-3 mb-3">
-                        <div class="text-muted small mb-1">Ditutup Pada</div>
-                        <div class="fw-medium text-dark">
-                            <i class="ri-time-line text-danger me-2"></i>
-                            {{ optional($kegiatan->ditutup_pada)->format('d M Y H:i') ?? 'Belum ditentukan' }}
-                        </div>
-                    </div>
-
                     <div class="border rounded-4 p-3">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <div class="avatar-sm flex-shrink-0">

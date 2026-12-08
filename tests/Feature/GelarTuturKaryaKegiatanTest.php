@@ -60,21 +60,13 @@ class GelarTuturKaryaKegiatanTest extends TestCase
         });
     }
 
-    public function test_create_update_and_date_validation_use_selected_year(): void
+    public function test_create_and_update_use_selected_year(): void
     {
         $tahunAjar = $this->createTahunAjar('2026/2027', 1);
-        $tahunAjarBerikutnya = $this->createTahunAjar('2027/2028', 2);
+        $this->createTahunAjar('2027/2028', 2);
 
-        $create = Livewire::test(Create::class)
+        Livewire::test(Create::class)
             ->set('form.nama_kegiatan', 'GTK Semester Ganjil')
-            ->set('form.ms_tahun_ajar_id', $tahunAjarBerikutnya->ms_tahun_ajar_id)
-            ->set('form.dibuka_pada', '2026-11-15T08:00')
-            ->set('form.ditutup_pada', '2026-11-15T07:59')
-            ->call('save')
-            ->assertHasErrors(['form.ditutup_pada']);
-
-        $create
-            ->set('form.ditutup_pada', '2026-11-15T09:00')
             ->call('save')
             ->assertHasNoErrors();
 

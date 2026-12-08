@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Gtk\Admin\Sesi;
 
 use App\Models\GelarTuturKarya\Kegiatan as KegiatanModel;
 use App\Models\GelarTuturKarya\PeriodeJenjang as PeriodeJenjangModel;
+use App\Models\GelarTuturKarya\Sesi as SesiModel;
 use App\Models\Jenjang;
 use App\Models\TahunAjar;
 use Illuminate\Support\Facades\Auth;
@@ -67,7 +68,8 @@ class Index extends Component
     public function render()
     {
         $kegiatanList = collect();
-        $periodes = null;
+        $periodeOptions = collect();
+        $sessions = null;
 
         if ($this->selectedTahunAjar && $this->selectedJenjang) {
             $kegiatanList = KegiatanModel::query()
@@ -78,17 +80,8 @@ class Index extends Component
                 ->orderBy('nama_kegiatan')
                 ->get();
 
-            $periodes = PeriodeJenjangModel::query()
-                ->with([
-                    'ms_jenjang',
-                    'gtk_kegiatan',
-                    'gtk_sesi' => function ($query) {
-                        $query->withCount('gtk_jadwal')
-                            ->orderBy('tanggal')
-                            ->orderBy('urutan')
-                            ->orderBy('jam_mulai');
-                    },
-                ])
+            $periodeOptions = PeriodeJenjangModel::query()
+                ->with(['ms_jenjang', 'gtk_kegiatan'])
                 ->where('ms_jenjang_id', $this->selectedJenjang)
                 ->whereHas('gtk_kegiatan', function ($query) {
                     $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
@@ -96,23 +89,42 @@ class Index extends Component
                             $kegiatanQuery->whereKey($this->filterKegiatan);
                         });
                 })
+                ->orderBy('gtk_kegiatan_id')
+                ->orderBy('gtk_periode_jenjang_id')
+                ->get();
+
+            $sessions = SesiModel::query()
+                ->with(['gtk_periode_jenjang.ms_jenjang', 'gtk_periode_jenjang.gtk_kegiatan'])
+                ->withCount('gtk_jadwal')
+                ->whereHas('gtk_periode_jenjang', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang);
+                })
+                ->whereHas('gtk_periode_jenjang.gtk_kegiatan', function ($query) {
+                    $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
+                        ->when($this->filterKegiatan, function ($kegiatanQuery) {
+                            $kegiatanQuery->whereKey($this->filterKegiatan);
+                        });
+                })
                 ->when($this->search !== '', function ($query) {
-                    $query->where(function ($periodeQuery) {
-                        $periodeQuery->whereHas('gtk_kegiatan', function ($kegiatanQuery) {
+                    $query->where(function ($sessionQuery) {
+                        $this->applySessionSearch($sessionQuery);
+
+                        $sessionQuery->orWhereHas('gtk_periode_jenjang.gtk_kegiatan', function ($kegiatanQuery) {
                             $kegiatanQuery->where('nama_kegiatan', 'like', '%'.$this->search.'%');
-                        })->orWhereHas('gtk_sesi', function ($sessionQuery) {
-                            $this->applySessionSearch($sessionQuery);
                         });
                     });
                 })
-                ->orderBy('gtk_kegiatan_id')
                 ->orderBy('gtk_periode_jenjang_id')
-                ->paginate(10);
+                ->orderBy('tanggal')
+                ->orderBy('urutan')
+                ->orderBy('jam_mulai')
+                ->paginate(20);
         }
 
         return view('livewire.gtk.admin.sesi.index', [
             'kegiatanList' => $kegiatanList,
-            'periodes' => $periodes,
+            'periodeOptions' => $periodeOptions,
+            'sessions' => $sessions,
         ]);
     }
 

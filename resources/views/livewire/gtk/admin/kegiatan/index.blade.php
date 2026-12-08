@@ -50,7 +50,6 @@
                         <th class="text-uppercase text-center">Hapus</th>
                         <th class="text-uppercase">Nama Kegiatan</th>
                         <th class="text-uppercase text-center">Tahun Ajar</th>
-                        <th class="text-uppercase">Periode Portal</th>
                         <th class="text-uppercase text-center">Status</th>
                         <th class="text-uppercase text-center">Aksi</th>
                     </tr>
@@ -82,12 +81,6 @@
                                 </small>
                             </td>
                             <td class="text-center">{{ $kegiatan->ms_tahun_ajar->nama_tahun_ajar ?? '-' }}</td>
-                            <td>
-                                <div>{{ optional($kegiatan->dibuka_pada)->format('d M Y H:i') ?? 'Belum dibuka' }}</div>
-                                <small class="text-muted">
-                                    s.d. {{ optional($kegiatan->ditutup_pada)->format('d M Y H:i') ?? 'Tidak ditentukan' }}
-                                </small>
-                            </td>
                             <td class="text-center">
                                 <span class="badge bg-{{ $statusTone }}-subtle text-{{ $statusTone }}">
                                     {{ $kegiatan->status }}
@@ -112,7 +105,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="6">
                                 <div class="text-center text-muted py-5">
                                     <i class="ri-inbox-line fs-32 d-block mb-2"></i>
                                     @if (! $selectedTahunAjar)

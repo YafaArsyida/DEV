@@ -6,7 +6,6 @@ use App\Models\GelarTuturKarya\Kegiatan as KegiatanModel;
 use App\Models\GelarTuturKarya\PeriodeJenjang as PeriodeJenjangModel;
 use App\Models\Jenjang;
 use App\Models\TahunAjar;
-use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -68,37 +67,10 @@ class Create extends Component
                 Rule::unique('gtk_periode_jenjang', 'ms_jenjang_id')
                     ->where(fn ($query) => $query->where('gtk_kegiatan_id', $this->form['gtk_kegiatan_id'])),
             ],
-            'form.tanggal_mulai' => ['required', 'date', $this->withinKegiatanRangeRule()],
-            'form.tanggal_selesai' => ['required', 'date', 'after_or_equal:form.tanggal_mulai', $this->withinKegiatanRangeRule()],
+            'form.tanggal_mulai' => ['required', 'date'],
+            'form.tanggal_selesai' => ['required', 'date', 'after_or_equal:form.tanggal_mulai'],
             'form.status' => 'required|in:AKTIF,NONAKTIF',
         ];
-    }
-
-    private function withinKegiatanRangeRule(): callable
-    {
-        return function ($attribute, $value, $fail) {
-            if (empty($value)) {
-                return;
-            }
-
-            $kegiatan = $this->findKegiatan($this->form['gtk_kegiatan_id']);
-
-            if (! $kegiatan) {
-                return;
-            }
-
-            $tanggal = Carbon::parse($value)->toDateString();
-
-            if ($kegiatan->dibuka_pada && $tanggal < $kegiatan->dibuka_pada->toDateString()) {
-                $fail('Tanggal tidak boleh sebelum tanggal dibuka kegiatan ('
-                    .$kegiatan->dibuka_pada->locale('id')->translatedFormat('d F Y').').');
-            }
-
-            if ($kegiatan->ditutup_pada && $tanggal > $kegiatan->ditutup_pada->toDateString()) {
-                $fail('Tanggal tidak boleh setelah tanggal ditutup kegiatan ('
-                    .$kegiatan->ditutup_pada->locale('id')->translatedFormat('d F Y').').');
-            }
-        };
     }
 
     public function updated($propertyName): void

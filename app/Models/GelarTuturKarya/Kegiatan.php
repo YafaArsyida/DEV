@@ -20,14 +20,7 @@ class Kegiatan extends Model
         'ms_tahun_ajar_id',
         'nama_kegiatan',
         'deskripsi',
-        'dibuka_pada',
-        'ditutup_pada',
         'status',
-    ];
-
-    protected $casts = [
-        'dibuka_pada' => 'datetime',
-        'ditutup_pada' => 'datetime',
     ];
 
     public function ms_tahun_ajar()

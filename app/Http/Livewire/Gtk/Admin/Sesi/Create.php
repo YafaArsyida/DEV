@@ -8,8 +8,8 @@ use App\Models\Jenjang;
 use App\Models\TahunAjar;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Create extends Component
@@ -87,10 +87,9 @@ class Create extends Component
         $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalCreateSesi']);
     }
 
-    public function showCreate($periodeId = null, $kegiatanId = null): void
+    public function showCreate($kegiatanId = null): void
     {
         $this->resetContext();
-        $this->periodeId = $periodeId;
         $this->kegiatanId = $kegiatanId;
 
         $periode = $this->findPeriode();
@@ -103,6 +102,7 @@ class Create extends Component
             return;
         }
 
+        $this->periodeId = $periode->gtk_periode_jenjang_id;
         $this->manual['tanggal'] = $periode->tanggal_mulai
             ? $periode->tanggal_mulai->format('Y-m-d')
             : '';
@@ -549,13 +549,15 @@ class Create extends Component
 
     private function findPeriode(): ?PeriodeJenjangModel
     {
-        if (! $this->periodeId || ! $this->selectedTahunAjar || ! $this->selectedJenjang) {
+        if (! $this->selectedTahunAjar || ! $this->selectedJenjang) {
             return null;
         }
 
         return PeriodeJenjangModel::query()
             ->with(['ms_jenjang', 'gtk_kegiatan'])
-            ->whereKey($this->periodeId)
+            ->when($this->periodeId, function ($query) {
+                $query->whereKey($this->periodeId);
+            })
             ->where('ms_jenjang_id', $this->selectedJenjang)
             ->whereHas('gtk_kegiatan', function ($query) {
                 $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar);

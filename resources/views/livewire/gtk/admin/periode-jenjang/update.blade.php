@@ -32,14 +32,6 @@
                             <i class="ri-calendar-event-line text-primary fs-18 lh-1 mt-1"></i>
                             <div>
                                 <span class="fw-semibold">{{ $kegiatan->nama_kegiatan }}</span>
-                                @if ($kegiatan->dibuka_pada || $kegiatan->ditutup_pada)
-                                    <div class="text-muted mt-1">
-                                        Periode kegiatan:
-                                        {{ $kegiatan->dibuka_pada?->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                                        s.d.
-                                        {{ $kegiatan->ditutup_pada?->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                                    </div>
-                                @endif
                             </div>
                         </div>
                     @endif
@@ -77,9 +69,7 @@
                                 </label>
                                 <input id="update_tanggal_mulai" type="date"
                                     wire:model.defer="form.tanggal_mulai"
-                                    class="form-control @error('form.tanggal_mulai') is-invalid @enderror"
-                                    @if ($kegiatan && $kegiatan->dibuka_pada) min="{{ $kegiatan->dibuka_pada->toDateString() }}" @endif
-                                    @if ($kegiatan && $kegiatan->ditutup_pada) max="{{ $kegiatan->ditutup_pada->toDateString() }}" @endif>
+                                    class="form-control @error('form.tanggal_mulai') is-invalid @enderror">
                                 @error('form.tanggal_mulai')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -91,9 +81,7 @@
                                 </label>
                                 <input id="update_tanggal_selesai" type="date"
                                     wire:model.defer="form.tanggal_selesai"
-                                    class="form-control @error('form.tanggal_selesai') is-invalid @enderror"
-                                    @if ($kegiatan && $kegiatan->dibuka_pada) min="{{ $kegiatan->dibuka_pada->toDateString() }}" @endif
-                                    @if ($kegiatan && $kegiatan->ditutup_pada) max="{{ $kegiatan->ditutup_pada->toDateString() }}" @endif>
+                                    class="form-control @error('form.tanggal_selesai') is-invalid @enderror">
                                 @error('form.tanggal_selesai')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

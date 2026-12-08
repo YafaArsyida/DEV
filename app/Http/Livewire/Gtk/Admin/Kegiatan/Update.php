@@ -16,8 +16,6 @@ class Update extends Component
     public $form = [
         'nama_kegiatan' => '',
         'deskripsi' => '',
-        'dibuka_pada' => null,
-        'ditutup_pada' => null,
         'status' => 'DRAFT',
     ];
 
@@ -30,7 +28,6 @@ class Update extends Component
         'selectedTahunAjar.required' => 'Tahun ajar wajib dipilih.',
         'selectedTahunAjar.exists' => 'Tahun ajar yang dipilih tidak tersedia.',
         'form.nama_kegiatan.required' => 'Nama kegiatan wajib diisi.',
-        'form.ditutup_pada.after' => 'Waktu tutup portal harus setelah waktu buka portal.',
     ];
 
     public function mount(): void
@@ -42,11 +39,6 @@ class Update extends Component
 
     protected function rules(): array
     {
-        $ditutupRules = ['nullable', 'date'];
-        if (! empty($this->form['dibuka_pada']) && ! empty($this->form['ditutup_pada'])) {
-            $ditutupRules[] = 'after:form.dibuka_pada';
-        }
-
         return [
             'selectedTahunAjar' => [
                 'required',
@@ -55,8 +47,6 @@ class Update extends Component
             ],
             'form.nama_kegiatan' => 'required|string|max:150',
             'form.deskripsi' => 'nullable|string',
-            'form.dibuka_pada' => 'nullable|date',
-            'form.ditutup_pada' => $ditutupRules,
             'form.status' => 'required|in:DRAFT,AKTIF,SELESAI,NONAKTIF',
         ];
     }
@@ -92,15 +82,12 @@ class Update extends Component
         $this->form = [
             'nama_kegiatan' => $kegiatan->nama_kegiatan,
             'deskripsi' => $kegiatan->deskripsi ?? '',
-            'dibuka_pada' => optional($kegiatan->dibuka_pada)->format('Y-m-d\TH:i'),
-            'ditutup_pada' => optional($kegiatan->ditutup_pada)->format('Y-m-d\TH:i'),
             'status' => $kegiatan->status,
         ];
     }
 
     public function updateKegiatan(): void
     {
-        $this->normalizeDates();
         $validated = $this->validate();
         $kegiatan = $this->findKegiatan($this->kegiatanId);
 
@@ -151,23 +138,12 @@ class Update extends Component
             ->first();
     }
 
-    private function normalizeDates(): void
-    {
-        foreach (['dibuka_pada', 'ditutup_pada'] as $field) {
-            if (empty($this->form[$field])) {
-                $this->form[$field] = null;
-            }
-        }
-    }
-
     private function resetForm(): void
     {
         $this->resetValidation();
         $this->form = [
             'nama_kegiatan' => '',
             'deskripsi' => '',
-            'dibuka_pada' => null,
-            'ditutup_pada' => null,
             'status' => 'DRAFT',
         ];
     }

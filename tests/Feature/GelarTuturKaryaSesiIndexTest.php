@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Livewire\Gtk\Admin\Sesi\Index;
+use App\Http\Livewire\Gtk\Parameter\Sesi as SesiParameter;
 use App\Http\Livewire\Gtk\Parameter\TahunAjar as TahunAjarParameter;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\MiddlewarePeran;
@@ -139,7 +140,28 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             ->assertEmitted('parameterUpdated', $jenjang->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id);
     }
 
-    public function test_sesi_page_renders_paired_filters_and_grouped_sessions(): void
+    public function test_gtk_sesi_parameter_shows_periode_information(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+
+        $periode = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjang->ms_jenjang_id,
+            'Kegiatan SD'
+        );
+        $this->createSesi($periode, '2026-07-01');
+
+        Livewire::test(SesiParameter::class)
+            ->assertSee('Kegiatan SD')
+            ->assertSee('1 sesi')
+            ->assertSee('01 Juli 2026')
+            ->call('updateParameters', $jenjang->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id)
+            ->assertSee('Kegiatan SD');
+    }
+
+    public function test_sesi_page_renders_paired_filters_and_periode_information(): void
     {
         $tahunAjar = $this->createTahunAjar('2026/2027', 1);
         $jenjang = $this->createJenjang('SD', 1);
@@ -160,6 +182,8 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             ->assertSee('Pilih Tahun Ajar')
             ->assertSee('Kegiatan SD')
             ->assertSee('Pengaturan Sesi')
+            ->assertSee('Tambah / Generate Sesi')
+            ->assertSee('1 sesi')
             ->assertDontSee('Pilih kegiatan terlebih dahulu');
     }
 
