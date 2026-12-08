@@ -23,6 +23,7 @@
                     @livewire('gtk.admin.sesi.index')
                     @livewire('gtk.admin.sesi.create')
                     @livewire('gtk.admin.sesi.update')
+                    @livewire('gtk.admin.sesi.detail')
                     @livewire('gtk.admin.sesi.delete')
                 </div>
             </div>

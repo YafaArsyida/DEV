@@ -34,7 +34,7 @@
 
         <div class="card-body">
             <div class="row g-3 mb-3 align-items-end">
-                <div class="col-12 col-lg-6">
+                <div class="col-12 col-lg-8">
                     <label for="gtk-periode-search" class="form-label small text-muted text-uppercase fw-medium mb-2">
                         Pencarian
                     </label>
@@ -45,7 +45,7 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-lg-6">
+                <div class="col-12 col-lg-4">
                     <label for="gtk-periode-filter-kegiatan" class="form-label small text-muted text-uppercase fw-medium mb-2">
                         Filter Kegiatan
                     </label>
@@ -101,17 +101,10 @@
                                         <i class="ri-delete-bin-5-fill fs-14"></i>
                                     </a>
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="avatar-xs flex-shrink-0">
-                                            <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-12">
-                                                <i class="ri-building-2-line"></i>
-                                            </span>
-                                        </span>
-                                        <span class="fw-semibold">{{ $periode->ms_jenjang->nama_jenjang ?? '-' }}</span>
-                                    </div>
+                                <td class="fw-semibold">
+                                    {{ $periode->ms_jenjang->nama_jenjang ?? '-' }}
                                 </td>
-                                <td><small>{{ $periode->gtk_kegiatan->nama_kegiatan ?? '-' }}</small></td>
+                                <td>{{ $periode->gtk_kegiatan->nama_kegiatan ?? '-' }}</td>
                                 <td>
                                     {{ $periode->tanggal_mulai?->locale('id')->translatedFormat('d F Y') ?? '-' }}
                                 </td>
@@ -126,12 +119,20 @@
                                     </span>
                                 </td>
                                 <td class="text-center">
-                                    <a href="#ModalUpdatePeriodeJenjang" data-bs-toggle="modal"
-                                        class="btn btn-soft-primary btn-sm rounded-pill px-3"
-                                        title="Edit Periode"
-                                        wire:click="$emit('loadDataPeriodeJenjang', {{ $periode->gtk_periode_jenjang_id }})">
-                                        <i class="ri-mark-pen-line me-1"></i> Edit
-                                    </a>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="#ModalDetailPeriodeJenjang" data-bs-toggle="modal"
+                                            class="btn btn-soft-primary btn-sm rounded-pill px-3"
+                                            title="Detail Periode"
+                                            wire:click.prevent="$emit('loadDetailPeriodeJenjang', {{ $periode->gtk_periode_jenjang_id }})">
+                                            <i class="ri-eye-line me-1"></i> Detail
+                                        </a>
+                                        <a href="#ModalUpdatePeriodeJenjang" data-bs-toggle="modal"
+                                            class="btn btn-primary btn-sm rounded-pill px-3"
+                                            title="Edit Periode"
+                                            wire:click="$emit('loadDataPeriodeJenjang', {{ $periode->gtk_periode_jenjang_id }})">
+                                            <i class="ri-mark-pen-line me-1"></i> Edit
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

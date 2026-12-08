@@ -92,6 +92,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="text-uppercase">No</th>
+                                <th class="text-uppercase text-center">Hapus</th>
                                 <th class="text-uppercase">Kegiatan</th>
                                 <th class="text-uppercase">Tanggal</th>
                                 <th class="text-uppercase text-center">Urutan</th>
@@ -113,6 +114,14 @@
                                 @endphp
                                 <tr wire:key="gtk-sesi-{{ $sesi->gtk_sesi_id }}">
                                     <td>{{ ($sessions->firstItem() ?? 1) + $loop->index }}</td>
+                                    <td class="text-center">
+                                        <a href="#ModalDeleteSesi" data-bs-toggle="modal"
+                                            class="text-danger d-inline-block remove-item-btn"
+                                            wire:click.prevent="$emit('confirmDeleteSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})"
+                                            data-bs-trigger="hover" data-bs-placement="top" title="Hapus Sesi">
+                                            <i class="ri-delete-bin-5-fill fs-14"></i>
+                                        </a>
+                                    </td>
                                     <td>{{ $periode->gtk_kegiatan->nama_kegiatan ?? '-' }}</td>
                                     <td>{{ $sesi->tanggal?->locale('id')->translatedFormat('d F Y') ?? '-' }}</td>
                                     <td class="text-center">{{ $sesi->urutan }}</td>
@@ -131,17 +140,17 @@
                                     </td>
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-2">
-                                            <a href="#ModalUpdateSesi" data-bs-toggle="modal"
+                                            <a href="#ModalDetailSesi" data-bs-toggle="modal"
                                                 class="btn btn-soft-primary btn-sm rounded-pill px-3"
+                                                title="Detail Sesi"
+                                                wire:click.prevent="$emit('loadDetailSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})">
+                                                <i class="ri-eye-line me-1"></i> Detail
+                                            </a>
+                                            <a href="#ModalUpdateSesi" data-bs-toggle="modal"
+                                                class="btn btn-primary btn-sm rounded-pill px-3"
                                                 title="Edit Sesi"
                                                 wire:click="$emit('loadDataSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})">
                                                 <i class="ri-mark-pen-line me-1"></i> Edit
-                                            </a>
-                                            <a href="#ModalDeleteSesi" data-bs-toggle="modal"
-                                                class="text-danger d-inline-block remove-item-btn align-self-center"
-                                                wire:click.prevent="$emit('confirmDeleteSesi', {{ $sesi->gtk_sesi_id }}, {{ $periode->gtk_kegiatan_id }})"
-                                                title="Hapus Sesi">
-                                                <i class="ri-delete-bin-5-fill fs-14"></i>
                                             </a>
                                         </div>
                                     </td>

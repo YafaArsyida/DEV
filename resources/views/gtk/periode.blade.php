@@ -24,6 +24,7 @@
                     @livewire('gtk.admin.periode-jenjang.index')
                     @livewire('gtk.admin.periode-jenjang.create')
                     @livewire('gtk.admin.periode-jenjang.update')
+                    @livewire('gtk.admin.periode-jenjang.detail')
                     @livewire('gtk.admin.periode-jenjang.delete')
                 </div>
             </div>

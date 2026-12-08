@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Livewire\Gtk\Admin\Sesi\Detail;
 use App\Http\Livewire\Gtk\Admin\Sesi\Index;
 use App\Http\Livewire\Gtk\Parameter\Sesi as SesiParameter;
 use App\Http\Livewire\Gtk\Parameter\TahunAjar as TahunAjarParameter;
@@ -79,9 +80,23 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::connection('sqlite')->create('ms_kelas', function (Blueprint $table) {
+            $table->bigIncrements('ms_kelas_id');
+            $table->string('nama_kelas');
+            $table->unsignedBigInteger('ms_jenjang_id');
+            $table->unsignedBigInteger('ms_tahun_ajar_id');
+            $table->unsignedInteger('urutan')->nullable();
+            $table->text('deskripsi')->nullable();
+            $table->string('status')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
         Schema::connection('sqlite')->create('gtk_jadwal', function (Blueprint $table) {
             $table->bigIncrements('gtk_jadwal_id');
             $table->unsignedBigInteger('gtk_sesi_id');
+            $table->unsignedBigInteger('ms_kelas_id')->nullable();
+            $table->unsignedInteger('nomor_slot')->nullable();
         });
 
         Auth::shouldReceive('id')->andReturn(1);
@@ -187,6 +202,33 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             ->assertDontSee('Pilih kegiatan terlebih dahulu');
     }
 
+    public function test_detail_shows_session_summary_and_scheduled_slots(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $tahunAjarBerikutnya = $this->createTahunAjar('2027/2028', 2);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+
+        $periode = $this->createPeriode($tahunAjar->ms_tahun_ajar_id, $jenjang->ms_jenjang_id, 'Kegiatan SD');
+        $sesi = $this->createSesi($periode, '2026-07-01');
+        $kelas = $this->createKelas($tahunAjar->ms_tahun_ajar_id, $jenjang->ms_jenjang_id, 'Kelas 1');
+        $this->createJadwal($sesi, $kelas, 1);
+
+        Livewire::test(Detail::class)
+            ->call('loadDetail', $sesi)
+            ->assertSet('sesiId', $sesi)
+            ->assertSee('Kegiatan SD')
+            ->assertSee('SD')
+            ->assertSee('2026/2027')
+            ->assertSee('01 Juli 2026')
+            ->assertSee('07:00')
+            ->assertSee('08:00')
+            ->assertSee('Kelas 1')
+            ->assertSee('Slot 1')
+            ->call('updateParameters', $jenjang->ms_jenjang_id, $tahunAjarBerikutnya->ms_tahun_ajar_id)
+            ->assertSet('sesiId', null);
+    }
+
     private function createTahunAjar(string $nama, int $urutan): object
     {
         $id = DB::table('ms_tahun_ajar')->insertGetId([
@@ -242,9 +284,9 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
         ]);
     }
 
-    private function createSesi(int $periodeId, string $tanggal): void
+    private function createSesi(int $periodeId, string $tanggal): int
     {
-        DB::table('gtk_sesi')->insert([
+        return DB::table('gtk_sesi')->insertGetId([
             'gtk_periode_jenjang_id' => $periodeId,
             'tanggal' => $tanggal,
             'jam_mulai' => '07:00:00',
@@ -253,6 +295,28 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             'status' => 'AKTIF',
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+    }
+
+    private function createKelas(int $tahunAjarId, int $jenjangId, string $nama): int
+    {
+        return DB::table('ms_kelas')->insertGetId([
+            'nama_kelas' => $nama,
+            'ms_jenjang_id' => $jenjangId,
+            'ms_tahun_ajar_id' => $tahunAjarId,
+            'urutan' => 1,
+            'status' => 'Aktif',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function createJadwal(int $sesiId, int $kelasId, int $nomorSlot): void
+    {
+        DB::table('gtk_jadwal')->insert([
+            'gtk_sesi_id' => $sesiId,
+            'ms_kelas_id' => $kelasId,
+            'nomor_slot' => $nomorSlot,
         ]);
     }
 }
