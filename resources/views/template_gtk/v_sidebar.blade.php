@@ -46,7 +46,7 @@
                     <a href="{{ route('gtk.kegiatan') }}"
                         class="nav-link menu-link {{ request()->routeIs('gtk.kegiatan') ? 'active' : '' }}">
                         <i class="ri-calendar-event-line"></i>
-                        <span>Master Kegiatan</span>
+                        <span>GTK Kegiatan</span>
                     </a>
                 </li>
 

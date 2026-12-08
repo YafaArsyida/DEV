@@ -10,17 +10,24 @@ use Livewire\Component;
 class InformasiTahunAjar extends Component
 {
     public $heading = 'Dashboard Tata Usaha';
+
     public $showTahunAjar = true;
+
+    public $showJenjang = true;
+
     public $selectedJenjang = null;
+
     public $selectedTahunAjar = null;
 
-    public function mount($heading = null, $showTahunAjar = true)
+    public function mount($heading = null, $showTahunAjar = true, $showJenjang = true, $selectedTahunAjar = null)
     {
         if ($heading) {
             $this->heading = $heading;
         }
 
         $this->showTahunAjar = $showTahunAjar;
+        $this->showJenjang = $showJenjang;
+        $this->selectedTahunAjar = $selectedTahunAjar;
     }
 
     protected $listeners = [
@@ -38,7 +45,7 @@ class InformasiTahunAjar extends Component
         $jenjang = null;
         $tahunAjar = null;
 
-        if ($this->selectedJenjang) {
+        if ($this->showJenjang && $this->selectedJenjang) {
             $jenjang = Jenjang::whereIn('ms_jenjang_id', function ($query) {
                 $query->select('ms_jenjang_id')
                     ->from('ms_akses_jenjang')

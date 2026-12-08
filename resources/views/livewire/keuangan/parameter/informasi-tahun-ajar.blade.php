@@ -12,9 +12,11 @@
                 <p class="text-muted mb-0">
                     {{ $jenjang->nama_jenjang ?? 'Pilih jenjang untuk melihat konteks transaksi.' }}
                 </p>
-            @elseif ($jenjang && $tahunAjar)
+            @elseif ($tahunAjar)
                 <p class="text-muted mb-0">
-                    {{ $jenjang->nama_jenjang }} &middot;
+                    @if ($showJenjang && $jenjang)
+                        {{ $jenjang->nama_jenjang }} &middot;
+                    @endif
                     Tahun ajar {{ $tahunAjar->nama_tahun_ajar }}
                 </p>
                 <div class="small text-muted mt-1">
@@ -27,6 +29,10 @@
                         ? \Carbon\Carbon::parse($tahunAjar->tanggal_selesai)->translatedFormat('d F Y')
                         : '-' }}
                 </div>
+            @elseif (!$showJenjang)
+                <p class="text-muted mb-0">
+                    Pilih tahun ajar untuk melihat konteks kegiatan.
+                </p>
             @else
                 <p class="text-muted mb-0">
                     Pilih jenjang dan tahun ajar untuk melihat konteks dashboard.

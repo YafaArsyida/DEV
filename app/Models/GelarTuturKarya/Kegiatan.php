@@ -5,12 +5,15 @@ namespace App\Models\GelarTuturKarya;
 use App\Models\TahunAjar;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Kegiatan extends Model
 {
     use HasFactory;
-    
+    use SoftDeletes;
+
     protected $table = 'gtk_kegiatan';
+
     protected $primaryKey = 'gtk_kegiatan_id';
 
     protected $fillable = [
