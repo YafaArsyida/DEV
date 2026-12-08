@@ -1,0 +1,234 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Livewire\Gtk\Admin\Sesi\Index;
+use App\Http\Livewire\Gtk\Parameter\TahunAjar as TahunAjarParameter;
+use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\MiddlewarePeran;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class GelarTuturKaryaSesiIndexTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('database.default', 'sqlite');
+        config()->set('database.connections.sqlite.database', ':memory:');
+        DB::purge('sqlite');
+
+        Schema::connection('sqlite')->create('ms_tahun_ajar', function (Blueprint $table) {
+            $table->bigIncrements('ms_tahun_ajar_id');
+            $table->string('nama_tahun_ajar');
+            $table->unsignedInteger('urutan')->nullable();
+            $table->string('status');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('ms_jenjang', function (Blueprint $table) {
+            $table->bigIncrements('ms_jenjang_id');
+            $table->string('nama_jenjang');
+            $table->unsignedInteger('urutan')->nullable();
+            $table->string('status');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('ms_akses_jenjang', function (Blueprint $table) {
+            $table->unsignedBigInteger('ms_pengguna_id');
+            $table->unsignedBigInteger('ms_jenjang_id');
+        });
+
+        Schema::connection('sqlite')->create('gtk_kegiatan', function (Blueprint $table) {
+            $table->bigIncrements('gtk_kegiatan_id');
+            $table->unsignedBigInteger('ms_tahun_ajar_id');
+            $table->string('nama_kegiatan');
+            $table->dateTime('dibuka_pada')->nullable();
+            $table->dateTime('ditutup_pada')->nullable();
+            $table->string('status');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('gtk_periode_jenjang', function (Blueprint $table) {
+            $table->bigIncrements('gtk_periode_jenjang_id');
+            $table->unsignedBigInteger('gtk_kegiatan_id');
+            $table->unsignedBigInteger('ms_jenjang_id');
+            $table->date('tanggal_mulai')->nullable();
+            $table->date('tanggal_selesai')->nullable();
+            $table->string('status')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('gtk_sesi', function (Blueprint $table) {
+            $table->bigIncrements('gtk_sesi_id');
+            $table->unsignedBigInteger('gtk_periode_jenjang_id');
+            $table->date('tanggal');
+            $table->time('jam_mulai');
+            $table->time('jam_selesai');
+            $table->unsignedInteger('urutan');
+            $table->string('status');
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('gtk_jadwal', function (Blueprint $table) {
+            $table->bigIncrements('gtk_jadwal_id');
+            $table->unsignedBigInteger('gtk_sesi_id');
+        });
+
+        Auth::shouldReceive('id')->andReturn(1);
+        Auth::shouldReceive('user')->andReturn(null);
+    }
+
+    public function test_session_list_is_filtered_by_year_and_jenjang_without_selecting_activity_first(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $tahunAjarBerikutnya = $this->createTahunAjar('2027/2028', 2);
+        $jenjangPertama = $this->createJenjang('SD', 1);
+        $jenjangKedua = $this->createJenjang('SMP', 2);
+
+        $this->grantJenjang($jenjangPertama);
+        $this->grantJenjang($jenjangKedua);
+
+        $periodePertama = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjangPertama->ms_jenjang_id,
+            'Kegiatan SD'
+        );
+        $periodeKedua = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjangKedua->ms_jenjang_id,
+            'Kegiatan SMP'
+        );
+        $this->createPeriode(
+            $tahunAjarBerikutnya->ms_tahun_ajar_id,
+            $jenjangPertama->ms_jenjang_id,
+            'Kegiatan Tahun Depan'
+        );
+        $this->createSesi($periodePertama, '2026-07-01');
+        $this->createSesi($periodeKedua, '2026-07-02');
+
+        Livewire::test(Index::class)
+            ->assertSee('Kegiatan SD')
+            ->assertSee('07:00')
+            ->assertDontSee('Kegiatan SMP')
+            ->assertDontSee('Kegiatan Tahun Depan')
+            ->call('updateParameters', $jenjangKedua->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id)
+            ->assertSee('Kegiatan SMP')
+            ->assertDontSee('Kegiatan SD')
+            ->assertDontSee('Kegiatan Tahun Depan');
+    }
+
+    public function test_gtk_parameter_emits_both_jenjang_and_year(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+
+        Livewire::test(TahunAjarParameter::class, ['showJenjang' => true])
+            ->assertSet('selectedJenjang', $jenjang->ms_jenjang_id)
+            ->assertSet('selectedTahunAjar', $tahunAjar->ms_tahun_ajar_id)
+            ->set('selectedTahunAjar', $tahunAjar->ms_tahun_ajar_id)
+            ->assertEmitted('parameterUpdated', $jenjang->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id);
+    }
+
+    public function test_sesi_page_renders_paired_filters_and_grouped_sessions(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+
+        $periode = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjang->ms_jenjang_id,
+            'Kegiatan SD'
+        );
+        $this->createSesi($periode, '2026-07-01');
+
+        $this->withoutMiddleware([Authenticate::class, MiddlewarePeran::class]);
+
+        $this->get(route('gtk.sesi'))
+            ->assertOk()
+            ->assertSee('Pilih Jenjang')
+            ->assertSee('Pilih Tahun Ajar')
+            ->assertSee('Kegiatan SD')
+            ->assertSee('Pengaturan Sesi')
+            ->assertDontSee('Pilih kegiatan terlebih dahulu');
+    }
+
+    private function createTahunAjar(string $nama, int $urutan): object
+    {
+        $id = DB::table('ms_tahun_ajar')->insertGetId([
+            'nama_tahun_ajar' => $nama,
+            'urutan' => $urutan,
+            'status' => 'Aktif',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return (object) ['ms_tahun_ajar_id' => $id];
+    }
+
+    private function createJenjang(string $nama, int $urutan): object
+    {
+        $id = DB::table('ms_jenjang')->insertGetId([
+            'nama_jenjang' => $nama,
+            'urutan' => $urutan,
+            'status' => 'Aktif',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return (object) ['ms_jenjang_id' => $id];
+    }
+
+    private function grantJenjang(object $jenjang): void
+    {
+        DB::table('ms_akses_jenjang')->insert([
+            'ms_pengguna_id' => 1,
+            'ms_jenjang_id' => $jenjang->ms_jenjang_id,
+        ]);
+    }
+
+    private function createPeriode(int $tahunAjarId, int $jenjangId, string $namaKegiatan): int
+    {
+        $kegiatanId = DB::table('gtk_kegiatan')->insertGetId([
+            'ms_tahun_ajar_id' => $tahunAjarId,
+            'nama_kegiatan' => $namaKegiatan,
+            'status' => 'DRAFT',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return DB::table('gtk_periode_jenjang')->insertGetId([
+            'gtk_kegiatan_id' => $kegiatanId,
+            'ms_jenjang_id' => $jenjangId,
+            'tanggal_mulai' => '2026-07-01',
+            'tanggal_selesai' => '2026-07-03',
+            'status' => 'AKTIF',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function createSesi(int $periodeId, string $tanggal): void
+    {
+        DB::table('gtk_sesi')->insert([
+            'gtk_periode_jenjang_id' => $periodeId,
+            'tanggal' => $tanggal,
+            'jam_mulai' => '07:00:00',
+            'jam_selesai' => '08:00:00',
+            'urutan' => 1,
+            'status' => 'AKTIF',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+}
