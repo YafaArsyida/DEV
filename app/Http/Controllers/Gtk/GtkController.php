@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Gtk;
 
 use App\Http\Controllers\Controller;
-use App\Services\Gtk\GtkDemoStore;
+use App\Services\Gtk\RekapDataService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GtkController extends Controller
@@ -58,14 +61,37 @@ class GtkController extends Controller
         return view('gtk.rekap');
     }
 
-    public function exportRekap(): StreamedResponse
+    public function exportRekap(Request $request, RekapDataService $rekapData): StreamedResponse
     {
-        $store = GtkDemoStore::load();
-        $rows = $store->rekapPerKelas();
+        $validated = $request->validate([
+            'jenjang' => ['required', 'integer'],
+            'tahun_ajar' => ['required', 'integer'],
+        ]);
+
+        $jenjangId = (int) $validated['jenjang'];
+        $tahunAjarId = (int) $validated['tahun_ajar'];
+        $jenjangAktif = DB::table('ms_jenjang')
+            ->where('ms_jenjang_id', $jenjangId)
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at')
+            ->exists();
+        $tahunAjarAktif = DB::table('ms_tahun_ajar')
+            ->where('ms_tahun_ajar_id', $tahunAjarId)
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at')
+            ->exists();
+        $hasJenjangAccess = DB::table('ms_akses_jenjang')
+            ->where('ms_pengguna_id', Auth::id())
+            ->where('ms_jenjang_id', $jenjangId)
+            ->exists();
+
+        abort_unless($jenjangAktif && $tahunAjarAktif && $hasJenjangAccess, 403);
+
+        $rows = $rekapData->perKelas($jenjangId, $tahunAjarId);
 
         $filename = 'rekap-gelar-tutur-karya-'.date('Ymd-His').'.csv';
 
-        return response()->streamDownload(function () use ($rows, $store) {
+        return response()->streamDownload(function () use ($rows) {
             $handle = fopen('php://output', 'w');
 
             fputcsv($handle, [
@@ -74,24 +100,22 @@ class GtkController extends Controller
                 'Total Siswa',
                 'Sudah Memilih',
                 'Belum Memilih',
-                'Total Slot',
-                'Slot Terisi',
-                'Slot Tersedia',
+                'Total Kuota',
+                'Kuota Terisi',
+                'Kuota Tersedia',
                 'Persentase Keterisian',
             ]);
 
             foreach ($rows as $row) {
-                $jenjang = $store->jenjang($row['jenjang_id']);
-
                 fputcsv($handle, [
-                    $jenjang['nama'] ?? $row['jenjang_id'],
-                    $row['kelas']['nama'] ?? $row['kelas']['id'],
+                    $row['jenjang_nama'],
+                    $row['kelas_nama'],
                     $row['total_siswa'],
                     $row['sudah_memilih'],
                     $row['belum_memilih'],
-                    $row['total_slot'],
-                    $row['terisi'],
-                    $row['tersedia'],
+                    $row['total_kuota'],
+                    $row['kuota_terisi'],
+                    $row['kuota_tersedia'],
                     $row['persentase'].'%',
                 ]);
             }

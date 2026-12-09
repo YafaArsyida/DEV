@@ -1,19 +1,48 @@
 @extends('template_gtk.v_template')
 @section('content')
+    <div class="page-content">
+        <div class="container-fluid" style="max-width: 100%">
+            <div class="row">
+                <div class="col-xxl-12">
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-body p-3 p-lg-4">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                @livewire('gtk.parameter.sesi', [
+                                    'heading' => 'Rekapitulasi Gelar Tutur Karya',
+                                ])
 
-<div class="page-content">
-    <div class="container-fluid" style="max-width: 100%">
-        @include('gtk.partials.page-title', [
-            'title' => 'Rekapitulasi',
-            'section' => 'Laporan',
-            'subtitle' => 'Rekap keterisian jadwal per jenjang, kelas, dan tanggal beserta daftar siswa.',
-        ])
+                                @livewire('gtk.parameter.jenjang-tahun-ajar', ['showJenjang' => true])
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        @include('gtk.partials.demo-notice')
+            <div class="row">
+                <div class="col-xxl-12">
+                    @livewire('gtk.admin.rekap.statistik')
+                </div>
+            </div>
 
-        @livewire('gtk.admin.rekap')
+            <div class="row g-3 mt-1">
+                <div class="col-xl-6">
+                    @livewire('gtk.admin.rekap.per-jenjang')
+                </div>
+                <div class="col-xl-6">
+                    @livewire('gtk.admin.rekap.per-tanggal')
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-xxl-12">
+                    @livewire('gtk.admin.rekap.per-kelas')
+                </div>
+            </div>
+
+            @livewire('gtk.admin.rekap.daftar-siswa')
+            @livewire('gtk.admin.rekap.kuota-stats')
+        </div>
     </div>
-</div>
 
 @push('gtk-scripts')
     <style>

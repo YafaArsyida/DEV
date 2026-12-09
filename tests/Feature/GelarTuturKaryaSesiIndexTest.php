@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Livewire\Gtk\Admin\Monitoring\Statistik as MonitoringStatistik;
+use App\Services\Gtk\RekapDataService;
 use App\Http\Livewire\Gtk\Admin\Sesi\Detail;
 use App\Http\Livewire\Gtk\Admin\Sesi\Index;
 use App\Http\Livewire\Gtk\Parameter\JenjangTahunAjar as JenjangTahunAjarParameter;
@@ -102,8 +103,28 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
 
         Schema::connection('sqlite')->create('gtk_pemesanan', function (Blueprint $table) {
             $table->bigIncrements('gtk_pemesanan_id');
+            $table->unsignedBigInteger('gtk_kegiatan_id')->nullable();
             $table->unsignedBigInteger('gtk_jadwal_id')->nullable();
             $table->unsignedBigInteger('ms_siswa_id');
+            $table->string('status')->nullable();
+        });
+
+        Schema::connection('sqlite')->create('ms_siswa', function (Blueprint $table) {
+            $table->bigIncrements('ms_siswa_id');
+            $table->string('nama_siswa');
+            $table->string('nisn')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::connection('sqlite')->create('ms_penempatan_siswa', function (Blueprint $table) {
+            $table->bigIncrements('ms_penempatan_siswa_id');
+            $table->unsignedBigInteger('ms_siswa_id');
+            $table->unsignedBigInteger('ms_kelas_id');
+            $table->unsignedBigInteger('ms_tahun_ajar_id');
+            $table->unsignedBigInteger('ms_jenjang_id');
+            $table->softDeletes();
+            $table->timestamps();
         });
 
         Auth::shouldReceive('id')->andReturn(1);
@@ -270,6 +291,78 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
                     && $summary['classes_without_jadwal'] === 1
                     && $summary['percentage'] === 100.0;
             });
+    }
+
+    public function test_rekap_service_aggregates_live_students_bookings_and_kuota(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $kelasId = $this->createKelas($tahunAjar->ms_tahun_ajar_id, $jenjang->ms_jenjang_id, 'Kelas 1');
+        $siswaId = DB::table('ms_siswa')->insertGetId([
+            'nama_siswa' => 'Siswa Uji',
+            'nisn' => '12345',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('ms_penempatan_siswa')->insert([
+            'ms_siswa_id' => $siswaId,
+            'ms_kelas_id' => $kelasId,
+            'ms_tahun_ajar_id' => $tahunAjar->ms_tahun_ajar_id,
+            'ms_jenjang_id' => $jenjang->ms_jenjang_id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $periodeId = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjang->ms_jenjang_id,
+            'Kegiatan SD'
+        );
+        $kegiatanId = DB::table('gtk_periode_jenjang')
+            ->where('gtk_periode_jenjang_id', $periodeId)
+            ->value('gtk_kegiatan_id');
+        DB::table('gtk_kegiatan')->where('gtk_kegiatan_id', $kegiatanId)->update(['status' => 'AKTIF']);
+        $sesiId = $this->createSesi($periodeId, '2026-07-01');
+        $this->createJadwal($sesiId, $kelasId, 1);
+        $jadwalId = DB::table('gtk_jadwal')
+            ->where('gtk_sesi_id', $sesiId)
+            ->value('gtk_jadwal_id');
+        DB::table('gtk_pemesanan')->insert([
+            'gtk_kegiatan_id' => $kegiatanId,
+            'gtk_jadwal_id' => $jadwalId,
+            'ms_siswa_id' => $siswaId,
+            'status' => 'AKTIF',
+        ]);
+
+        $service = app(RekapDataService::class);
+        $summary = $service->summary($jenjang->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id);
+        $classes = $service->perKelas($jenjang->ms_jenjang_id, $tahunAjar->ms_tahun_ajar_id);
+
+        $this->assertSame(1, $summary['total_siswa']);
+        $this->assertSame(1, $summary['sudah_memilih']);
+        $this->assertSame(1, $summary['kuota_terisi']);
+        $this->assertSame(0, $summary['kuota_tersedia']);
+        $this->assertSame('Kelas 1', $classes[0]['kelas_nama']);
+        $this->assertSame(1, $classes[0]['total_siswa']);
+        $this->assertSame(1, $classes[0]['sudah_memilih']);
+    }
+
+    public function test_rekap_page_renders_split_livewire_sections_with_shared_parameters(): void
+    {
+        $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+        $this->withoutMiddleware([Authenticate::class, MiddlewarePeran::class]);
+
+        $this->get(route('gtk.rekap'))
+            ->assertOk()
+            ->assertSee('Rekapitulasi Gelar Tutur Karya')
+            ->assertSee('SISWA SASARAN')
+            ->assertSee('Rekap per Jenjang')
+            ->assertSee('Rekap per Tanggal')
+            ->assertSee('Rekap per Kelas')
+            ->assertSee('Siswa Sudah Memilih')
+            ->assertSee('Kuota Tersedia');
     }
 
     private function createTahunAjar(string $nama, int $urutan): object

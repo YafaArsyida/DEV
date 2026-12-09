@@ -99,13 +99,13 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
+                {{-- <li class="nav-item">
                     <a href="{{ route('gtk.riwayat') }}"
                         class="nav-link menu-link {{ request()->routeIs('gtk.riwayat') ? 'active' : '' }}">
                         <i class="ri-history-line"></i>
                         <span>Riwayat Aktivitas</span>
                     </a>
-                </li>
+                </li> --}}
 
                 <li class="menu-title">
                     <span>Laporan</span>
