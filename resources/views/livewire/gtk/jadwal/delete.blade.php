@@ -22,9 +22,9 @@
                     <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill mb-3">
                         Konfirmasi Penghapusan
                     </span>
-                    <h3 class="fw-bold mb-2" id="ModalDeleteJadwalLabel">Hapus Slot Jadwal</h3>
+                    <h3 class="fw-bold mb-2" id="ModalDeleteJadwalLabel">Hapus Kuota Jadwal</h3>
                     <p class="text-muted mb-0 lh-lg px-lg-4">
-                        Slot jadwal akan dihapus dari periode terpilih.
+                        Kuota jadwal akan dihapus dari periode terpilih.
                     </p>
                 </div>
 
@@ -43,7 +43,7 @@
                         @endif
                         <div class="text-muted fs-13 mb-1">
                             <i class="ri-group-line me-1"></i> {{ $kelasNama ?? '-' }}
-                            &middot; Slot {{ $nomorSlot ?? '-' }}
+                            &middot; Kuota {{ $nomorSlot ?? '-' }}
                         </div>
                         @if ($jenjangNama || $kegiatanNama)
                             <div class="text-muted fs-13">
@@ -64,9 +64,9 @@
                                 <h6 class="fw-semibold mb-1">Perhatian</h6>
                                 <p class="text-muted mb-0 fs-13">
                                     @if ($isBooked)
-                                        Slot ini sudah memiliki pemesanan sehingga tidak dapat dihapus.
+                                        Kuota ini sudah memiliki pemesanan sehingga tidak dapat dihapus.
                                     @else
-                                        Slot yang sudah memiliki pemesanan tidak dapat dihapus. Tindakan ini tidak dapat dibatalkan.
+                                        Kuota yang sudah memiliki pemesanan tidak dapat dihapus. Tindakan ini tidak dapat dibatalkan.
                                     @endif
                                 </p>
                             </div>

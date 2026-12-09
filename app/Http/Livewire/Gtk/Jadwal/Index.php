@@ -6,9 +6,11 @@ use App\Models\GelarTuturKarya\Jadwal as JadwalModel;
 use App\Models\GelarTuturKarya\Kegiatan as KegiatanModel;
 use App\Models\GelarTuturKarya\PeriodeJenjang as PeriodeJenjangModel;
 use App\Models\GelarTuturKarya\Sesi as SesiModel;
+use App\Models\Jenjang;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Models\TahunAjar;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -19,9 +21,9 @@ class Index extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public const DEFAULT_SLOT = 1;
+    public const MAX_KUOTA = 1;
 
-    public const MAX_SLOT = 100;
+    public $selectedJenjang = null;
 
     public $selectedTahunAjar = null;
 
@@ -32,10 +34,6 @@ class Index extends Component
     public $selectedKelas = [];
 
     public $selectedSesi = [];
-
-    public $slotCounts = [];
-
-    public $bulkSlotCount = self::DEFAULT_SLOT;
 
     public $filterSesi = '';
 
@@ -63,6 +61,7 @@ class Index extends Component
 
     public function mount(): void
     {
+        $this->selectedJenjang = $this->firstAvailableJenjangId();
         $this->selectedTahunAjar = $this->firstActiveTahunAjarId();
         $this->selectedKegiatan = $this->firstKegiatanId();
         $this->selectedPeriode = $this->firstPeriodeId();
@@ -71,12 +70,15 @@ class Index extends Component
 
     public function updateParameters($jenjangId = null, $tahunAjarId = null): void
     {
+        $jenjangId = $this->activeJenjangId($jenjangId);
         $tahunAjarId = $this->activeTahunAjarId($tahunAjarId);
 
-        if ((string) $this->selectedTahunAjar === (string) $tahunAjarId) {
+        if ((string) $this->selectedJenjang === (string) $jenjangId
+            && (string) $this->selectedTahunAjar === (string) $tahunAjarId) {
             return;
         }
 
+        $this->selectedJenjang = $jenjangId;
         $this->selectedTahunAjar = $tahunAjarId;
         $this->selectedKegiatan = $this->firstKegiatanId();
         $this->selectedPeriode = $this->firstPeriodeId();
@@ -88,13 +90,6 @@ class Index extends Component
     public function updatedSelectedKegiatan(): void
     {
         $this->selectedPeriode = $this->firstPeriodeId();
-        $this->lastResult = null;
-        $this->syncPeriodeContext();
-        $this->resetPage();
-    }
-
-    public function updatedSelectedPeriode(): void
-    {
         $this->lastResult = null;
         $this->syncPeriodeContext();
         $this->resetPage();
@@ -125,12 +120,6 @@ class Index extends Component
         $ids = $this->kelasQuery()->pluck('ms_kelas_id')->all();
 
         $this->selectedKelas = array_map('intval', $ids);
-
-        foreach ($this->selectedKelas as $id) {
-            if (! isset($this->slotCounts[$id])) {
-                $this->slotCounts[$id] = self::DEFAULT_SLOT;
-            }
-        }
     }
 
     public function clearKelas(): void
@@ -160,23 +149,6 @@ class Index extends Component
     public function clearSesi(): void
     {
         $this->selectedSesi = [];
-    }
-
-    public function applyBulkSlotCount(): void
-    {
-        $value = (int) $this->bulkSlotCount;
-
-        if ($value < 1 || $value > self::MAX_SLOT) {
-            $this->dispatchBrowserEvent('alertify-error', [
-                'message' => 'Jumlah slot massal harus antara 1 sampai '.self::MAX_SLOT.'.',
-            ]);
-
-            return;
-        }
-
-        foreach ($this->selectedKelas as $kelasId) {
-            $this->slotCounts[$kelasId] = $value;
-        }
     }
 
     public function generate(): void
@@ -217,7 +189,7 @@ class Index extends Component
 
         if (empty($kelasIds) || empty($sesiIds)) {
             $this->dispatchBrowserEvent('alertify-error', [
-                'message' => 'Pilih minimal satu kelas dan satu sesi untuk dibuatkan slot.',
+                'message' => 'Pilih minimal satu kelas dan satu sesi untuk dibuatkan kuota.',
             ]);
 
             return;
@@ -226,21 +198,18 @@ class Index extends Component
         $now = now();
         $rows = [];
 
+        // Satu kelas hanya memiliki satu guru pendamping GTK per sesi, sehingga
+        // kuota per sesi per kelas selalu 1. insertOrIgnore menjaga unique
+        // constraint sehingga kuota yang sudah ada tidak diduplikasi.
         foreach ($sesiIds as $sesiId) {
             foreach ($kelasIds as $kelasId) {
-                $target = (int) ($this->slotCounts[$kelasId] ?? 0);
-
-                // Nomor 1..target selalu dipastikan ada. insertOrIgnore menjaga
-                // unique constraint sehingga slot yang sudah ada tidak diduplikasi.
-                for ($nomor = 1; $nomor <= $target; $nomor++) {
-                    $rows[] = [
-                        'gtk_sesi_id' => $sesiId,
-                        'ms_kelas_id' => $kelasId,
-                        'nomor_slot' => $nomor,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
-                }
+                $rows[] = [
+                    'gtk_sesi_id' => $sesiId,
+                    'ms_kelas_id' => $kelasId,
+                    'nomor_slot' => self::MAX_KUOTA,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
         }
 
@@ -277,11 +246,11 @@ class Index extends Component
 
         if ($created > 0) {
             $this->dispatchBrowserEvent('alertify-success', [
-                'message' => $created.' slot baru berhasil dibuat. '.$skipped.' slot sudah tersedia dan dipertahankan.',
+                'message' => $created.' kuota baru berhasil dibuat. '.$skipped.' kuota sudah tersedia dan dipertahankan.',
             ]);
         } else {
             $this->dispatchBrowserEvent('alertify-success', [
-                'message' => 'Tidak ada slot baru. '.$skipped.' slot sudah tersedia sebelumnya.',
+                'message' => 'Tidak ada kuota baru. '.$skipped.' kuota sudah tersedia sebelumnya.',
             ]);
         }
 
@@ -299,16 +268,19 @@ class Index extends Component
         $slots = null;
         $siswaNames = collect();
 
-        if ($this->selectedTahunAjar) {
+        if ($this->selectedJenjang && $this->selectedTahunAjar) {
             $kegiatanList = KegiatanModel::query()
                 ->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
                 ->whereNull('deleted_at')
-                ->whereHas('gtk_periode_jenjang')
+                ->whereHas('gtk_periode_jenjang', function ($query) {
+                    $query->where('ms_jenjang_id', $this->selectedJenjang);
+                })
                 ->orderBy('nama_kegiatan')
                 ->get();
 
             $periodeOptions = PeriodeJenjangModel::query()
                 ->with(['ms_jenjang', 'gtk_kegiatan'])
+                ->where('ms_jenjang_id', $this->selectedJenjang)
                 ->whereHas('gtk_kegiatan', function ($query) {
                     $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
                         ->whereNull('deleted_at');
@@ -387,18 +359,12 @@ class Index extends Component
 
     private function generateRules(): array
     {
-        $rules = [
+        return [
             'selectedKegiatan' => ['required'],
             'selectedPeriode' => ['required'],
             'selectedKelas' => ['required', 'array', 'min:1'],
             'selectedSesi' => ['required', 'array', 'min:1'],
         ];
-
-        foreach ($this->selectedKelas as $kelasId) {
-            $rules['slotCounts.'.$kelasId] = ['required', 'integer', 'min:1', 'max:'.self::MAX_SLOT];
-        }
-
-        return $rules;
     }
 
     private function syncPeriodeContext(): void
@@ -406,8 +372,6 @@ class Index extends Component
         $this->resetValidation();
         $this->selectedKelas = [];
         $this->selectedSesi = [];
-        $this->slotCounts = [];
-        $this->bulkSlotCount = self::DEFAULT_SLOT;
         $this->filterSesi = '';
         $this->filterKelas = '';
         $this->filterStatus = '';
@@ -423,10 +387,6 @@ class Index extends Component
         $kelasIds = $this->kelasQuery($periode)->pluck('ms_kelas_id')->all();
 
         $this->selectedKelas = array_map('intval', $kelasIds);
-
-        foreach ($this->selectedKelas as $kelasId) {
-            $this->slotCounts[$kelasId] = self::DEFAULT_SLOT;
-        }
 
         $this->selectedSesi = SesiModel::query()
             ->where('gtk_periode_jenjang_id', $periode->gtk_periode_jenjang_id)
@@ -449,29 +409,17 @@ class Index extends Component
             return $preview;
         }
 
-        $targets = [];
-        $requested = 0;
-
-        foreach ($kelasIds as $kelasId) {
-            $target = (int) ($this->slotCounts[$kelasId] ?? 0);
-            $targets[$kelasId] = $target;
-            $requested += $target * count($sesiIds);
-        }
+        // Setiap kelas memperoleh satu kuota guru pendamping per sesi.
+        $requested = count($kelasIds) * count($sesiIds);
 
         $existing = JadwalModel::query()
             ->whereIn('gtk_sesi_id', $sesiIds)
             ->whereIn('ms_kelas_id', $kelasIds)
             ->get(['gtk_sesi_id', 'ms_kelas_id', 'nomor_slot']);
 
-        $existingWithin = 0;
-
-        foreach ($existing as $slot) {
-            $target = $targets[(int) $slot->ms_kelas_id] ?? 0;
-
-            if ((int) $slot->nomor_slot <= $target) {
-                $existingWithin++;
-            }
-        }
+        $existingWithin = $existing
+            ->filter(fn ($slot) => (int) $slot->nomor_slot <= self::MAX_KUOTA)
+            ->count();
 
         $preview['requested'] = $requested;
         $preview['existing'] = $existingWithin;
@@ -594,13 +542,14 @@ class Index extends Component
 
     private function currentPeriode(): ?PeriodeJenjangModel
     {
-        if (! $this->selectedTahunAjar || ! $this->selectedPeriode || ! $this->selectedKegiatan) {
+        if (! $this->selectedJenjang || ! $this->selectedTahunAjar || ! $this->selectedPeriode || ! $this->selectedKegiatan) {
             return null;
         }
 
         return PeriodeJenjangModel::query()
             ->with(['ms_jenjang', 'gtk_kegiatan'])
             ->whereKey($this->selectedPeriode)
+            ->where('ms_jenjang_id', $this->selectedJenjang)
             ->where('gtk_kegiatan_id', $this->selectedKegiatan)
             ->whereHas('gtk_kegiatan', function ($query) {
                 $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
@@ -611,25 +560,28 @@ class Index extends Component
 
     private function firstKegiatanId()
     {
-        if (! $this->selectedTahunAjar) {
+        if (! $this->selectedJenjang || ! $this->selectedTahunAjar) {
             return null;
         }
 
         return KegiatanModel::query()
             ->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
             ->whereNull('deleted_at')
-            ->whereHas('gtk_periode_jenjang')
+            ->whereHas('gtk_periode_jenjang', function ($query) {
+                $query->where('ms_jenjang_id', $this->selectedJenjang);
+            })
             ->orderBy('nama_kegiatan')
             ->value('gtk_kegiatan_id');
     }
 
     private function firstPeriodeId()
     {
-        if (! $this->selectedTahunAjar || ! $this->selectedKegiatan) {
+        if (! $this->selectedJenjang || ! $this->selectedTahunAjar || ! $this->selectedKegiatan) {
             return null;
         }
 
         return PeriodeJenjangModel::query()
+            ->where('ms_jenjang_id', $this->selectedJenjang)
             ->where('gtk_kegiatan_id', $this->selectedKegiatan)
             ->whereHas('gtk_kegiatan', function ($query) {
                 $query->where('ms_tahun_ajar_id', $this->selectedTahunAjar)
@@ -637,6 +589,36 @@ class Index extends Component
             })
             ->orderBy('gtk_periode_jenjang_id')
             ->value('gtk_periode_jenjang_id');
+    }
+
+    private function firstAvailableJenjangId()
+    {
+        return $this->availableJenjangs()
+            ->orderBy('urutan')
+            ->value('ms_jenjang_id');
+    }
+
+    private function activeJenjangId($id)
+    {
+        if (! $id) {
+            return null;
+        }
+
+        return $this->availableJenjangs()
+            ->whereKey($id)
+            ->value('ms_jenjang_id');
+    }
+
+    private function availableJenjangs()
+    {
+        return Jenjang::query()
+            ->whereIn('ms_jenjang_id', function ($query) {
+                $query->select('ms_jenjang_id')
+                    ->from('ms_akses_jenjang')
+                    ->where('ms_pengguna_id', Auth::id());
+            })
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at');
     }
 
     private function firstActiveTahunAjarId()

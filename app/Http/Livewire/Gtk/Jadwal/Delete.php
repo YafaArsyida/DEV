@@ -75,11 +75,11 @@ class Delete extends Component
             return;
         }
 
-        // Pemeriksaan ulang di sisi server: slot yang memiliki pemesanan
+        // Pemeriksaan ulang di sisi server: kuota yang memiliki pemesanan
         // tidak boleh dihapus meskipun tombol di UI sudah dinonaktifkan.
         if ($jadwal->gtk_pemesanan()->exists()) {
             $this->dispatchBrowserEvent('alertify-error', [
-                'message' => 'Slot ini sudah memiliki pemesanan sehingga tidak dapat dihapus.',
+                'message' => 'Kuota ini sudah memiliki pemesanan sehingga tidak dapat dihapus.',
             ]);
             $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalDeleteJadwal']);
 
@@ -90,7 +90,7 @@ class Delete extends Component
 
         $this->resetData();
         $this->dispatchBrowserEvent('hide-modal', ['modalId' => 'ModalDeleteJadwal']);
-        $this->dispatchBrowserEvent('alertify-success', ['message' => 'Slot jadwal berhasil dihapus.']);
+        $this->dispatchBrowserEvent('alertify-success', ['message' => 'Kuota jadwal berhasil dihapus.']);
         $this->emit('refreshJadwal');
     }
 
@@ -134,7 +134,7 @@ class Delete extends Component
     private function notifyNotFound(): void
     {
         $this->dispatchBrowserEvent('alertify-error', [
-            'message' => 'Slot jadwal tidak ditemukan pada tahun ajar yang dipilih.',
+            'message' => 'Kuota jadwal tidak ditemukan pada tahun ajar yang dipilih.',
         ]);
     }
 
