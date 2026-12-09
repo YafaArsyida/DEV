@@ -32,6 +32,15 @@ class Pemesanan extends Model
         );
     }
 
+    public function ms_siswa()
+    {
+        return $this->belongsTo(
+            \App\Models\Siswa::class,
+            'ms_siswa_id',
+            'ms_siswa_id'
+        );
+    }
+
     public function gtk_jadwal()
     {
         return $this->belongsTo(

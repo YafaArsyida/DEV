@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Livewire\Gtk\Admin\Monitoring\Statistik as MonitoringStatistik;
 use App\Http\Livewire\Gtk\Admin\Sesi\Detail;
 use App\Http\Livewire\Gtk\Admin\Sesi\Index;
 use App\Http\Livewire\Gtk\Parameter\JenjangTahunAjar as JenjangTahunAjarParameter;
@@ -97,6 +98,12 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             $table->unsignedBigInteger('gtk_sesi_id');
             $table->unsignedBigInteger('ms_kelas_id')->nullable();
             $table->unsignedInteger('nomor_slot')->nullable();
+        });
+
+        Schema::connection('sqlite')->create('gtk_pemesanan', function (Blueprint $table) {
+            $table->bigIncrements('gtk_pemesanan_id');
+            $table->unsignedBigInteger('gtk_jadwal_id')->nullable();
+            $table->unsignedBigInteger('ms_siswa_id');
         });
 
         Auth::shouldReceive('id')->andReturn(1);
@@ -227,6 +234,42 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
             ->assertSee('Slot 1')
             ->call('updateParameters', $jenjang->ms_jenjang_id, $tahunAjarBerikutnya->ms_tahun_ajar_id)
             ->assertSet('sesiId', null);
+    }
+
+    public function test_monitoring_statistics_count_slots_and_unplanned_classes(): void
+    {
+        $tahunAjar = $this->createTahunAjar('2026/2027', 1);
+        $jenjang = $this->createJenjang('SD', 1);
+        $this->grantJenjang($jenjang);
+
+        $periodeId = $this->createPeriode(
+            $tahunAjar->ms_tahun_ajar_id,
+            $jenjang->ms_jenjang_id,
+            'Kegiatan SD'
+        );
+        $sesiId = $this->createSesi($periodeId, '2026-07-01');
+        $kelasTerjadwal = $this->createKelas($tahunAjar->ms_tahun_ajar_id, $jenjang->ms_jenjang_id, 'Kelas 1');
+        $this->createKelas($tahunAjar->ms_tahun_ajar_id, $jenjang->ms_jenjang_id, 'Kelas 2');
+        $this->createJadwal($sesiId, $kelasTerjadwal, 1);
+
+        $jadwalId = DB::table('gtk_jadwal')
+            ->where('gtk_sesi_id', $sesiId)
+            ->value('gtk_jadwal_id');
+        DB::table('gtk_pemesanan')->insert([
+            'gtk_jadwal_id' => $jadwalId,
+            'ms_siswa_id' => 101,
+        ]);
+
+        Livewire::test(MonitoringStatistik::class)
+            ->assertViewHas('summary', function (array $summary) {
+                return $summary['sessions'] === 1
+                    && $summary['classes'] === 2
+                    && $summary['total_kuota'] === 1
+                    && $summary['booked_kuota'] === 1
+                    && $summary['available_kuota'] === 0
+                    && $summary['classes_without_jadwal'] === 1
+                    && $summary['percentage'] === 100.0;
+            });
     }
 
     private function createTahunAjar(string $nama, int $urutan): object

@@ -1,18 +1,35 @@
 @extends('template_gtk.v_template')
 @section('content')
+    <div class="page-content">
+        <div class="container-fluid" style="max-width: 100%">
+            <div class="row">
+                <div class="col-xxl-12">
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-body p-3 p-lg-4">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                @livewire('gtk.parameter.sesi', [
+                                    'heading' => 'Monitoring Jadwal Gelar Tutur Karya',
+                                ])
 
-<div class="page-content">
-    <div class="container-fluid" style="max-width: 100%">
-        @include('gtk.partials.page-title', [
-            'title' => 'Monitoring Jadwal',
-            'section' => 'Penjadwalan',
-            'subtitle' => 'Pantau seluruh slot jadwal dalam tampilan tabel maupun kalender.',
-        ])
+                                @livewire('gtk.parameter.jenjang-tahun-ajar', ['showJenjang' => true])
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        @include('gtk.partials.demo-notice')
+            <div class="row">
+                <div class="col-xxl-12">
+                    @livewire('gtk.admin.monitoring.statistik')
+                </div>
+            </div>
 
-        @livewire('gtk.admin.monitoring')
+            <div class="row mt-4">
+                <div class="col-xxl-12">
+                    @livewire('gtk.admin.monitoring.index')
+                    @livewire('gtk.admin.monitoring.detail')
+                </div>
+            </div>
+        </div>
     </div>
-</div>
-
 @endsection

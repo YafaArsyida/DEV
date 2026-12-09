@@ -48,13 +48,13 @@
                         </div>
 
                         <div class="d-flex align-items-center">
-                            <div class="ms-1 header-item d-none d-sm-flex">
+                            {{-- <div class="ms-1 header-item d-none d-sm-flex">
                                 <a href="{{ route('gtk.portal.dashboard') }}"
                                     class="btn btn-sm btn-soft-primary rounded-pill px-3">
                                     <i class="ri-user-smile-line me-1"></i>
                                     Portal Siswa
                                 </a>
-                            </div>
+                            </div> --}}
 
                             <div class="ms-1 header-item d-none d-sm-flex">
                                 <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle shadow-none" data-toggle="fullscreen">
