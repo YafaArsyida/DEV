@@ -11,7 +11,7 @@
                                     'heading' => 'Sesi Gelar Tutur Karya',
                                 ])
 
-                                @livewire('gtk.parameter.tahun-ajar', ['showJenjang' => true])
+                                @livewire('gtk.parameter.jenjang-tahun-ajar', ['showJenjang' => true])
                             </div>
                         </div>
                     </div>

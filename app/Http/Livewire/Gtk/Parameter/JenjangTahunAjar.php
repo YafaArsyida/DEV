@@ -7,7 +7,7 @@ use App\Models\TahunAjar as TahunAjarModel;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
-class TahunAjar extends Component
+class JenjangTahunAjar extends Component
 {
     public $showJenjang = false;
 
@@ -71,7 +71,7 @@ class TahunAjar extends Component
 
     public function render()
     {
-        return view('livewire.gtk.parameter.tahun-ajar', [
+        return view('livewire.gtk.parameter.jenjang-tahun-ajar', [
             'tahunAjars' => $this->activeTahunAjars()->orderBy('urutan')->get(),
             'jenjangs' => $this->showJenjang ? $this->availableJenjangs()->orderBy('urutan')->get() : collect(),
         ]);

@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Http\Livewire\Gtk\Admin\Sesi\Detail;
 use App\Http\Livewire\Gtk\Admin\Sesi\Index;
+use App\Http\Livewire\Gtk\Parameter\JenjangTahunAjar as JenjangTahunAjarParameter;
 use App\Http\Livewire\Gtk\Parameter\Sesi as SesiParameter;
-use App\Http\Livewire\Gtk\Parameter\TahunAjar as TahunAjarParameter;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\MiddlewarePeran;
 use Illuminate\Database\Schema\Blueprint;
@@ -148,7 +148,7 @@ class GelarTuturKaryaSesiIndexTest extends TestCase
         $jenjang = $this->createJenjang('SD', 1);
         $this->grantJenjang($jenjang);
 
-        Livewire::test(TahunAjarParameter::class, ['showJenjang' => true])
+        Livewire::test(JenjangTahunAjarParameter::class, ['showJenjang' => true])
             ->assertSet('selectedJenjang', $jenjang->ms_jenjang_id)
             ->assertSet('selectedTahunAjar', $tahunAjar->ms_tahun_ajar_id)
             ->set('selectedTahunAjar', $tahunAjar->ms_tahun_ajar_id)

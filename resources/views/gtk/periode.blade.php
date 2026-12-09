@@ -12,7 +12,7 @@
                                     'showJenjang' => false,
                                 ])
 
-                                @livewire('gtk.parameter.tahun-ajar')
+                                @livewire('gtk.parameter.jenjang-tahun-ajar')
                             </div>
                         </div>
                     </div>

@@ -7,7 +7,7 @@ use App\Http\Livewire\Gtk\Admin\Kegiatan\Delete;
 use App\Http\Livewire\Gtk\Admin\Kegiatan\Detail;
 use App\Http\Livewire\Gtk\Admin\Kegiatan\Index;
 use App\Http\Livewire\Gtk\Admin\Kegiatan\Update;
-use App\Http\Livewire\Gtk\Parameter\TahunAjar as TahunAjarParameter;
+use App\Http\Livewire\Gtk\Parameter\JenjangTahunAjar as JenjangTahunAjarParameter;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\MiddlewarePeran;
 use App\Models\GelarTuturKarya\Kegiatan;
@@ -111,7 +111,7 @@ class GelarTuturKaryaKegiatanTest extends TestCase
 
         $kegiatanTahunKedua = $this->createKegiatan($tahunAjarKedua, 'Kegiatan Tahun Kedua');
 
-        Livewire::test(TahunAjarParameter::class)
+        Livewire::test(JenjangTahunAjarParameter::class)
             ->assertSet('selectedTahunAjar', $tahunAjarPertama->ms_tahun_ajar_id)
             ->set('selectedTahunAjar', $tahunAjarKedua->ms_tahun_ajar_id)
             ->assertEmitted('parameterUpdated', null, $tahunAjarKedua->ms_tahun_ajar_id);
