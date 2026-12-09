@@ -71,10 +71,10 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ route('gtk.generator') }}"
-                        class="nav-link menu-link {{ request()->routeIs('gtk.generator') ? 'active' : '' }}">
+                    <a href="{{ route('gtk.jadwal') }}"
+                        class="nav-link menu-link {{ request()->routeIs('gtk.jadwal') ? 'active' : '' }}">
                         <i class="ri-magic-line"></i>
-                        <span>Generator Slot</span>
+                        <span>Generator Jadwal</span>
                         <span class="badge bg-primary-subtle text-primary ms-1 fs-10">Auto</span>
                     </a>
                 </li>

@@ -33,6 +33,11 @@ class GtkController extends Controller
         return view('gtk.generator');
     }
 
+    public function jadwal()
+    {
+        return view('gtk.jadwal');
+    }
+
     public function monitoring()
     {
         return view('gtk.monitoring');

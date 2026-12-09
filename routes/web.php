@@ -1159,6 +1159,7 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])
         Route::get('/kegiatan', [GtkController::class, 'kegiatan'])->name('kegiatan');
         Route::get('/periode-jenjang', [GtkController::class, 'periode'])->name('periode');
         Route::get('/sesi', [GtkController::class, 'sesi'])->name('sesi');
+        Route::get('/jadwal', [GtkController::class, 'jadwal'])->name('jadwal');
         Route::get('/generator-jadwal', [GtkController::class, 'generator'])->name('generator');
         Route::get('/monitoring', [GtkController::class, 'monitoring'])->name('monitoring');
         Route::get('/pemesanan', [GtkController::class, 'pemesanan'])->name('pemesanan');
