@@ -115,7 +115,7 @@ class GtkController extends Controller
         );
 
         return Pdf::loadView('reports.gtk.jadwal-kelas', $data)
-            ->setPaper('a4', 'landscape')
+            ->setPaper('a4', 'portrait')
             ->download('laporan-jadwal-kelas-'.date('Ymd-His').'.pdf');
     }
 

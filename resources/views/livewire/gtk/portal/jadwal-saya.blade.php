@@ -9,6 +9,36 @@
         </a>
     </div>
 
+    @if (! empty($bookingSuccess))
+        <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm d-flex align-items-start gap-3 mb-3" role="alert">
+            <div class="gtk-soft-icon success flex-shrink-0">
+                <i class="ri-checkbox-circle-line"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge bg-success rounded-pill px-3 py-1">
+                        {{ ($bookingSuccess['type'] ?? 'created') === 'changed' ? 'Jadwal Berhasil Diperbarui' : 'Pemesanan Berhasil' }}
+                    </span>
+                    @if (! empty($bookingSuccess['booking_id']))
+                        <small class="text-muted">No. Referensi {{ $bookingSuccess['booking_id'] }}</small>
+                    @endif
+                </div>
+                <div class="fw-semibold">{{ $bookingSuccess['message'] ?? 'Jadwal presentasi berhasil disimpan.' }}</div>
+                @if (! empty($bookingSuccess['tanggal']))
+                    <div class="fs-13 text-muted mt-1">
+                        <i class="ri-calendar-check-line me-1"></i>{{ $bookingSuccess['hari'] }},
+                        {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($bookingSuccess['tanggal'], false) }}
+                        &bull; {{ $bookingSuccess['sesi_nama'] }} ({{ $bookingSuccess['jam'] }})
+                    </div>
+                @endif
+                <div class="fs-12 text-muted mt-2">
+                    <i class="ri-information-line me-1"></i>Silakan simpan nomor referensi ini. Jadwal dapat diubah selama periode perubahan dibuka.
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+
     @if (! $booking || ! $slot)
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
             <div class="card-header border-bottom">
@@ -72,7 +102,7 @@
                                 </div>
                             </div>
                             <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                <i class="ri-checkbox-circle-line me-1"></i>Jadwal Aktif
+                                <i class="ri-checkbox-circle-line me-1"></i>Pemesanan Berhasil
                             </span>
                         </div>
                     </div>
@@ -101,9 +131,21 @@
                                 <div class="fw-semibold">{{ $slot['kelas_nama'] }}</div>
                             </div>
                             <div class="col-6">
-                                <small class="text-muted d-block text-uppercase fw-medium mb-1">Status</small>
-                                <div><span class="badge bg-success-subtle text-success">Aktif</span></div>
+                                <small class="text-muted d-block text-uppercase fw-medium mb-1">Status Pemesanan</small>
+                                <div>
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="ri-checkbox-circle-line me-1"></i>Berhasil
+                                    </span>
+                                </div>
                             </div>
+                            @if (! empty($booking['waktu_pemesanan']))
+                                <div class="col-12">
+                                    <small class="text-muted d-block text-uppercase fw-medium mb-1">Dipesan Pada</small>
+                                    <div class="fw-semibold">
+                                        {{ \Carbon\Carbon::parse($booking['waktu_pemesanan'])->locale('id')->translatedFormat('d F Y, H:i') }} WIB
+                                    </div>
+                                </div>
+                            @endif
                         </div>
 
                         <hr class="my-4">

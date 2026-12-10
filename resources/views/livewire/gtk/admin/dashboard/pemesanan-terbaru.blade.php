@@ -27,7 +27,7 @@
                         </div>
                     </div>
                     <div class="flex-grow-1 min-w-0">
-                        <h6 class="fw-semibold mb-0 fs-13 text-truncate">{{ $row['siswa_nama'] }}</h6>
+                        <h6 class="fw-semibold mb-0 text-truncate">{{ $row['siswa_nama'] }}</h6>
                         <small class="text-muted">{{ $row['kelas_nama'] }} &bull; {{ $row['sesi_nama'] }}</small>
                     </div>
                     <div class="text-end flex-shrink-0">

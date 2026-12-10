@@ -467,8 +467,6 @@
                                             <i class="ri-mic-line"></i>
                                         </div>
                                     </div>
-
-                                    <span class="badge bg-warning-subtle text-warning rounded-pill">Demo</span>
                                 </div>
 
                                 <h5 class="fw-bold text-dark mb-2">
@@ -500,7 +498,7 @@
             </div>
 
             <div class="row g-4">
-                <div class="col-xl-6 col-md-6">
+                <div class="col-xl-4 col-md-6">
                     <div class="card border-0 shadow-sm rounded-4 h-100 application-card"
                         role="button"
                         data-bs-toggle="modal"
@@ -534,7 +532,7 @@
                     </div>
                 </div>
 
-                <div class="col-xl-6 col-md-6">
+                <div class="col-xl-4 col-md-6">
                     <a href="{{ route('landing.ekstrakurikuler') }}" class="text-decoration-none">
                         <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
                             <div class="card-body p-4">
@@ -553,6 +551,31 @@
                                 </p>
                                 <div class="text-primary fw-medium mt-3">
                                     Buka halaman ekstrakurikuler <i class="ri-arrow-right-line align-middle ms-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <a href="{{ route('gtk.public.landing') }}" class="text-decoration-none">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 application-card">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-4">
+                                    <div class="avatar-md">
+                                        <div class="avatar-title bg-success-subtle text-success rounded-3 fs-4">
+                                            <i class="ri-presentation-line"></i>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success rounded-pill">Publik</span>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-2">Landing Gelar Tutur Karya</h5>
+                                <p class="text-muted mb-0">
+                                    Informasi kegiatan Gelar Tutur Karya, pencarian siswa, dan
+                                    pemilihan jadwal presentasi bersama orang tua.
+                                </p>
+                                <div class="text-primary fw-medium mt-3">
+                                    Buka halaman Gelar Tutur Karya <i class="ri-arrow-right-line align-middle ms-1"></i>
                                 </div>
                             </div>
                         </div>

@@ -1,19 +1,20 @@
 <div class="app-menu navbar-menu">
     <div class="navbar-brand-box">
-        <a href="{{ route('gtk.dashboard') }}" class="logo logo-dark">
+        <a href="index.html" class="logo logo-dark">
             <span class="logo-sm">
-                <span class="fw-bold fs-5">GTK</span>
+                <span class="fw-bold fs-5">Teman</span>
             </span>
             <span class="logo-lg">
-                <span class="fw-bold fs-4">Gelar Tutur Karya</span>
+                <span class="fw-bold fs-4">TemanSekolah</span>
             </span>
         </a>
-        <a href="{{ route('gtk.dashboard') }}" class="logo logo-light">
+        <!-- Light Logo-->
+        <a href="index.html" class="logo logo-light">
             <span class="logo-sm">
-                <span class="fw-bold fs-5">GTK</span>
+                <span class="fw-bold fs-5">Teman</span>
             </span>
             <span class="logo-lg">
-                <span class="fw-bold fs-4">Gelar Tutur Karya</span>
+                <span class="fw-bold fs-4">TemanSekolah</span>
             </span>
         </a>
         <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
@@ -136,7 +137,6 @@
                         class="nav-link menu-link {{ request()->routeIs('gtk.portal.*') ? 'active' : '' }}">
                         <i class="ri-user-smile-line"></i>
                         <span>Portal Siswa</span>
-                        <span class="badge bg-warning-subtle text-warning ms-1 fs-10">Demo</span>
                     </a>
                 </li>
             </ul>

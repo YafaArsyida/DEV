@@ -64,7 +64,18 @@ class GantiJadwal extends Component
             return;
         }
 
-        $this->notifySuccess($result['message']);
+        $booking = $this->portal()->bookingForStudent($context['siswa']['id'], (int) $context['kegiatan']['id']);
+
+        session()->flash('gtk_booking_success', [
+            'type' => 'changed',
+            'message' => $result['message'],
+            'booking_id' => $booking['id'] ?? null,
+            'hari' => $booking['hari'] ?? null,
+            'tanggal' => $booking['tanggal'] ?? null,
+            'sesi_nama' => $booking['sesi_nama'] ?? null,
+            'jam' => $booking['jam'] ?? null,
+        ]);
+
         $this->redirect(route('gtk.portal.jadwal'));
     }
 

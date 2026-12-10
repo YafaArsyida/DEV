@@ -5,7 +5,7 @@
     <title>{{ $judul }}</title>
     <style>
         @page {
-            size: A4 landscape;
+            size: A4 portrait;
             margin: 14mm 10mm 16mm;
         }
 

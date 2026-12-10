@@ -22,6 +22,7 @@ class JadwalSaya extends Component
         return view('livewire.gtk.portal.jadwal-saya', $context + [
             'booking' => $booking,
             'slot' => $booking['slot'] ?? null,
+            'bookingSuccess' => session()->pull('gtk_booking_success'),
             'changeOpen' => true,
             'selectionOpen' => true,
             'hasAvailableSlots' => count($availableSlots) > 0,
