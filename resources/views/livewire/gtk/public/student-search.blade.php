@@ -21,14 +21,14 @@
         </div>
 
         <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-13 mb-1">Nama atau NIS Siswa</label>
+            <label class="form-label fw-semibold fs-13 mb-1">Nama atau NISN Siswa</label>
             <div class="position-relative">
                 <span class="position-absolute top-50 translate-middle-y ms-3 text-muted" style="left: 0;">
                     <i class="ri-search-line"></i>
                 </span>
                 <input type="search"
                     class="form-control ps-5"
-                    placeholder="Contoh: Ahmad atau 2026001"
+                    placeholder="Contoh: Ahmad atau NISN siswa"
                     wire:model.debounce.400ms="search"
                     autocomplete="off">
             </div>
@@ -40,7 +40,7 @@
             <i class="ri-information-line me-1"></i>
             Hasil dibatasi. Gunakan kata kunci yang lebih spesifik bila perlu.
         </small>
-        <span class="gtk-loading" wire:loading wire:target="search,jenjangId,kelasId">
+        <span class="gtk-loading" wire:loading.flex wire:target="search,jenjangId,kelasId">
             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             Memuat data...
         </span>
@@ -53,19 +53,18 @@
         </div>
     @endif
 
-    @if ($step === 'search')
-        <div class="mt-3" id="gtk-hasil-pencarian">
+    <div class="mt-3" id="gtk-hasil-pencarian">
             @if (! $hasQuery)
                 <div class="text-center text-muted py-4 border rounded-4 bg-light-subtle">
                     <i class="ri-user-search-line fs-32 d-block mb-2 text-primary"></i>
                     <div class="fw-semibold text-dark">Mulai pencarian</div>
-                    <small>Pilih jenjang/kelas atau ketik minimal 2 karakter nama atau NIS siswa.</small>
+                    <small>Pilih jenjang/kelas atau ketik minimal 2 karakter nama atau NISN siswa.</small>
                 </div>
             @elseif (count($results) === 0)
                 <div class="text-center text-muted py-4 border rounded-4 bg-light-subtle">
                     <i class="ri-user-unfollow-line fs-32 d-block mb-2 text-warning"></i>
                     <div class="fw-semibold text-dark">Siswa tidak ditemukan</div>
-                    <small>Periksa ejaan nama atau NIS, lalu coba lagi dengan kata kunci lain.</small>
+                    <small>Periksa ejaan nama atau NISN, lalu coba lagi dengan kata kunci lain.</small>
                 </div>
             @else
                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -75,7 +74,7 @@
 
                 <div class="d-flex flex-column gap-2">
                     @foreach ($results as $student)
-                        <div class="border rounded-4 p-3 bg-white" wire:key="gtk-student-{{ $student['id'] }}">
+                        <div class="gtk-card p-3" wire:key="gtk-student-{{ $student['id'] }}">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="avatar-sm flex-shrink-0">
                                     <div class="avatar-title bg-{{ $student['jenjang_warna'] }}-subtle text-{{ $student['jenjang_warna'] }} rounded-circle fw-bold">
@@ -92,7 +91,7 @@
                                 </div>
 
                                 <button type="button"
-                                    class="btn btn-sm btn-primary btn-pill px-3 flex-shrink-0"
+                                    class="btn btn-primary btn-pill px-3 flex-shrink-0"
                                     wire:click="selectStudent('{{ $student['id'] }}')"
                                     wire:loading.attr="disabled"
                                     wire:target="selectStudent">
@@ -113,92 +112,6 @@
                     </div>
                 @endif
             @endif
-        </div>
-    @endif
+    </div>
 
-    @if ($step !== 'search' && $candidate)
-        <div class="mt-3" id="gtk-hasil-pencarian">
-            <div class="border rounded-4 p-3 p-md-4 bg-white">
-                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-                    <div class="avatar-md flex-shrink-0">
-                        <div class="avatar-title bg-{{ $candidate['jenjang_warna'] }}-subtle text-{{ $candidate['jenjang_warna'] }} rounded-circle fw-bold fs-4">
-                            {{ $candidate['inisial'] }}
-                        </div>
-                    </div>
-                    <div class="flex-grow-1">
-                        <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 mb-1">
-                            {{ $step === 'verify' ? 'Verifikasi Siswa' : 'Konfirmasi Identitas' }}
-                        </span>
-                        <div class="fw-bold fs-5">{{ $candidate['nama'] }}</div>
-                        <div class="text-muted fs-13">
-                            {{ $candidate['jenjang_nama'] }} &bull; {{ $candidate['kelas_nama'] }} &bull; {{ $candidate['sekolah'] }}
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="my-3">
-
-                @if ($step === 'verify')
-                    <div class="row g-3 align-items-end">
-                        <div class="col-12 col-md-7">
-                            <label class="form-label fw-semibold fs-13">Masukkan NIS siswa untuk verifikasi</label>
-                            <input type="text"
-                                inputmode="numeric"
-                                class="form-control @if ($verificationError) is-invalid @endif"
-                                placeholder="NIS lengkap siswa"
-                                wire:model.defer="verificationNis"
-                                wire:keydown.enter="verify">
-                            @if ($verificationError)
-                                <div class="invalid-feedback">{{ $verificationError }}</div>
-                            @endif
-                            <small class="text-muted">NIS ditampilkan sebagian pada hasil pencarian untuk menjaga privasi.</small>
-                        </div>
-                        <div class="col-12 col-md-5 d-flex gap-2">
-                            <button type="button" class="btn btn-light btn-pill flex-grow-1" wire:click="backToSearch">
-                                <i class="ri-arrow-left-line me-1"></i>Kembali
-                            </button>
-                            <button type="button" class="btn btn-primary btn-pill flex-grow-1" wire:click="verify" wire:loading.attr="disabled" wire:target="verify">
-                                <span wire:loading.remove wire:target="verify"><i class="ri-shield-check-line me-1"></i>Verifikasi</span>
-                                <span wire:loading wire:target="verify"><span class="spinner-border spinner-border-sm"></span></span>
-                            </button>
-                        </div>
-                    </div>
-                @else
-                    <div class="row g-3">
-                        <div class="col-6 col-md-3">
-                            <small class="text-muted d-block text-uppercase fw-medium mb-1">Nama</small>
-                            <div class="fw-semibold">{{ $candidate['nama'] }}</div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <small class="text-muted d-block text-uppercase fw-medium mb-1">NIS</small>
-                            <div class="fw-semibold">{{ $candidate['nomor_induk'] }}</div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <small class="text-muted d-block text-uppercase fw-medium mb-1">Jenjang</small>
-                            <div class="fw-semibold">{{ $candidate['jenjang_nama'] }}</div>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <small class="text-muted d-block text-uppercase fw-medium mb-1">Kelas</small>
-                            <div class="fw-semibold">{{ $candidate['kelas_nama'] }}</div>
-                        </div>
-                    </div>
-
-                    <div class="alert alert-info border-0 rounded-4 fs-13 mt-3 mb-3">
-                        <i class="ri-information-line me-1"></i>
-                        Pastikan data siswa sudah benar. Setelah masuk portal, Anda dapat memilih atau mengganti jadwal.
-                    </div>
-
-                    <div class="d-flex flex-column flex-sm-row gap-2">
-                        <button type="button" class="btn btn-light btn-pill px-4" wire:click="backToSearch">
-                            <i class="ri-arrow-left-line me-1"></i>Kembali Cari Siswa
-                        </button>
-                        <button type="button" class="btn btn-primary btn-pill px-4" wire:click="enterPortal" wire:loading.attr="disabled" wire:target="enterPortal">
-                            <span wire:loading.remove wire:target="enterPortal"><i class="ri-login-box-line me-1"></i>Masuk ke Portal Siswa</span>
-                            <span wire:loading wire:target="enterPortal"><span class="spinner-border spinner-border-sm me-1"></span>Membuka portal...</span>
-                        </button>
-                    </div>
-                @endif
-            </div>
-        </div>
-    @endif
 </div>

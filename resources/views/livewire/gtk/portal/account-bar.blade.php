@@ -13,20 +13,6 @@
         </div>
 
         <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
-            <label class="text-muted fs-12 text-uppercase fw-medium mb-0 d-none d-lg-block">Akun demo</label>
-            <select class="form-select form-select-sm" wire:model="studentUsername" style="min-width: 260px;">
-                @foreach ($students as $student)
-                    @php
-                        $studentKelas = $store->kelas($student['kelas_id']);
-                        $studentJenjang = $store->jenjang($student['jenjang_id']);
-                    @endphp
-                    <option value="{{ $student['username'] }}">
-                        {{ $student['nama'] }} - {{ $studentJenjang['nama'] ?? $student['jenjang_id'] }} {{ $studentKelas['nama'] ?? $student['kelas_id'] }}
-                    </option>
-                @endforeach
-            </select>
-            <span class="spinner-border spinner-border-sm text-primary" wire:loading wire:target="studentUsername"></span>
-
             <a href="{{ route('gtk.dashboard') }}" class="btn btn-sm btn-light rounded-pill px-3">
                 <i class="ri-settings-3-line me-1"></i> Admin GTK
             </a>
@@ -44,7 +30,7 @@
             </div>
             <div>
                 <div class="fw-semibold">{{ $siswa['nama'] }}</div>
-                <small class="text-muted">{{ $siswa['nomor_induk'] }} &bull; {{ $jenjang['nama'] ?? $siswa['jenjang_id'] }} {{ $kelas['nama'] ?? $siswa['kelas_id'] }}</small>
+                <small class="text-muted">NISN {{ $siswa['nomor_induk'] }} &bull; {{ $jenjang['nama'] ?? $siswa['jenjang_id'] }} {{ $kelas['nama'] ?? $siswa['kelas_id'] }}</small>
             </div>
         </div>
 

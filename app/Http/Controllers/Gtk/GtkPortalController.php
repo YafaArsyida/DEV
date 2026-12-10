@@ -3,24 +3,18 @@
 namespace App\Http\Controllers\Gtk;
 
 use App\Http\Controllers\Controller;
-use App\Services\Gtk\GtkDemoStore;
+use App\Services\Gtk\GtkPublicPortalService;
 use Illuminate\Http\RedirectResponse;
 
 class GtkPortalController extends Controller
 {
     public function landing()
     {
-        $store = GtkDemoStore::load();
-        $kegiatan = $store->kegiatanAktif();
+        $data = app(GtkPublicPortalService::class)->landingData();
 
-        return view('gtk.public.landing', [
-            'store' => $store,
-            'kegiatan' => $kegiatan,
-            'jenjang' => $store->data['jenjang'],
-            'stats' => $store->stats(),
-            'tahunAjaran' => $store->data['tahun_ajaran'] ?? ($kegiatan['tahun_ajaran'] ?? '-'),
-            'page' => 'landing',
-        ]);
+        session()->forget('gtk_demo_student');
+
+        return view('gtk.public.landing', $data + ['page' => 'landing']);
     }
 
     public function dashboard()
@@ -61,7 +55,10 @@ class GtkPortalController extends Controller
 
     public function leave(): RedirectResponse
     {
-        session()->forget(GtkDemoStore::STUDENT_SESSION_KEY);
+        session()->forget([
+            GtkPublicPortalService::STUDENT_SESSION_KEY,
+            'gtk_demo_student',
+        ]);
 
         return redirect()->route('gtk.public.landing')
             ->with('gtk_success', 'Konteks siswa telah dihapus. Silakan cari siswa kembali.');
@@ -85,43 +82,43 @@ class GtkPortalController extends Controller
 
     protected function sharedData(): array
     {
-        $store = GtkDemoStore::load();
-        $siswa = $this->resolveStudent($store);
+        $context = $this->resolveStudent();
 
-        $kegiatan = $store->kegiatanAktif();
-        $booking = $siswa ? $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null) : null;
-        $slot = $booking ? $store->slotById($booking['slot_id']) : null;
+        if (! $context) {
+            return ['siswa' => null];
+        }
+
+        $portal = app(GtkPublicPortalService::class);
+        $siswa = $context['siswa'];
+        $booking = $portal->bookingForStudent($siswa['id'], (int) $context['kegiatan']['id']);
 
         return [
-            'store' => $store,
             'siswa' => $siswa,
-            'kelas' => $siswa ? $store->kelas($siswa['kelas_id']) : null,
-            'jenjang' => $siswa ? $store->jenjang($siswa['jenjang_id']) : null,
-            'kegiatan' => $kegiatan,
+            'kelas' => $context['kelas'],
+            'jenjang' => $context['jenjang'],
+            'kegiatan' => $context['kegiatan'],
+            'periode' => $context['periode'],
             'booking' => $booking,
-            'slot' => $slot ? $store->decorateSlot($slot) : null,
+            'slot' => $booking['slot'] ?? null,
         ];
     }
 
-    protected function resolveStudent(GtkDemoStore $store): ?array
+    protected function resolveStudent(): ?array
     {
-        $identity = session(GtkDemoStore::STUDENT_SESSION_KEY);
+        $identity = session(GtkPublicPortalService::STUDENT_SESSION_KEY);
 
         if (! $identity) {
             return null;
         }
 
-        // Dukung data session lama yang menyimpan username demo.
-        $siswa = $store->siswa($identity) ?: $store->siswaByUsername($identity);
+        $context = app(GtkPublicPortalService::class)->studentContext($identity);
 
-        if (! $siswa) {
-            session()->forget(GtkDemoStore::STUDENT_SESSION_KEY);
+        if (! $context) {
+            session()->forget(GtkPublicPortalService::STUDENT_SESSION_KEY);
 
             return null;
         }
 
-        session([GtkDemoStore::STUDENT_SESSION_KEY => $siswa['id']]);
-
-        return $siswa;
+        return $context;
     }
 }

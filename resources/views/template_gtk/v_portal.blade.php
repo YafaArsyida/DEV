@@ -17,61 +17,14 @@
 
     @livewireStyles
 
+    @include('template_gtk.partials.shared-portal-styles')
+
     <style>
-        :root {
-            --gtk-ink: #16233b;
-            --gtk-muted: #64748b;
-            --gtk-primary: #405189;
-            --gtk-primary-soft: #eef1fb;
-            --gtk-accent: #0ab39c;
-            --gtk-accent-soft: #e7f7f4;
-        }
-
-        body.gtk-portal-body {
-            background: #f6f8fb;
-            color: var(--gtk-ink);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
         .gtk-portal-shell {
             width: 100%;
             max-width: 1080px;
             margin: 0 auto;
-            padding: 0 clamp(1rem, 3vw, 2rem) 3rem;
-        }
-
-        .gtk-portal-top {
-            background: #fff;
-            border-bottom: 1px solid rgba(22, 35, 59, .06);
-            position: sticky;
-            top: 0;
-            z-index: 1030;
-        }
-
-        .gtk-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: .6rem;
-            text-decoration: none;
-            color: var(--gtk-ink);
-        }
-
-        .gtk-brand img {
-            height: 36px;
-            width: auto;
-            border-radius: .5rem;
-        }
-
-        .gtk-brand-title {
-            font-weight: 700;
-            line-height: 1.1;
-            font-size: .98rem;
-        }
-
-        .gtk-brand-sub {
-            font-size: .72rem;
-            color: var(--gtk-muted);
+            padding: 0 clamp(1rem, 3vw, 2rem);
         }
 
         .gtk-profile-card {
@@ -132,13 +85,6 @@
             background: var(--gtk-primary);
             border-color: var(--gtk-primary);
             box-shadow: 0 0.4rem 1rem rgba(64, 81, 137, .25);
-        }
-
-        .gtk-card {
-            background: #fff;
-            border: 0;
-            border-radius: 1.1rem;
-            box-shadow: 0 0.5rem 1.5rem rgba(22, 35, 59, .05);
         }
 
         .gtk-session-card {
@@ -241,11 +187,11 @@
 </head>
 
 <body class="gtk-portal-body">
-    <div class="gtk-portal-top">
+    <nav class="gtk-header">
         <div class="gtk-portal-shell">
-            <div class="d-flex align-items-center justify-content-between gap-2 py-2">
+            <div class="d-flex align-items-center justify-content-between gap-2 py-3">
                 <a href="{{ route('gtk.public.landing') }}" class="gtk-brand">
-                    <img src="{{ asset('assets') }}/logo/atas.jpg" alt="Logo {{ config('app.name') }}">
+                    <img src="{{ asset('assets') }}/logo/yayasan.webp" alt="Logo {{ config('app.name') }}">
                     <span>
                         <span class="gtk-brand-title d-block">Gelar Tutur Karya</span>
                         <span class="gtk-brand-sub d-block">{{ $kegiatan['tahun_ajaran'] ?? '-' }}</span>
@@ -265,10 +211,10 @@
                     </form>
                 </div>
             </div>
-        </div>
+        </nav>
     </div>
 
-    <div class="gtk-portal-shell pt-3">
+    <div class="gtk-portal-shell pt-3 pb-5">
         <div class="gtk-profile-card p-3 p-md-4 mb-3">
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-3">
@@ -281,7 +227,7 @@
                             <span class="badge bg-success-subtle text-success rounded-pill">Siswa</span>
                         </div>
                         <div class="text-muted fs-13">
-                            <span class="me-2"><i class="ri-id-card-line me-1"></i>NIS {{ $siswa['nomor_induk'] }}</span>
+                            <span class="me-2"><i class="ri-id-card-line me-1"></i>NISN {{ $siswa['nomor_induk'] }}</span>
                             <span class="me-2"><i class="ri-school-line me-1"></i>{{ $jenjang['nama'] ?? '-' }}</span>
                             <span><i class="ri-group-line me-1"></i>{{ $kelas['nama'] ?? '-' }}</span>
                         </div>

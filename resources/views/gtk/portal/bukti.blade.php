@@ -158,7 +158,7 @@
                         </div>
                         <div class="col-6 col-sm-3">
                             <small class="text-muted d-block">Tanggal</small>
-                            <span class="fw-semibold">{{ $slot ? \App\Services\Gtk\GtkDemoStore::formatTanggal($slot['tanggal'], false) : '-' }}</span>
+                            <span class="fw-semibold">{{ $slot ? \App\Services\Gtk\GtkPublicPortalService::formatTanggal($slot['tanggal'], false) : '-' }}</span>
                         </div>
                         <div class="col-6 col-sm-3">
                             <small class="text-muted d-block">Sesi</small>
@@ -192,7 +192,7 @@
                 </div>
 
                 <div class="text-end text-muted fs-12 mt-4">
-                    Dicetak pada {{ $store->demoNow()->format('d M Y H:i') }} &bull; Mode demo
+                    Dicetak pada {{ now()->format('d M Y H:i') }}
                 </div>
             </div>
         </div>

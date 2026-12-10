@@ -50,22 +50,57 @@
         </div>
     </section>
 
-    <section class="pb-3" id="pencarian">
-        <div class="gtk-public-shell">
-            <div class="gtk-search-card p-3 p-md-4">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                    <div>
-                        <h2 class="gtk-section-title mb-1">Temukan Data Siswa</h2>
-                        <p class="gtk-section-text mb-0">
-                            Pilih jenjang atau kelas, lalu cari berdasarkan nama atau NIS siswa.
-                        </p>
-                    </div>
-                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 align-self-start">
-                        <i class="ri-shield-check-line me-1"></i> Akses publik aman
-                    </span>
-                </div>
+    <section class="gtk-public-shell pb-3" id="pencarian">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
 
-                @livewire('gtk.public.student-search')
+            {{-- HEADER --}}
+            <div class="card-header border-bottom">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                <i class="ri-user-search-line"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                Temukan Data Siswa
+                            </h5>
+                            <small class="text-muted">
+                                Pilih jenjang atau kelas, lalu cari berdasarkan nama atau NIS siswa.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                            <i class="ri-user-heart-line me-1"></i>
+                            Portal Orang Tua
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- BODY --}}
+            <div class="card-body p-3 p-lg-4">
+
+                @if ($kegiatan)
+                    @livewire('gtk.public.student-search')
+                @else
+                    <div class="alert alert-info border-0 rounded-4 mb-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="ri-information-line fs-18"></i>
+                            <span>
+                                Belum ada kegiatan Gelar Tutur Karya yang aktif.
+                                Silakan kembali saat kegiatan dibuka.
+                            </span>
+                        </div>
+                    </div>
+                @endif
+
             </div>
         </div>
     </section>
@@ -75,13 +110,13 @@
             <div class="text-center mb-4">
                 <h2 class="gtk-section-title">Tentang Kegiatan</h2>
                 <p class="gtk-section-text mb-0">
-                    Panduan singkat sebelum orang tua memilih jadwal pertemuan.
+                    Panduan singkat untuk memilih jadwal pertemuan.
                 </p>
             </div>
 
             <div class="row g-3 g-lg-4">
                 <div class="col-md-4">
-                    <div class="gtk-info-card p-4">
+                    <div class="gtk-card h-100 p-4">
                         <div class="gtk-info-icon mb-3">
                             <i class="ri-flag-line"></i>
                         </div>
@@ -94,21 +129,21 @@
                 </div>
 
                 <div class="col-md-4">
-                    <div class="gtk-info-card p-4">
+                    <div class="gtk-card h-100 p-4">
                         <div class="gtk-info-icon accent mb-3">
                             <i class="ri-guide-line"></i>
                         </div>
                         <h3 class="h6 fw-bold mb-2">Cara Memilih Jadwal</h3>
                         <ol class="gtk-step-list mb-0">
-                            <li>Cari dan pilih data siswa.</li>
-                            <li>Verifikasi dengan NIS siswa.</li>
-                            <li>Masuk ke portal dan pilih sesi yang tersedia.</li>
+                            <li>Pilih jenjang/kelas atau cari siswa.</li>
+                            <li>Pilih siswa yang jadwalnya ingin dikelola.</li>
+                            <li>Pilih sesi pertemuan yang tersedia.</li>
                         </ol>
                     </div>
                 </div>
 
                 <div class="col-md-4">
-                    <div class="gtk-info-card p-4">
+                    <div class="gtk-card h-100 p-4">
                         <div class="gtk-info-icon warning mb-3">
                             <i class="ri-calendar-event-line"></i>
                         </div>
@@ -117,10 +152,7 @@
                             <div class="fw-semibold text-dark">{{ $kegiatan['nama'] ?? 'Belum ada kegiatan aktif' }}</div>
                             @if ($kegiatan)
                                 <div class="mt-2">
-                                    <i class="ri-calendar-2-line me-1"></i>
-                                    {{ \Illuminate\Support\Carbon::parse($kegiatan['pemilihan_mulai'])->format('d M Y') }}
-                                    &ndash;
-                                    {{ \Illuminate\Support\Carbon::parse($kegiatan['pemilihan_selesai'])->format('d M Y') }}
+                                    <i class="ri-checkbox-circle-line me-1"></i>Kegiatan {{ $kegiatan['status'] }}
                                 </div>
                             @endif
                             <div class="mt-1">

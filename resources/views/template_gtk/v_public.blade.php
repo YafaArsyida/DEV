@@ -17,63 +17,14 @@
 
     @livewireStyles
 
+    @include('template_gtk.partials.shared-portal-styles')
+
     <style>
-        :root {
-            --gtk-ink: #16233b;
-            --gtk-muted: #64748b;
-            --gtk-primary: #405189;
-            --gtk-primary-soft: #eef1fb;
-            --gtk-accent: #0ab39c;
-            --gtk-accent-soft: #e7f7f4;
-            --gtk-warning: #f7b84b;
-        }
-
-        body.gtk-public-body {
-            background: #f6f8fb;
-            color: var(--gtk-ink);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
         .gtk-public-shell {
             width: 100%;
             max-width: 1120px;
             margin: 0 auto;
             padding: 0 clamp(1rem, 3vw, 2rem);
-        }
-
-        .gtk-public-nav {
-            position: sticky;
-            top: 0;
-            z-index: 1030;
-            background: rgba(255, 255, 255, .92);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(22, 35, 59, .06);
-        }
-
-        .gtk-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: .65rem;
-            text-decoration: none;
-            color: var(--gtk-ink);
-        }
-
-        .gtk-brand img {
-            height: 38px;
-            width: auto;
-            border-radius: .5rem;
-        }
-
-        .gtk-brand-title {
-            font-weight: 700;
-            line-height: 1.1;
-            font-size: 1rem;
-        }
-
-        .gtk-brand-sub {
-            font-size: .72rem;
-            color: var(--gtk-muted);
         }
 
         .gtk-nav-link {
@@ -223,13 +174,6 @@
             right: -14px;
         }
 
-        .gtk-search-card {
-            background: #fff;
-            border: 0;
-            border-radius: 1.25rem;
-            box-shadow: 0 1.5rem 3rem rgba(22, 35, 59, .08);
-        }
-
         .gtk-section {
             padding: clamp(1.5rem, 4vw, 2.5rem) 0;
         }
@@ -244,14 +188,6 @@
         .gtk-section-text {
             color: var(--gtk-muted);
             font-size: .95rem;
-        }
-
-        .gtk-info-card {
-            background: #fff;
-            border: 0;
-            border-radius: 1.1rem;
-            box-shadow: 0 0.5rem 1.5rem rgba(22, 35, 59, .05);
-            height: 100%;
         }
 
         .gtk-info-icon {
@@ -337,7 +273,6 @@
         }
 
         .gtk-loading {
-            display: inline-flex;
             align-items: center;
             gap: .4rem;
             color: var(--gtk-muted);
@@ -386,12 +321,12 @@
 </head>
 
 <body class="gtk-public-body">
-    @php($hasPortalSession = (bool) session(\App\Services\Gtk\GtkDemoStore::STUDENT_SESSION_KEY))
-    <nav class="gtk-public-nav">
+    @php($hasPortalSession = (bool) session(\App\Services\Gtk\GtkPublicPortalService::STUDENT_SESSION_KEY))
+    <nav class="gtk-header">
         <div class="gtk-public-shell">
             <div class="d-flex align-items-center justify-content-between py-3 gap-2">
                 <a href="{{ route('gtk.public.landing') }}" class="gtk-brand">
-                    <img src="{{ asset('assets') }}/logo/atas.jpg" alt="Logo {{ config('app.name') }}">
+                    <img src="{{ asset('assets') }}/logo/yayasan.webp" alt="Logo {{ config('app.name') }}">
                     <span>
                         <span class="gtk-brand-title d-block">Gelar Tutur Karya</span>
                         <span class="gtk-brand-sub d-block">{{ config('app.name') }}</span>

@@ -10,8 +10,21 @@
     </div>
 
     @if (! $booking || ! $slot)
-        <div class="gtk-card">
-            <div class="card-body text-center py-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-sm flex-shrink-0">
+                        <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                            <i class="ri-calendar-check-line"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Status Jadwal</h5>
+                        <small class="text-muted">Informasi pemilihan jadwal siswa.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body text-center p-3 p-lg-4">
                 <div class="gtk-soft-icon warning mx-auto mb-3">
                     <i class="ri-calendar-todo-line"></i>
                 </div>
@@ -44,21 +57,28 @@
     @else
         <div class="row g-3 g-lg-4">
             <div class="col-lg-7">
-                <div class="gtk-card overflow-hidden">
-                    <div class="card-body p-3 p-md-4">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-                                    <i class="ri-checkbox-circle-line me-1"></i>Jadwal Aktif
-                                </span>
-                                <h5 class="fw-bold mt-3 mb-1">{{ $kegiatan['nama'] ?? '-' }}</h5>
-                                <small class="text-muted">No. Referensi {{ $booking['id'] }}</small>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="card-header border-bottom">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar-sm flex-shrink-0">
+                                    <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                        <i class="ri-calendar-check-line"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">Jadwal Presentasi</h5>
+                                    <small class="text-muted">No. Referensi {{ $booking['id'] }}</small>
+                                </div>
                             </div>
-                            <div class="gtk-soft-icon">
-                                <i class="ri-mic-line"></i>
-                            </div>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                <i class="ri-checkbox-circle-line me-1"></i>Jadwal Aktif
+                            </span>
                         </div>
+                    </div>
 
+                    <div class="card-body p-3 p-lg-4">
+                        <h5 class="fw-bold mb-3">{{ $kegiatan['nama'] ?? '-' }}</h5>
                         <div class="row g-3">
                             <div class="col-6">
                                 <small class="text-muted d-block text-uppercase fw-medium mb-1">Hari</small>
@@ -66,7 +86,7 @@
                             </div>
                             <div class="col-6">
                                 <small class="text-muted d-block text-uppercase fw-medium mb-1">Tanggal</small>
-                                <div class="fw-semibold">{{ \App\Services\Gtk\GtkDemoStore::formatTanggal($slot['tanggal'], false) }}</div>
+                                <div class="fw-semibold">{{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($slot['tanggal'], false) }}</div>
                             </div>
                             <div class="col-6">
                                 <small class="text-muted d-block text-uppercase fw-medium mb-1">Sesi</small>
@@ -89,9 +109,9 @@
                         <hr class="my-4">
 
                         <div class="d-flex flex-column flex-sm-row gap-2">
-                            <a href="{{ route('gtk.portal.bukti') }}" target="_blank" class="btn btn-primary btn-pill px-4 py-2">
+                            {{-- <a href="{{ route('gtk.portal.bukti') }}" target="_blank" class="btn btn-primary btn-pill px-4 py-2">
                                 <i class="ri-printer-line me-1"></i>Cetak Bukti
-                            </a>
+                            </a> --}}
                             @if ($changeOpen)
                                 <a href="{{ route('gtk.portal.ganti') }}" class="btn btn-soft-warning btn-pill px-4 py-2">
                                     <i class="ri-arrow-left-right-line me-1"></i>Ganti Jadwal
@@ -103,9 +123,22 @@
             </div>
 
             <div class="col-lg-5">
-                <div class="gtk-card h-100">
-                    <div class="card-body p-3 p-md-4">
-                        <h6 class="fw-bold mb-3">Ketentuan Presentasi</h6>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <div class="card-header border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-sm flex-shrink-0">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                    <i class="ri-file-list-3-line"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Ketentuan Presentasi</h5>
+                                <small class="text-muted">Hal yang perlu disiapkan untuk sesi.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-3 p-lg-4">
                         <ul class="list-unstyled mb-0 fs-13">
                             <li class="d-flex gap-2 mb-3">
                                 <i class="ri-time-line text-primary fs-16"></i>
@@ -124,11 +157,6 @@
                                 <span>Perubahan jadwal hanya dapat dilakukan selama periode perubahan dibuka.</span>
                             </li>
                         </ul>
-
-                        <div class="alert alert-light border rounded-4 fs-13 mt-4 mb-0">
-                            <i class="ri-information-line me-1 text-primary"></i>
-                            Bukti jadwal dapat dicetak dan ditunjukkan saat registrasi ulang.
-                        </div>
                     </div>
                 </div>
             </div>

@@ -12,21 +12,32 @@
     </div>
 
     @if ($booking)
-        <div class="gtk-card mb-3">
-            <div class="card-body p-3 p-md-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+            <div class="card-header border-bottom">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                    <div class="d-flex align-items-start gap-2">
-                        <div class="gtk-soft-icon success flex-shrink-0">
-                            <i class="ri-checkbox-circle-line"></i>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-success-subtle text-success rounded-circle fs-20">
+                                <i class="ri-checkbox-circle-line"></i>
+                            </div>
                         </div>
                         <div>
-                            <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 mb-1">Sudah Memilih Jadwal</span>
-                            <div class="fw-semibold">
-                                {{ $booking['hari'] }}, {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($booking['tanggal'], false) }}
-                                &bull; {{ $booking['sesi_nama'] }} ({{ $booking['jam'] }})
-                            </div>
-                            <small class="text-muted">Gunakan menu Ganti Jadwal untuk memindahkan jadwal.</small>
+                            <h5 class="fw-bold mb-1">Jadwal Terpilih</h5>
+                            <small class="text-muted">Jadwal pertemuan yang tersimpan untuk siswa.</small>
                         </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Sudah Memilih Jadwal</span>
+                </div>
+            </div>
+
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div>
+                        <div class="fw-semibold">
+                            {{ $booking['hari'] }}, {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($booking['tanggal'], false) }}
+                            &bull; {{ $booking['sesi_nama'] }} ({{ $booking['jam'] }})
+                        </div>
+                        <small class="text-muted">Gunakan menu Ganti Jadwal untuk memindahkan jadwal.</small>
                     </div>
                     <div class="d-flex gap-2">
                         <a href="{{ route('gtk.portal.jadwal') }}" class="btn btn-sm btn-light btn-pill px-3">Lihat Jadwal</a>
@@ -45,34 +56,56 @@
             <div class="fs-13">
                 Periode pemilihan jadwal sedang tidak dibuka.
                 @if ($periode)
-                    Pemilihan dibuka {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($periode['tanggal_mulai'], false) }}
-                    sampai {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($periode['tanggal_selesai'], false) }}.
+                    Rentang jadwal kegiatan {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($periode['tanggal_mulai'], false) }}
+                    sampai {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($periode['tanggal_selesai'], false) }}.
                 @endif
             </div>
         </div>
     @endif
 
     @if (empty($dates))
-        <div class="gtk-card">
-            <div class="card-body text-center py-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-sm flex-shrink-0">
+                        <div class="avatar-title bg-warning-subtle text-warning rounded-circle fs-20">
+                            <i class="ri-calendar-close-line"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Jadwal Belum Tersedia</h5>
+                        <small class="text-muted">Belum ada sesi untuk jenjang atau periode ini.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body text-center p-3 p-lg-4">
                 <div class="gtk-soft-icon warning mx-auto mb-3">
                     <i class="ri-calendar-close-line"></i>
                 </div>
-                <h6 class="fw-bold">Belum Ada Jadwal Tersedia</h6>
-                <p class="text-muted fs-13 mb-0">
-                    Jadwal untuk jenjang atau periode ini belum tersedia. Silakan cek kembali nanti.
-                </p>
+                <p class="text-muted fs-13 mb-0">Silakan cek kembali nanti.</p>
             </div>
         </div>
     @else
-        <div class="gtk-card mb-3">
-            <div class="card-body p-3 p-md-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <label class="form-label fw-semibold mb-0"><span class="badge bg-primary rounded-pill me-1">1</span> Pilih Tanggal</label>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+            <div class="card-header border-bottom">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                <i class="ri-calendar-event-line"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1"><span class="badge bg-primary rounded-pill me-1">1</span> Pilih Tanggal</h5>
+                            <small class="text-muted">Pilih tanggal sesi yang tersedia.</small>
+                        </div>
+                    </div>
                     <span class="gtk-loading" wire:loading wire:target="selectedDate">
                         <span class="spinner-border spinner-border-sm"></span> Memuat
                     </span>
                 </div>
+            </div>
+            <div class="card-body p-3 p-lg-4">
                 <div class="d-flex gap-2 overflow-auto pb-1">
                     @foreach ($dates as $date)
                         @php
@@ -86,8 +119,8 @@
                             wire:loading.attr="disabled"
                             wire:target="selectedDate"
                             @if ($booking || ! $selectionOpen) disabled @endif>
-                            <span class="d-block fs-12 text-uppercase opacity-75">{{ \App\Services\Gtk\GtkDemoStore::hari($date) }}</span>
-                            <span class="d-block fw-semibold">{{ \App\Services\Gtk\GtkDemoStore::formatTanggal($date, false) }}</span>
+                            <span class="d-block fs-12 text-uppercase opacity-75">{{ \App\Services\Gtk\GtkPublicPortalService::hari($date) }}</span>
+                            <span class="d-block fw-semibold">{{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($date, false) }}</span>
                             <small class="{{ $active ? 'text-white-50' : 'text-muted' }}">{{ $stats['tersedia'] }} sesi tersedia</small>
                         </button>
                     @endforeach
@@ -95,19 +128,29 @@
             </div>
         </div>
 
-        <div class="gtk-card">
-            <div class="card-body p-3 p-md-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <label class="form-label fw-semibold mb-0">
-                        <span class="badge bg-primary rounded-pill me-1">2</span> Pilih Sesi
-                        @if ($selectedDate)
-                            <span class="text-muted fw-normal fs-13">&mdash; {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($selectedDate) }}</span>
-                        @endif
-                    </label>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header border-bottom">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                <i class="ri-time-line"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1"><span class="badge bg-primary rounded-pill me-1">2</span> Pilih Sesi</h5>
+                            @if ($selectedDate)
+                                <small class="text-muted">{{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($selectedDate) }}</small>
+                            @endif
+                        </div>
+                    </div>
                     <span class="gtk-loading" wire:loading wire:target="selectSlot,confirm">
                         <span class="spinner-border spinner-border-sm"></span> Memproses
                     </span>
                 </div>
+            </div>
+
+            <div class="card-body p-3 p-lg-4">
                 <p class="text-muted fs-12 mb-3">Sesi penuh atau nonaktif tidak dapat dipilih.</p>
 
                 <div class="row g-2">
@@ -141,7 +184,7 @@
                                         <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }} rounded-pill">{{ $label }}</span>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">{{ $slot['kelas_nama'] }} &bull; sisa {{ $slot['sisa'] }} slot</small>
+                                        <small class="text-muted">{{ $slot['kelas_nama'] }} &bull; sisa {{ $slot['sisa'] }} kuota</small>
                                         @if ($isSelected)
                                             <span class="text-primary fw-semibold fs-12"><i class="ri-checkbox-circle-fill me-1"></i>Dipilih</span>
                                         @endif
@@ -166,7 +209,7 @@
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                         <div class="fs-13">
                             <span class="text-muted">Pilihan Anda:</span>
-                            <span class="fw-semibold">{{ $selectedSlot['hari'] }}, {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($selectedSlot['tanggal'], false) }}</span>
+                            <span class="fw-semibold">{{ $selectedSlot['hari'] }}, {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($selectedSlot['tanggal'], false) }}</span>
                             &bull; <span class="fw-semibold">{{ $selectedSlot['sesi_nama'] }} ({{ $selectedSlot['jam'] }})</span>
                         </div>
                         <button type="button" class="btn btn-primary btn-pill px-4 py-2"

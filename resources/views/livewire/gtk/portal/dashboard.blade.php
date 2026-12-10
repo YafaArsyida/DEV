@@ -1,12 +1,19 @@
 <div>
     <div class="row g-3 g-lg-4">
         <div class="col-lg-7">
-            <div class="gtk-card h-100">
-                <div class="card-body p-3 p-md-4">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                        <div>
-                            <h5 class="fw-bold mb-1">Informasi Kegiatan</h5>
-                            <small class="text-muted">Ringkasan kegiatan Gelar Tutur Karya untuk siswa.</small>
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                <div class="card-header border-bottom">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-sm flex-shrink-0">
+                                <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                    <i class="ri-information-line"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Informasi Kegiatan</h5>
+                                <small class="text-muted">Ringkasan kegiatan Gelar Tutur Karya untuk siswa.</small>
+                            </div>
                         </div>
                         @if ($selectionOpen)
                             <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Pemilihan Dibuka</span>
@@ -14,7 +21,9 @@
                             <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">Pemilihan Ditutup</span>
                         @endif
                     </div>
+                </div>
 
+                <div class="card-body p-3 p-lg-4">
                     <h6 class="fw-bold mb-1">{{ $kegiatan['nama'] ?? 'Belum ada kegiatan aktif' }}</h6>
                     <p class="text-muted fs-13 mb-3">{{ $kegiatan['deskripsi'] ?? '' }}</p>
 
@@ -36,9 +45,9 @@
                                 <small class="text-muted d-block mb-1">Periode Kegiatan</small>
                                 <span class="fw-semibold fs-13">
                                     @if ($periode)
-                                        {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($periode['tanggal_mulai'], false) }}
+                                        {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($periode['tanggal_mulai'], false) }}
                                         &ndash;
-                                        {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($periode['tanggal_selesai'], false) }}
+                                        {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($periode['tanggal_selesai'], false) }}
                                     @else
                                         -
                                     @endif
@@ -47,10 +56,8 @@
                         </div>
                         <div class="col-6">
                             <div class="gtk-stat">
-                                <small class="text-muted d-block mb-1">Akhir Perubahan</small>
-                                <span class="fw-semibold fs-13">
-                                    {{ $kegiatan ? \Illuminate\Support\Carbon::parse($kegiatan['perubahan_selesai'])->format('d M Y H:i') : '-' }}
-                                </span>
+                                <small class="text-muted d-block mb-1">Status Kegiatan</small>
+                                <span class="fw-semibold fs-13">{{ $kegiatan['status'] ?? '-' }}</span>
                             </div>
                         </div>
                     </div>
@@ -58,10 +65,7 @@
                     @if ($periode)
                         <div class="alert alert-light border rounded-4 fs-13 mt-3 mb-0">
                             <i class="ri-information-line me-1 text-primary"></i>
-                            Pemilihan jadwal dibuka
-                            {{ \Illuminate\Support\Carbon::parse($kegiatan['pemilihan_mulai'])->format('d M Y') }}
-                            sampai
-                            {{ \Illuminate\Support\Carbon::parse($kegiatan['pemilihan_selesai'])->format('d M Y H:i') }}.
+                            Pemilihan dan perubahan jadwal tersedia selama kegiatan berstatus aktif.
                         </div>
                     @endif
                 </div>
@@ -69,9 +73,22 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="gtk-card h-100">
-                <div class="card-body p-3 p-md-4">
-                    <h5 class="fw-bold mb-3">Status Jadwal</h5>
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                <div class="card-header border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-sm flex-shrink-0">
+                            <div class="avatar-title bg-primary-subtle text-primary rounded-circle fs-20">
+                                <i class="ri-calendar-check-line"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Status Jadwal</h5>
+                            <small class="text-muted">Informasi pilihan jadwal siswa.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-3 p-lg-4">
 
                     @if ($hasSchedule && $slot)
                         <div class="d-flex align-items-center gap-3 mb-3">
@@ -87,7 +104,7 @@
                         <div class="border rounded-4 p-3 mb-3">
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted fs-13">Hari, Tanggal</span>
-                                <span class="fw-semibold fs-13">{{ $slot['hari'] }}, {{ \App\Services\Gtk\GtkDemoStore::formatTanggal($slot['tanggal'], false) }}</span>
+                                <span class="fw-semibold fs-13">{{ $slot['hari'] }}, {{ \App\Services\Gtk\GtkPublicPortalService::formatTanggal($slot['tanggal'], false) }}</span>
                             </div>
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted fs-13">Sesi</span>

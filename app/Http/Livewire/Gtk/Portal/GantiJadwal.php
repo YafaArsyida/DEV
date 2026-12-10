@@ -2,12 +2,12 @@
 
 namespace App\Http\Livewire\Gtk\Portal;
 
-use App\Http\Livewire\Gtk\Concerns\InteractsWithGtkDemo;
+use App\Http\Livewire\Gtk\Concerns\InteractsWithGtkPortal;
 use Livewire\Component;
 
 class GantiJadwal extends Component
 {
-    use InteractsWithGtkDemo;
+    use InteractsWithGtkPortal;
 
     public $selectedDate = '';
 
@@ -15,10 +15,8 @@ class GantiJadwal extends Component
 
     public function mount(): void
     {
-        $store = $this->demo();
-        $siswa = $this->requireStudent($store);
-        $kegiatan = $store->kegiatanAktif();
-        $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
+        $context = $this->requireStudentContext();
+        $booking = $this->portal()->bookingForStudent($context['siswa']['id'], (int) $context['kegiatan']['id']);
 
         if (! $booking) {
             $this->redirect(route('gtk.portal.pilih'));
@@ -26,8 +24,7 @@ class GantiJadwal extends Component
             return;
         }
 
-        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatan['id'] ?? null);
-        $this->selectedDate = $dates[0] ?? '';
+        $this->selectedDate = $this->portal()->datesForStudent($context)[0] ?? '';
     }
 
     public function updatedSelectedDate(): void
@@ -37,20 +34,11 @@ class GantiJadwal extends Component
 
     public function selectSlot(string $slotId): void
     {
-        $store = $this->demo();
-        $siswa = $this->requireStudent($store);
-        $slot = $store->slotById($slotId);
+        $context = $this->requireStudentContext();
+        $slot = $this->portal()->slotForStudent($context, $slotId);
 
-        if (! $slot || $slot['kelas_id'] !== $siswa['kelas_id']) {
+        if (! $slot || $slot['status_key'] !== 'tersedia') {
             $this->notifyError('Slot tidak sesuai dengan kelas Anda.');
-
-            return;
-        }
-
-        $availability = $store->checkSlotAvailable($slotId);
-
-        if (! $availability['ok']) {
-            $this->notifyError($availability['message']);
 
             return;
         }
@@ -60,22 +48,7 @@ class GantiJadwal extends Component
 
     public function confirm(): void
     {
-        $store = $this->demo();
-        $siswa = $this->requireStudent($store);
-        $kegiatan = $store->kegiatanAktif();
-        $booking = $store->activeBooking($siswa['id'], $kegiatan['id'] ?? null);
-
-        if (! $booking) {
-            $this->notifyError('Anda belum memiliki jadwal untuk diubah.');
-
-            return;
-        }
-
-        if (! $store->isChangeOpen($kegiatan)) {
-            $this->notifyError('Periode perubahan jadwal sedang tidak dibuka.');
-
-            return;
-        }
+        $context = $this->requireStudentContext();
 
         if (! $this->selectedSlotId) {
             $this->notifyError('Pilih sesi tujuan terlebih dahulu.');
@@ -83,7 +56,7 @@ class GantiJadwal extends Component
             return;
         }
 
-        $result = $store->changeBooking($booking['id'], $this->selectedSlotId, $siswa['nama']);
+        $result = $this->portal()->changeBooking($context['siswa']['id'], $this->selectedSlotId);
 
         if (! $result['ok']) {
             $this->notifyError($result['message'].' Jadwal lama tetap berlaku.');
@@ -97,46 +70,33 @@ class GantiJadwal extends Component
 
     public function render()
     {
-        $store = $this->demo();
-        $siswa = $this->requireStudent($store);
-        $kegiatan = $store->kegiatanAktif();
-        $kegiatanId = $kegiatan['id'] ?? null;
-        $booking = $store->activeBooking($siswa['id'], $kegiatanId);
-        $dates = $store->datesForJenjang($siswa['jenjang_id'], $kegiatanId);
+        $context = $this->requireStudentContext();
+        $portal = $this->portal();
+        $siswa = $context['siswa'];
+        $booking = $portal->bookingForStudent($siswa['id'], (int) $context['kegiatan']['id']);
+        $allSlots = $portal->slotsForStudent($context);
+        $dates = array_values(array_unique(array_column($allSlots, 'tanggal')));
 
         if (! $this->selectedDate || ! in_array($this->selectedDate, $dates, true)) {
             $this->selectedDate = $dates[0] ?? '';
         }
 
         $currentSlotId = $booking['slot_id'] ?? null;
-
         $slots = array_values(array_filter(
-            $store->decoratedSlots(),
-            function (array $slot) use ($siswa, $kegiatanId, $currentSlotId) {
-                return $slot['kelas_id'] === $siswa['kelas_id']
-                    && $slot['kegiatan_id'] === $kegiatanId
-                    && $slot['tanggal'] === $this->selectedDate
-                    && $slot['id'] !== $currentSlotId;
-            }
+            $allSlots,
+            fn (array $slot) => $slot['tanggal'] === $this->selectedDate
+                && $slot['id'] !== $currentSlotId
         ));
+        $currentSlot = $booking['slot'] ?? null;
+        $selectedSlot = collect($allSlots)->firstWhere('id', (string) $this->selectedSlotId);
 
-        usort($slots, static fn (array $a, array $b) => $a['sesi_id'] <=> $b['sesi_id']);
-
-        $currentSlot = $currentSlotId ? $store->slotById($currentSlotId) : null;
-        $selectedSlot = $this->selectedSlotId ? $store->slotById($this->selectedSlotId) : null;
-
-        return view('livewire.gtk.portal.ganti-jadwal', [
-            'siswa' => $siswa,
-            'kelas' => $store->kelas($siswa['kelas_id']),
-            'jenjang' => $store->jenjang($siswa['jenjang_id']),
-            'kegiatan' => $kegiatan,
-            'periode' => $store->periodeFor($siswa['jenjang_id'], $kegiatanId),
-            'booking' => $booking ? $store->decorateBooking($booking) : null,
-            'currentSlot' => $currentSlot ? $store->decorateSlot($currentSlot) : null,
+        return view('livewire.gtk.portal.ganti-jadwal', $context + [
+            'booking' => $booking,
+            'currentSlot' => $currentSlot,
             'dates' => $dates,
             'slots' => $slots,
-            'changeOpen' => $store->isChangeOpen($kegiatan),
-            'selectedSlot' => $selectedSlot ? $store->decorateSlot($selectedSlot) : null,
+            'changeOpen' => true,
+            'selectedSlot' => $selectedSlot,
         ]);
     }
 }
