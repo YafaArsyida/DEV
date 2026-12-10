@@ -109,7 +109,7 @@
             <div class="row g-3 mb-3">
 
                 {{-- PENCARIAN --}}
-                <div class="col-xxl-8 col-md-12">
+                <div class="col-xxl-6 col-md-12">
                     <label
                         for="searchData"
                         class="form-label small text-muted text-uppercase fw-medium mb-2">
@@ -129,7 +129,7 @@
                 </div>
 
                 {{-- FILTER JALUR --}}
-                <div class="col-xxl-4 col-md-6">
+                <div class="col-xxl-3 col-md-6">
                     <label
                         for="filterJalur"
                         class="form-label small text-muted text-uppercase fw-medium mb-2">
@@ -152,8 +152,26 @@
                     </select>
                 </div>
 
+                {{-- FILTER ORANG TUA ASUH --}}
+                <div class="col-xxl-3 col-md-6">
+                    <label
+                        for="filterBersediaAsuh"
+                        class="form-label small text-muted text-uppercase fw-medium mb-2">
+                        Bersedia Orang Tua Asuh
+                    </label>
+
+                    <select
+                        id="filterBersediaAsuh"
+                        class="form-select"
+                        wire:model="filterBersediaAsuh">
+                        <option value="">Semua</option>
+                        <option value="ya">Ya</option>
+                        <option value="tidak">Tidak</option>
+                    </select>
+                </div>
+
                 {{-- RESET FILTER --}}
-                {{-- @if ($search || $filterJalur !== '')
+                @if ($search || $filterJalur !== '' || $filterBersediaAsuh !== '')
                     <div class="col-12">
                         <button
                             type="button"
@@ -164,7 +182,7 @@
                             Reset Filter
                         </button>
                     </div>
-                @endif --}}
+                @endif
 
             </div>
             {{-- END FILTER --}}
@@ -172,7 +190,7 @@
             {{-- LOADING --}}
             <div
                 wire:loading.delay
-                wire:target="search,filterJalur,gotoPage,nextPage,previousPage"
+                wire:target="search,filterJalur,filterBersediaAsuh,gotoPage,nextPage,previousPage"
                 class="text-muted small mb-3">
 
                 <span class="spinner-border spinner-border-sm me-1"></span>

@@ -21,6 +21,7 @@ class Index extends Component
 
     public $search = '';
     public $filterJalur = '';
+    public $filterBersediaAsuh = '';
 
     protected $listeners = [
         'dashboardParametersUpdated' => 'updateParameters',
@@ -52,6 +53,7 @@ class Index extends Component
             : null;
 
         $this->filterJalur = '';
+        $this->filterBersediaAsuh = '';
         $this->resetPage();
     }
 
@@ -68,12 +70,17 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterBersediaAsuh()
+    {
+        $this->resetPage();
+    }
+
     /**
-     * Menghapus pencarian.
+     * Menghapus semua filter laporan.
      */
     public function resetFilter()
     {
-        $this->reset('search');
+        $this->reset('search', 'filterJalur', 'filterBersediaAsuh');
 
         $this->resetPage();
     }
@@ -104,6 +111,7 @@ class Index extends Component
             'jenjang' => $this->selectedJenjang,
             'periode' => $this->selectedPeriode,
             'jalur' => $this->filterJalur,
+            'bersedia_orang_tua_asuh' => $this->filterBersediaAsuh,
             'search' => $this->search,
         ]);
 
@@ -246,6 +254,18 @@ class Index extends Component
                     'ppdb_jalur_id',
                     $this->filterJalur
                 );
+            }
+        );
+
+        $query->when(
+            in_array($this->filterBersediaAsuh, ['ya', 'tidak'], true),
+            function ($query) {
+                $query->whereHas('ppdb_orangtua', function ($query) {
+                    $query->where(
+                        'bersedia_orang_tua_asuh',
+                        $this->filterBersediaAsuh
+                    );
+                });
             }
         );
 

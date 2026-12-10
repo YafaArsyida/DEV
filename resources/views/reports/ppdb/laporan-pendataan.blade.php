@@ -158,7 +158,11 @@
                 <span class="filter-label">JALUR SELEKSI</span><br>
                 <strong>{{ $jalur }}</strong>
             </td>
-            <td class="filter-cell" width="50%">
+            <td class="filter-cell" width="25%">
+                <span class="filter-label">BERSEDIA ORANG TUA ASUH</span><br>
+                <strong>{{ $bersediaOrangTuaAsuh }}</strong>
+            </td>
+            <td class="filter-cell" width="25%">
                 <span class="filter-label">PENCARIAN</span><br>
                 <strong>{{ $pencarian }}</strong>
             </td>
@@ -177,12 +181,13 @@
     <table class="records">
         <thead>
             <tr>
-                <th class="center" width="5%">No.</th>
-                <th width="27%">Nama Calon Siswa</th>
-                <th width="20%">Nomor Pendataan</th>
-                <th width="18%">Jalur Seleksi</th>
-                <th width="15%">Tanggal Pendataan</th>
-                <th width="15%">Kontak Orang Tua</th>
+                <th class="center" width="4%">No.</th>
+                <th width="19%">Nama Siswa</th>
+                <th width="13%">Nama Panggilan</th>
+                <th width="16%">Nomor Pendataan</th>
+                <th width="13%">Jalur Seleksi</th>
+                <th width="17%">Tanggal Pendataan</th>
+                <th width="18%">Kontak Orang Tua</th>
             </tr>
         </thead>
         <tbody>
@@ -190,6 +195,7 @@
                 <tr class="{{ $loop->even ? 'row-alt' : '' }}">
                     <td class="center muted">{{ $item['nomor'] }}</td>
                     <td>{{ $item['nama'] }}</td>
+                    <td>{{ $item['nama_panggilan'] }}</td>
                     <td>{{ $item['nomorPendataan'] }}</td>
                     <td>{{ $item['jalur'] }}</td>
                     <td>{{ $item['tanggalPendataan'] }}</td>

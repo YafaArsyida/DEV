@@ -311,12 +311,12 @@
                                         {{-- EDIT --}}
                                         <button
                                             type="button"
-                                            class="btn {{ $item->status === 'diterima' ? 'btn-outline-dark' : 'btn-outline-danger' }} btn-sm rounded-pill px-3 text-nowrap"
+                                            class="btn btn-outline-danger btn-sm rounded-pill px-3 text-nowrap"
                                             data-bs-toggle="offcanvas"
                                             data-bs-target="#offcanvasEditPendaftaran"
-                                            title="{{ $item->status === 'diterima' ? 'Pendataan sudah diterima dan tidak dapat diedit' : 'Edit Data Pendataan' }}"
+                                            title="Edit Data Pendataan"
                                             wire:click.prevent="$emit('bukaEditPendaftaran', {{ $item->ppdb_pendaftaran_id }})"
-                                            @disabled($item->status === 'diterima' || $periode->status !== 'aktif')
+                                            @disabled($periode->status !== 'aktif')
                                         >
                                             <i class="ri-edit-line align-bottom me-1"></i>
                                             Edit

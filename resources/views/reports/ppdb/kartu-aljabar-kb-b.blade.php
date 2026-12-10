@@ -23,7 +23,7 @@
                 margin: 0;
                 padding: 0;
                 font-family: "DejaVu Sans", sans-serif;
-                font-size: 10px;
+                font-size: 12px;
                 color: #222;
             }
 
@@ -37,10 +37,10 @@
                 --color-note: #d97706;
                 --color-white: #fff;
 
-                --font-body: 10px;
-                --font-small: 8.5px;
-                --font-heading: 12px;
-                --font-subheading: 10px;
+                --font-body: 12px;
+                --font-small: 10.5px;
+                --font-heading: 14px;
+                --font-subheading: 12px;
 
                 --line-body: 1.4;
                 --line-compact: 1.25;
@@ -48,7 +48,7 @@
 
             .page-content {
                 position: relative;
-                top: 10mm;
+                top: 5mm;
                 width: 277mm;
                 margin-left: 10mm;
             }
@@ -198,6 +198,8 @@
             ========================================================= */
 
             .requirements-layout {
+                position: relative;
+                top: -10mm;
                 width: 80%;
                 margin-right: auto;
                 margin-left: auto;
@@ -234,7 +236,7 @@
                 border-radius: 2mm;
                 background-color: var(--color-primary);
                 color: var(--color-white);
-                font-size: 10.5px;
+                font-size: 12px;
                 font-weight: bold;
                 line-height: 1.25;
             }
@@ -613,95 +615,95 @@
 
                 {{-- HALAMAN PERTAMA KARTU --}}
                 <div class="page-content">
-            <table class="school-header">
-                <tr>
-                    {{-- LOGO SEKOLAH --}}
-                    <td class="logo-cell">
-                        <img
-                            src="{{ public_path('assets/logo/tk.png') }}"
-                            class="school-logo"
-                            alt="Logo sekolah"
-                        >
-                    </td>
+                    <table class="school-header">
+                        <tr>
+                            {{-- LOGO SEKOLAH --}}
+                            <td class="logo-cell">
+                                <img
+                                    src="{{ public_path('assets/logo/tk.png') }}"
+                                    class="school-logo"
+                                    alt="Logo sekolah"
+                                >
+                            </td>
 
-                    {{-- IDENTITAS SEKOLAH --}}
-                    <td class="school-info">
-                        <h2>KB IT AL HIDAYAH</h2>
+                            {{-- IDENTITAS SEKOLAH --}}
+                            <td class="school-info">
+                                <h2>KB IT AL HIDAYAH</h2>
 
-                        <p>
-                            Dusun Trayon No.RT 01/02 Desa Kebonan, Kec. Karanggede,
-                        </p>
+                                <p>
+                                    Dusun Trayon No.RT 01/02 Desa Kebonan, Kec. Karanggede,
+                                </p>
 
-                        <p>
-                            Kabupaten Boyolali, Jawa Tengah 57381
-                        </p>
+                                <p>
+                                    Kabupaten Boyolali, Jawa Tengah 57381
+                                </p>
 
-                        <p>HP. 0822 2626 6861</p>
-                    </td>
+                                <p>HP. 0822 2626 6861</p>
+                            </td>
 
-                    {{-- LOGO SPMB --}}
-                    <td class="logo-cell">
-                        <img
-                            src="{{ public_path('assets/logo/spmb-tk.png') }}"
-                            height="80px"
-                            class="spmb-logo"
-                            alt="Logo SPMB"
-                        >
-                    </td>
-                </tr>
-            </table>
+                            {{-- LOGO SPMB --}}
+                            <td class="logo-cell">
+                                <img
+                                    src="{{ public_path('assets/logo/spmb-tk.png') }}"
+                                    height="80px"
+                                    class="spmb-logo"
+                                    alt="Logo SPMB"
+                                >
+                            </td>
+                        </tr>
+                    </table>
 
-            {{-- GARIS PEMISAH HEADER --}}
-            <table class="header-divider">
-                <tr>
-                    <td></td>
-                </tr>
-            </table>
+                    {{-- GARIS PEMISAH HEADER --}}
+                    <table class="header-divider">
+                        <tr>
+                            <td></td>
+                        </tr>
+                    </table>
 
 
-            <div class="document-title">
-                KARTU ALJABAR KB B
+                    <div class="document-title">
+                        KARTU ALJABAR KB B
 
-                <div class="document-title-sub">
-                    (Al Hidayah Jejak Baru)
-                </div>
-            </div>
-
-            <div class="document-subtitle">
-                Syarat Pendataan SPMB Tahun Ajaran 2027/2028
-            </div>
-
-            <table class="requirements-layout">
-                <tr>
-                    <td class="requirements">
-                        <table class="requirement-table">
-                            <tr><td class="requirement-text">Fotokopi akta kelahiran (2 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                            <tr><td class="requirement-text">Fotokopi Kartu Keluarga (2 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                            <tr><td class="requirement-text">Fotokopi KTP ayah dan ibu (1 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                            <tr><td class="requirement-text">Pas foto 3 × 4 berlatar belakang merah (3 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                            <tr><td class="requirement-text">Membayar biaya pendaftaran dan seragam</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                            <tr><td class="requirement-text">Menyiapkan soft file KK, Foto 3 x 4, dan akta kelahiran</td><td class="requirement-check"><span class="check-box"></span></td></tr>
-                        </table>
-                    </td>
-
-                    <td class="registration-column">
-                        <div class="registration-box">
-                            <div class="registration-label">
-                                NOMOR PENDAFTARAN
-                            </div>
-
-                            <div class="registration-number">
-                                {{ $nomor_pendaftaran }}
-                            </div>
-
-                            <div class="registration-note">
-                                Simpan kartu ini sebagai bukti
-                                pendaftaran dan referensi administrasi.
-                            </div>
+                        <div class="document-title-sub">
+                            (Al Hidayah Jejak Baru)
                         </div>
-                    </td>
-                </tr>
-            </table>
+                    </div>
+
+                    <div class="document-subtitle">
+                        Syarat Pendataan SPMB Tahun Ajaran 2027/2028
+                    </div>
+
+                    <table class="requirements-layout">
+                        <tr>
+                            <td class="requirements">
+                                <table class="requirement-table">
+                                    <tr><td class="requirement-text">Fotokopi akta kelahiran (2 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                    <tr><td class="requirement-text">Fotokopi Kartu Keluarga (2 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                    <tr><td class="requirement-text">Fotokopi KTP ayah dan ibu (1 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                    <tr><td class="requirement-text">Pas foto 3 × 4 berlatar belakang merah (3 lembar)</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                    <tr><td class="requirement-text">Membayar biaya pendaftaran dan seragam</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                    <tr><td class="requirement-text">Menyiapkan soft file KK, Foto 3 x 4, dan akta kelahiran</td><td class="requirement-check"><span class="check-box"></span></td></tr>
+                                </table>
+                            </td>
+
+                            <td class="registration-column">
+                                <div class="registration-box">
+                                    <div class="registration-label">
+                                        NOMOR PENDAFTARAN
+                                    </div>
+
+                                    <div class="registration-number">
+                                        {{ $nomor_pendaftaran }}
+                                    </div>
+
+                                    <div class="registration-note">
+                                        Simpan kartu ini sebagai bukti
+                                        pendaftaran dan referensi administrasi.
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
 
                 </div>
             </div>

@@ -23,7 +23,7 @@
                 margin: 0;
                 padding: 0;
                 font-family: "DejaVu Sans", sans-serif;
-                font-size: 10px;
+                font-size: 12px;
                 color: #222;
             }
 
@@ -37,10 +37,10 @@
                 --color-note: #d97706;
                 --color-white: #fff;
 
-                --font-body: 10px;
-                --font-small: 8.5px;
-                --font-heading: 12px;
-                --font-subheading: 10px;
+                --font-body: 12px;
+                --font-small: 10.5px;
+                --font-heading: 14px;
+                --font-subheading: 12px;
 
                 --line-body: 1.4;
                 --line-compact: 1.25;
@@ -48,7 +48,7 @@
 
             .page-content {
                 position: relative;
-                top: 10mm;
+                top: 5mm;
                 width: 277mm;
                 margin-left: 10mm;
             }
@@ -198,6 +198,8 @@
             ========================================================= */
 
             .requirements-layout {
+                position: relative;
+                top: -10mm;
                 width: 80%;
                 margin-right: auto;
                 margin-left: auto;
@@ -234,7 +236,7 @@
                 border-radius: 2mm;
                 background-color: var(--color-primary);
                 color: var(--color-white);
-                font-size: 10.5px;
+                font-size: 12px;
                 font-weight: bold;
                 line-height: 1.25;
             }

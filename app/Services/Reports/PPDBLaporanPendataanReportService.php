@@ -42,6 +42,17 @@ class PPDBLaporanPendataanReportService
             ->when($jalur, function ($query) use ($jalur) {
                 $query->where('ppdb_jalur_id', $jalur->getKey());
             })
+            ->when(
+                in_array($filters['bersedia_orang_tua_asuh'] ?? '', ['ya', 'tidak'], true),
+                function ($query) use ($filters) {
+                    $query->whereHas('ppdb_orangtua', function ($orangTua) use ($filters) {
+                        $orangTua->where(
+                            'bersedia_orang_tua_asuh',
+                            $filters['bersedia_orang_tua_asuh']
+                        );
+                    });
+                }
+            )
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('nomor_pendaftaran', 'like', '%' . $search . '%')
@@ -59,6 +70,7 @@ class PPDBLaporanPendataanReportService
                 return [
                     'nomor' => $index + 1,
                     'nama' => $item->ppdb_calon_siswa?->nama_siswa ?? '-',
+                    'nama_panggilan' => $item->ppdb_calon_siswa?->nama_panggilan ?? '-',
                     'nomorPendataan' => $item->nomor_pendaftaran ?? '-',
                     'jalur' => $item->ppdb_jalur?->nama_jalur ?? '-',
                     'tanggalPendataan' => $tanggalPendataan
@@ -75,6 +87,11 @@ class PPDBLaporanPendataanReportService
             'jenjang' => $jenjang->nama_jenjang,
             'periode' => $periode->nama_periode,
             'jalur' => $jalur?->nama_jalur ?? 'Semua jalur',
+            'bersediaOrangTuaAsuh' => match ($filters['bersedia_orang_tua_asuh'] ?? '') {
+                'ya' => 'Ya',
+                'tidak' => 'Tidak',
+                default => 'Semua',
+            },
             'pencarian' => $search !== '' ? $search : 'Semua calon siswa',
             'dicetakPada' => now()->format('d/m/Y H:i'),
             'jumlahCalonSiswa' => $pendaftar->count(),
