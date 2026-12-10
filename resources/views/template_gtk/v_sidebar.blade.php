@@ -119,6 +119,14 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="{{ route('gtk.laporan.jadwal-kelas') }}"
+                        class="nav-link menu-link {{ request()->routeIs('gtk.laporan.jadwal-kelas*') ? 'active' : '' }}">
+                        <i class="ri-calendar-todo-line"></i>
+                        <span>Jadwal per Kelas</span>
+                    </a>
+                </li>
+
                 <li class="menu-title">
                     <span>Portal</span>
                 </li>

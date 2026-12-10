@@ -1166,4 +1166,6 @@ Route::middleware(['auth', 'peran:SUPERADMIN,ADMIN,KEUANGAN,PETUGAS_SPMB'])
         Route::get('/riwayat', [GtkController::class, 'riwayat'])->name('riwayat');
         Route::get('/rekapitulasi', [GtkController::class, 'rekap'])->name('rekap');
         Route::get('/rekapitulasi/export', [GtkController::class, 'exportRekap'])->name('rekap.export');
+        Route::get('/laporan/jadwal-kelas', [GtkController::class, 'laporanJadwalKelas'])->name('laporan.jadwal-kelas');
+        Route::get('/laporan/jadwal-kelas/pdf', [GtkController::class, 'cetakJadwalKelas'])->name('laporan.jadwal-kelas.pdf');
     });

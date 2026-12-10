@@ -86,6 +86,29 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function cetakLaporanKelas(): void
+    {
+        if (! $this->selectedJenjang || ! $this->selectedTahunAjar || ! $this->filterKelas) {
+            $this->dispatchBrowserEvent('alertify-error', [
+                'message' => 'Pilih kelas terlebih dahulu untuk mencetak laporan jadwal.',
+            ]);
+
+            return;
+        }
+
+        $tanggal = $this->filterSesi
+            ? SesiModel::query()->whereKey($this->filterSesi)->first()?->tanggal?->format('Y-m-d')
+            : null;
+
+        $this->redirectRoute('gtk.laporan.jadwal-kelas.pdf', array_filter([
+            'jenjang' => $this->selectedJenjang,
+            'tahun_ajar' => $this->selectedTahunAjar,
+            'kelas' => $this->filterKelas,
+            'tanggal' => $tanggal,
+            'status' => $this->filterStatus,
+        ]));
+    }
+
     public function render()
     {
         $sessions = collect();

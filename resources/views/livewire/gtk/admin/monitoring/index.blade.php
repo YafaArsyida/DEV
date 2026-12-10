@@ -28,6 +28,12 @@
                         <span class="badge bg-light text-body border rounded-pill px-3 py-2">
                             {{ $summary['percentage'] }}% keterisian
                         </span>
+                        <button type="button" class="btn btn-success rounded-pill px-3"
+                            wire:click="cetakLaporanKelas"
+                            wire:loading.attr="disabled"
+                            wire:target="cetakLaporanKelas">
+                            <i class="ri-printer-line me-1"></i> Cetak Jadwal Kelas
+                        </button>
                         <a href="{{ route('gtk.jadwal') }}" class="btn btn-primary rounded-pill px-3">
                             <i class="ri-magic-line me-1"></i> Generator Jadwal
                         </a>
