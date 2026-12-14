@@ -119,6 +119,60 @@ class GtkController extends Controller
             ->download('laporan-jadwal-kelas-'.date('Ymd-His').'.pdf');
     }
 
+    public function cetakRekap(Request $request, RekapDataService $rekapData)
+    {
+        $validated = $request->validate([
+            'jenjang' => ['required', 'integer'],
+            'tahun_ajar' => ['required', 'integer'],
+            'kelas' => ['nullable', 'integer'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $jenjangId = (int) $validated['jenjang'];
+        $tahunAjarId = (int) $validated['tahun_ajar'];
+        $kelasId = isset($validated['kelas']) ? (int) $validated['kelas'] : null;
+
+        $jenjangAktif = DB::table('ms_jenjang')
+            ->where('ms_jenjang_id', $jenjangId)
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at')
+            ->exists();
+        $tahunAjarAktif = DB::table('ms_tahun_ajar')
+            ->where('ms_tahun_ajar_id', $tahunAjarId)
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at')
+            ->exists();
+        $hasJenjangAccess = DB::table('ms_akses_jenjang')
+            ->where('ms_pengguna_id', Auth::id())
+            ->where('ms_jenjang_id', $jenjangId)
+            ->exists();
+
+        abort_unless($jenjangAktif && $tahunAjarAktif && $hasJenjangAccess, 403);
+
+        if ($kelasId !== null) {
+            $kelasAktif = DB::table('ms_kelas')
+                ->where('ms_kelas_id', $kelasId)
+                ->where('ms_jenjang_id', $jenjangId)
+                ->where('ms_tahun_ajar_id', $tahunAjarId)
+                ->where('status', 'Aktif')
+                ->whereNull('deleted_at')
+                ->exists();
+
+            abort_unless($kelasAktif, 403);
+        }
+
+        $data = $rekapData->studentsReport(
+            $jenjangId,
+            $tahunAjarId,
+            $kelasId,
+            $validated['search'] ?? null
+        );
+
+        return Pdf::loadView('reports.gtk.rekap-siswa', $data)
+            ->setPaper('a4', 'portrait')
+            ->download('rekap-pemilihan-siswa-'.date('Ymd-His').'.pdf');
+    }
+
     public function exportRekap(Request $request, RekapDataService $rekapData): StreamedResponse
     {
         $validated = $request->validate([

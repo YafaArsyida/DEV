@@ -6,6 +6,7 @@ use App\Models\GelarTuturKarya\Pemesanan as PemesananModel;
 use App\Models\Jenjang;
 use App\Models\Kelas;
 use App\Models\PenempatanSiswa;
+use App\Models\TahunAjar;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -147,10 +148,21 @@ class RekapDataService
         })->all();
     }
 
-    public function students(int $jenjangId, int $tahunAjarId): array
+    public function students(int $jenjangId, int $tahunAjarId, ?int $kelasId = null, ?string $search = null): array
     {
+        $search = $search !== null ? trim($search) : null;
+
         $placements = $this->placementsQuery($jenjangId, $tahunAjarId)
             ->with(['ms_siswa', 'ms_kelas', 'ms_jenjang'])
+            ->when($kelasId, fn ($query) => $query->where('ms_kelas_id', $kelasId))
+            ->when($search, function ($query, $search) {
+                $query->whereHas('ms_siswa', function ($siswa) use ($search) {
+                    $siswa->where(function ($sub) use ($search) {
+                        $sub->where('nama_siswa', 'like', '%'.$search.'%')
+                            ->orWhere('nisn', 'like', '%'.$search.'%');
+                    });
+                });
+            })
             ->orderBy('ms_kelas_id')
             ->get()
             ->unique('ms_siswa_id')
@@ -179,6 +191,31 @@ class RekapDataService
         return [
             'selected' => $rows->where('selected', true)->values()->all(),
             'unselected' => $rows->where('selected', false)->values()->all(),
+        ];
+    }
+
+    public function studentsReport(int $jenjangId, int $tahunAjarId, ?int $kelasId = null, ?string $search = null): array
+    {
+        $lists = $this->students($jenjangId, $tahunAjarId, $kelasId, $search);
+
+        $jenjang = Jenjang::query()->find($jenjangId);
+        $tahunAjar = TahunAjar::query()->find($tahunAjarId);
+        $kelas = $kelasId ? Kelas::query()->find($kelasId) : null;
+
+        return [
+            'judul' => 'Rekapitulasi Pemilihan Jadwal Siswa',
+            'jenjang' => $jenjang?->nama_jenjang ?? '-',
+            'tahunAjar' => $tahunAjar?->nama_tahun_ajar ?? '-',
+            'kelas' => $kelas?->nama_kelas ?? 'Semua Kelas',
+            'pencarian' => $search !== null && trim($search) !== '' ? trim($search) : null,
+            'dicetakPada' => now()->format('d/m/Y H:i'),
+            'selected' => $lists['selected'],
+            'unselected' => $lists['unselected'],
+            'summary' => [
+                'selected' => count($lists['selected']),
+                'unselected' => count($lists['unselected']),
+                'total' => count($lists['selected']) + count($lists['unselected']),
+            ],
         ];
     }
 
