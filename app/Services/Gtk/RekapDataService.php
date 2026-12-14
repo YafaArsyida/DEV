@@ -148,21 +148,10 @@ class RekapDataService
         })->all();
     }
 
-    public function students(int $jenjangId, int $tahunAjarId, ?int $kelasId = null, ?string $search = null): array
+    public function students(int $jenjangId, int $tahunAjarId): array
     {
-        $search = $search !== null ? trim($search) : null;
-
         $placements = $this->placementsQuery($jenjangId, $tahunAjarId)
             ->with(['ms_siswa', 'ms_kelas', 'ms_jenjang'])
-            ->when($kelasId, fn ($query) => $query->where('ms_kelas_id', $kelasId))
-            ->when($search, function ($query, $search) {
-                $query->whereHas('ms_siswa', function ($siswa) use ($search) {
-                    $siswa->where(function ($sub) use ($search) {
-                        $sub->where('nama_siswa', 'like', '%'.$search.'%')
-                            ->orWhere('nisn', 'like', '%'.$search.'%');
-                    });
-                });
-            })
             ->orderBy('ms_kelas_id')
             ->get()
             ->unique('ms_siswa_id')
@@ -180,6 +169,7 @@ class RekapDataService
         $rows = $placements->map(function (PenempatanSiswa $placement) use ($selectedIds) {
             return [
                 'ms_siswa_id' => (string) $placement->ms_siswa_id,
+                'ms_kelas_id' => (string) $placement->ms_kelas_id,
                 'nama' => $placement->ms_siswa?->nama_siswa ?? '-',
                 'nomor_induk' => $placement->ms_siswa?->nisn ?: '-',
                 'kelas_nama' => $placement->ms_kelas?->nama_kelas ?? '-',
@@ -194,27 +184,56 @@ class RekapDataService
         ];
     }
 
-    public function studentsReport(int $jenjangId, int $tahunAjarId, ?int $kelasId = null, ?string $search = null): array
+    public function filterStudentRows(array $rows, ?int $kelasId = null, ?string $search = null): array
     {
-        $lists = $this->students($jenjangId, $tahunAjarId, $kelasId, $search);
+        $search = $search !== null ? trim($search) : null;
+        $needle = $search !== null && $search !== '' ? mb_strtolower($search) : null;
+
+        return collect($rows)
+            ->filter(function (array $row) use ($kelasId, $needle) {
+                if ($kelasId && (int) ($row['ms_kelas_id'] ?? 0) !== $kelasId) {
+                    return false;
+                }
+
+                if ($needle === null) {
+                    return true;
+                }
+
+                $haystack = mb_strtolower(($row['nama'] ?? '').' '.($row['nomor_induk'] ?? ''));
+
+                return mb_strpos($haystack, $needle) !== false;
+            })
+            ->values()
+            ->all();
+    }
+
+    public function studentsReport(
+        int $jenjangId,
+        int $tahunAjarId,
+        string $status,
+        ?int $kelasId = null,
+        ?string $search = null
+    ): array {
+        $lists = $this->students($jenjangId, $tahunAjarId);
+        $rows = $this->filterStudentRows($lists[$status] ?? [], $kelasId, $search);
 
         $jenjang = Jenjang::query()->find($jenjangId);
         $tahunAjar = TahunAjar::query()->find($tahunAjarId);
         $kelas = $kelasId ? Kelas::query()->find($kelasId) : null;
 
         return [
-            'judul' => 'Rekapitulasi Pemilihan Jadwal Siswa',
+            'judul' => $status === 'selected'
+                ? 'Rekapitulasi Siswa Sudah Memilih'
+                : 'Rekapitulasi Siswa Belum Memilih',
+            'status_label' => $status === 'selected' ? 'Sudah Memilih' : 'Belum Memilih',
             'jenjang' => $jenjang?->nama_jenjang ?? '-',
             'tahunAjar' => $tahunAjar?->nama_tahun_ajar ?? '-',
             'kelas' => $kelas?->nama_kelas ?? 'Semua Kelas',
             'pencarian' => $search !== null && trim($search) !== '' ? trim($search) : null,
             'dicetakPada' => now()->format('d/m/Y H:i'),
-            'selected' => $lists['selected'],
-            'unselected' => $lists['unselected'],
+            'rows' => $rows,
             'summary' => [
-                'selected' => count($lists['selected']),
-                'unselected' => count($lists['unselected']),
-                'total' => count($lists['selected']) + count($lists['unselected']),
+                'total' => count($rows),
             ],
         ];
     }

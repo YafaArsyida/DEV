@@ -32,13 +32,6 @@
             padding: 8px;
         }
 
-        .section-title {
-            color: #1e3a5f;
-            font-size: 11px;
-            font-weight: bold;
-            margin: 14px 0 6px;
-        }
-
         .records {
             border-collapse: collapse;
             width: 100%;
@@ -98,14 +91,12 @@
     <table class="summary" width="100%">
         <tr>
             <td>
-                <strong>Total siswa:</strong> {{ $summary['total'] }}
-                &nbsp;&nbsp; <strong>Sudah memilih:</strong> {{ $summary['selected'] }}
-                &nbsp;&nbsp; <strong>Belum memilih:</strong> {{ $summary['unselected'] }}
+                <strong>Status:</strong> {{ $status_label }}
+                &nbsp;&nbsp; <strong>Total siswa:</strong> {{ $summary['total'] }}
             </td>
         </tr>
     </table>
 
-    <div class="section-title">SISWA SUDAH MEMILIH ({{ $summary['selected'] }})</div>
     <table class="records">
         <thead>
             <tr>
@@ -117,7 +108,7 @@
             </tr>
         </thead>
         <tbody>
-            @forelse ($selected as $row)
+            @forelse ($rows as $row)
                 <tr class="{{ $loop->even ? 'row-alt' : '' }}">
                     <td class="center muted">{{ $loop->iteration }}</td>
                     <td>{{ $row['nama'] }}</td>
@@ -127,35 +118,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td class="empty" colspan="5">Belum ada siswa yang memilih pada kriteria ini.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    <div class="section-title">SISWA BELUM MEMILIH ({{ $summary['unselected'] }})</div>
-    <table class="records">
-        <thead>
-            <tr>
-                <th class="center" width="5%">No.</th>
-                <th width="41%">Nama Siswa</th>
-                <th width="22%">NISN</th>
-                <th width="20%">Kelas</th>
-                <th width="12%">Jenjang</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($unselected as $row)
-                <tr class="{{ $loop->even ? 'row-alt' : '' }}">
-                    <td class="center muted">{{ $loop->iteration }}</td>
-                    <td>{{ $row['nama'] }}</td>
-                    <td>{{ $row['nomor_induk'] }}</td>
-                    <td>{{ $row['kelas_nama'] }}</td>
-                    <td>{{ $row['jenjang_nama'] }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td class="empty" colspan="5">Semua siswa sudah memilih pada kriteria ini.</td>
+                    <td class="empty" colspan="5">Tidak ada data siswa pada kriteria laporan ini.</td>
                 </tr>
             @endforelse
         </tbody>

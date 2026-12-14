@@ -133,40 +133,45 @@ class GelarTuturKaryaRekapSiswaTest extends TestCase
         $this->assertCount(1, $all['selected']);
         $this->assertCount(2, $all['unselected']);
 
-        $kelasSatu = $service->students(1, 1, 1);
-        $this->assertCount(1, $kelasSatu['selected']);
-        $this->assertCount(1, $kelasSatu['unselected']);
-        $this->assertSame('Siswa Tiga', $kelasSatu['unselected'][0]['nama']);
+        $kelasSatu = $service->filterStudentRows($all['unselected'], 1);
+        $this->assertCount(1, $kelasSatu);
+        $this->assertSame('Siswa Tiga', $kelasSatu[0]['nama']);
 
-        $search = $service->students(1, 1, null, 'Dua');
-        $this->assertCount(0, $search['selected']);
-        $this->assertCount(1, $search['unselected']);
-        $this->assertSame('Siswa Dua', $search['unselected'][0]['nama']);
+        $search = $service->filterStudentRows($all['unselected'], null, 'Dua');
+        $this->assertCount(1, $search);
+        $this->assertSame('Siswa Dua', $search[0]['nama']);
 
-        $report = $service->studentsReport(1, 1, 1, 'Tiga');
+        $report = $service->studentsReport(1, 1, 'unselected', 1, 'Tiga');
         $this->assertSame('Kelas 1A', $report['kelas']);
         $this->assertSame('Tiga', $report['pencarian']);
-        $this->assertSame(0, $report['summary']['selected']);
-        $this->assertSame(1, $report['summary']['unselected']);
+        $this->assertSame('Belum Memilih', $report['status_label']);
+        $this->assertSame(1, $report['summary']['total']);
+        $this->assertSame('Siswa Tiga', $report['rows'][0]['nama']);
     }
 
-    public function test_livewire_rekap_filters_and_emits_pdf_tab(): void
+    public function test_livewire_rekap_filters_each_card_and_emits_pdf_tab(): void
     {
         $user = $this->seedReportData();
         $this->actingAs($user);
 
         Livewire::test(DaftarSiswa::class)
-            ->assertSee('Filter Daftar Siswa')
+            ->assertSee('Siswa Sudah Memilih')
+            ->assertSee('Siswa Belum Memilih')
             ->assertSee('Cetak PDF')
             ->assertSee('Siswa Satu')
             ->assertSee('Siswa Dua')
-            ->set('filterKelas', '1')
-            ->assertSee('Siswa Satu')
-            ->assertDontSee('Siswa Dua')
-            ->set('filterSearch', 'Tiga')
             ->assertSee('Siswa Tiga')
-            ->assertDontSee('Siswa Satu')
-            ->call('unduhLaporan')
+            ->set('unselectedKelas', '1')
+            ->assertSee('Siswa Tiga')
+            ->assertDontSee('Siswa Dua')
+            ->set('unselectedSearch', 'Tiga')
+            ->assertSee('Siswa Tiga')
+            ->set('selectedKelas', '1')
+            ->set('selectedSearch', 'Satu')
+            ->assertSee('Siswa Satu')
+            ->call('unduhLaporan', 'unselected')
+            ->assertEmitted('openNewTab')
+            ->call('unduhLaporan', 'selected')
             ->assertEmitted('openNewTab');
     }
 
@@ -178,6 +183,7 @@ class GelarTuturKaryaRekapSiswaTest extends TestCase
         $response = $this->get(route('gtk.rekap.pdf', [
             'jenjang' => 1,
             'tahun_ajar' => 1,
+            'status' => 'unselected',
             'kelas' => 1,
             'search' => 'Tiga',
         ]));

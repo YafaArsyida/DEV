@@ -124,12 +124,14 @@ class GtkController extends Controller
         $validated = $request->validate([
             'jenjang' => ['required', 'integer'],
             'tahun_ajar' => ['required', 'integer'],
+            'status' => ['required', 'in:selected,unselected'],
             'kelas' => ['nullable', 'integer'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         $jenjangId = (int) $validated['jenjang'];
         $tahunAjarId = (int) $validated['tahun_ajar'];
+        $status = $validated['status'];
         $kelasId = isset($validated['kelas']) ? (int) $validated['kelas'] : null;
 
         $jenjangAktif = DB::table('ms_jenjang')
@@ -164,13 +166,14 @@ class GtkController extends Controller
         $data = $rekapData->studentsReport(
             $jenjangId,
             $tahunAjarId,
+            $status,
             $kelasId,
             $validated['search'] ?? null
         );
 
         return Pdf::loadView('reports.gtk.rekap-siswa', $data)
             ->setPaper('a4', 'portrait')
-            ->download('rekap-pemilihan-siswa-'.date('Ymd-His').'.pdf');
+            ->download('rekap-siswa-'.$status.'-'.date('Ymd-His').'.pdf');
     }
 
     public function exportRekap(Request $request, RekapDataService $rekapData): StreamedResponse

@@ -11,9 +11,13 @@ class DaftarSiswa extends Component
 {
     use InteractsWithGtkParameters;
 
-    public $filterSearch = '';
+    public $selectedSearch = '';
 
-    public $filterKelas = '';
+    public $selectedKelas = '';
+
+    public $unselectedSearch = '';
+
+    public $unselectedKelas = '';
 
     protected $listeners = [
         'parameterUpdated' => 'updateParameters',
@@ -23,12 +27,18 @@ class DaftarSiswa extends Component
     {
         $this->selectedJenjang = $this->activeJenjangId($jenjangId);
         $this->selectedTahunAjar = $this->activeTahunAjarId($tahunAjarId);
-        $this->filterKelas = '';
-        $this->filterSearch = '';
+        $this->selectedSearch = '';
+        $this->selectedKelas = '';
+        $this->unselectedSearch = '';
+        $this->unselectedKelas = '';
     }
 
-    public function unduhLaporan(): void
+    public function unduhLaporan(string $status): void
     {
+        if (! in_array($status, ['selected', 'unselected'], true)) {
+            return;
+        }
+
         if (! $this->selectedJenjang || ! $this->selectedTahunAjar) {
             $this->dispatchBrowserEvent('alertify-error', [
                 'message' => 'Pilih jenjang dan tahun ajar terlebih dahulu.',
@@ -37,7 +47,10 @@ class DaftarSiswa extends Component
             return;
         }
 
-        if ($this->filterKelas && ! $this->classesQuery()->whereKey($this->filterKelas)->exists()) {
+        $kelas = $status === 'selected' ? $this->selectedKelas : $this->unselectedKelas;
+        $search = $status === 'selected' ? $this->selectedSearch : $this->unselectedSearch;
+
+        if ($kelas && ! $this->classesQuery()->whereKey($kelas)->exists()) {
             $this->dispatchBrowserEvent('alertify-error', [
                 'message' => 'Kelas yang dipilih tidak tersedia untuk parameter ini.',
             ]);
@@ -52,25 +65,31 @@ class DaftarSiswa extends Component
         $this->emit('openNewTab', route('gtk.rekap.pdf', array_filter([
             'jenjang' => $this->selectedJenjang,
             'tahun_ajar' => $this->selectedTahunAjar,
-            'kelas' => $this->filterKelas,
-            'search' => $this->filterSearch,
+            'status' => $status,
+            'kelas' => $kelas,
+            'search' => $search,
         ])));
     }
 
     public function render()
     {
         $lists = $this->selectedJenjang && $this->selectedTahunAjar
-            ? app(RekapDataService::class)->students(
-                $this->selectedJenjang,
-                $this->selectedTahunAjar,
-                $this->filterKelas ? (int) $this->filterKelas : null,
-                $this->filterSearch ?: null
-            )
+            ? app(RekapDataService::class)->students($this->selectedJenjang, $this->selectedTahunAjar)
             : ['selected' => [], 'unselected' => []];
 
+        $service = app(RekapDataService::class);
+
         return view('livewire.gtk.admin.rekap.daftar-siswa', [
-            'selected' => $lists['selected'],
-            'unselected' => $lists['unselected'],
+            'selected' => $service->filterStudentRows(
+                $lists['selected'],
+                $this->selectedKelas ? (int) $this->selectedKelas : null,
+                $this->selectedSearch ?: null
+            ),
+            'unselected' => $service->filterStudentRows(
+                $lists['unselected'],
+                $this->unselectedKelas ? (int) $this->unselectedKelas : null,
+                $this->unselectedSearch ?: null
+            ),
             'classes' => $this->classesQuery()->get(),
         ]);
     }
