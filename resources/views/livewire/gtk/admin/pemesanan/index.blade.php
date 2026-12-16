@@ -92,18 +92,38 @@
                     <tbody>
                         @forelse ($rows as $key => $row)
                             <tr wire:key="pm-{{ $row['id'] }}">
-                                <td>{{ ($rows->firstItem() ?? 1) + $key }}</td>
-                                <td class="fw-semibold">{{ $row['siswa_nama'] }}</td>
-                                <td class="fw-medium">#{{ $row['id'] }}</td>
-                                <td>{{ $row['kelas_nama'] }}</td>
                                 <td>
-                                    <div class="fs-13">{{ $row['hari'] }}, {{ $row['tanggal_label'] }}</div>
+                                    {{ ($rows->firstItem() ?? 1) + $key }}.
                                 </td>
-                                <td>{{ $row['sesi_nama'] }}</td>
-                                <td>{{ $row['jam'] }}</td>
+
                                 <td>
-                                    <div class="fs-13">{{ $row['waktu_pemesanan_label'] }}</div>
+                                    {{ $row['siswa_nama'] }}
                                 </td>
+
+                                <td>
+                                    #{{ $row['id'] }}
+                                </td>
+
+                                <td>
+                                    {{ $row['kelas_nama'] }}
+                                </td>
+
+                                <td>
+                                    {{ $row['hari'] }}, {{ $row['tanggal_label'] }}
+                                </td>
+
+                                <td>
+                                    {{ $row['sesi_nama'] }}
+                                </td>
+
+                                <td>
+                                    {{ $row['jam'] }}
+                                </td>
+
+                                <td>
+                                    {{ $row['waktu_pemesanan_label'] }}
+                                </td>
+
                                 <td class="text-center">
                                     @php
                                         $tone = match ($row['status_key']) {
@@ -113,22 +133,43 @@
                                             default => 'secondary',
                                         };
                                     @endphp
-                                    <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }}">{{ $row['status'] }}</span>
+
+                                    <span class="badge bg-{{ $tone }}-subtle text-{{ $tone }}">
+                                        {{ $row['status'] }}
+                                    </span>
                                 </td>
+
                                 <td>
-                                    <div class="d-flex justify-content-center gap-1 flex-wrap">
-                                        <button type="button" class="btn btn-light btn-sm rounded-pill px-2"
-                                            wire:click="showDetail('{{ $row['id'] }}')" title="Detail">
-                                            <i class="ri-eye-line"></i>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        {{-- Detail --}}
+                                        <button type="button"
+                                            class="btn btn-soft-primary btn-sm rounded-pill px-3"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#ModalDetailPemesanan"
+                                            wire:click.prevent="$emit('loadPemesananDetail', {{ $row['id'] }})"
+                                            title="Detail">
+                                            <i class="ri-eye-line me-1"></i> Detail
                                         </button>
+
                                         @if ($row['status_key'] === 'aktif')
-                                            <button type="button" class="btn btn-soft-warning btn-sm rounded-pill px-2"
-                                                wire:click="openReschedule('{{ $row['id'] }}')" title="Bantu ganti jadwal">
-                                                <i class="ri-arrow-left-right-line"></i>
+                                            {{-- Ganti Jadwal --}}
+                                            <button type="button"
+                                                class="btn btn-soft-warning btn-sm rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#ModalReschedule"
+                                                wire:click.prevent="$emit('loadPemesananReschedule', {{ $row['id'] }})"
+                                                title="Bantu ganti jadwal">
+                                                <i class="ri-arrow-left-right-line me-1"></i> Ganti Jadwal
                                             </button>
-                                            <button type="button" class="btn btn-soft-danger btn-sm rounded-pill px-2"
-                                                wire:click="openCancel('{{ $row['id'] }}')" title="Batalkan">
-                                                <i class="ri-close-circle-line"></i>
+
+                                            {{-- Batalkan --}}
+                                            <button type="button"
+                                                class="btn btn-soft-danger btn-sm rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#ModalCancelPemesanan"
+                                                wire:click.prevent="$emit('loadPemesananCancel', {{ $row['id'] }})"
+                                                title="Batalkan">
+                                                <i class="ri-close-circle-line me-1"></i> Batalkan
                                             </button>
                                         @endif
                                     </div>
@@ -137,7 +178,7 @@
                         @empty
                             <tr>
                                 <td colspan="10" class="text-center text-muted py-5">
-                                    <i class="ri-inbox-line fs-32 d-block mb-2"></i>
+                                    <i class="ri-inbox-line d-block fs-24 mb-2"></i>
                                     Tidak ada pemesanan sesuai filter.
                                 </td>
                             </tr>

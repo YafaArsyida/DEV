@@ -28,7 +28,7 @@
                         <span class="badge bg-light text-body border rounded-pill px-3 py-2">
                             {{ $summary['percentage'] }}% keterisian
                         </span>
-                        <button type="button" class="btn btn-success rounded-pill px-3"
+                        <button type="button" class="btn btn-danger rounded-pill px-3"
                             wire:click="cetakLaporanKelas"
                             wire:loading.attr="disabled"
                             wire:target="cetakLaporanKelas">

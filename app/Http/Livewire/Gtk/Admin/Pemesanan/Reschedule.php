@@ -17,7 +17,7 @@ class Reschedule extends Component
     public $newSlotId = null;
 
     protected $listeners = [
-        'loadPemesanan' => 'show',
+        'loadPemesananReschedule' => 'show',
     ];
 
     public function show($id): void
@@ -32,7 +32,6 @@ class Reschedule extends Component
 
         $this->bookingId = $booking->gtk_pemesanan_id;
         $this->newSlotId = null;
-        $this->dispatchBrowserEvent('show-modal', ['modalId' => 'ModalReschedule']);
     }
 
     public function confirm(): void

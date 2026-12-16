@@ -13,7 +13,7 @@ class Cancel extends Component
     public $bookingId = null;
 
     protected $listeners = [
-        'loadPemesanan' => 'show',
+        'loadPemesananCancel' => 'show',
     ];
 
     public function show($id): void
@@ -27,7 +27,6 @@ class Cancel extends Component
         }
 
         $this->bookingId = $booking->gtk_pemesanan_id;
-        $this->dispatchBrowserEvent('show-modal', ['modalId' => 'ModalCancelPemesanan']);
     }
 
     public function confirm(): void

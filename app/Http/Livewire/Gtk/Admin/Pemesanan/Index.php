@@ -74,21 +74,6 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function showDetail($id): void
-    {
-        $this->emitTo('gtk.admin.pemesanan.detail', 'loadPemesanan', $id);
-    }
-
-    public function openReschedule($id): void
-    {
-        $this->emitTo('gtk.admin.pemesanan.reschedule', 'loadPemesanan', $id);
-    }
-
-    public function openCancel($id): void
-    {
-        $this->emitTo('gtk.admin.pemesanan.cancel', 'loadPemesanan', $id);
-    }
-
     public function render()
     {
         $bookings = $this->bookingsQuery();

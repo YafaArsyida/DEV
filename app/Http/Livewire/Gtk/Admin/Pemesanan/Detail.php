@@ -10,13 +10,12 @@ class Detail extends Component
     public $bookingId = null;
 
     protected $listeners = [
-        'loadPemesanan' => 'show',
+        'loadPemesananDetail' => 'show',
     ];
 
     public function show($id): void
     {
         $this->bookingId = (int) $id;
-        $this->dispatchBrowserEvent('show-modal', ['modalId' => 'ModalDetailPemesanan']);
     }
 
     public function render()
