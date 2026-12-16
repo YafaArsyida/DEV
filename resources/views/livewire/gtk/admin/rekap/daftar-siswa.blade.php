@@ -1,10 +1,11 @@
 
-<div class="row g-3 g-lg-4 mt-1">
+<div class="row g-3 g-lg-4">
     {{-- SISWA SUDAH MEMILIH --}}
     <div class="col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
             <div class="card-header border-bottom">
-                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+
                     {{-- TITLE --}}
                     <div class="d-flex align-items-center gap-3">
                         <div class="avatar-sm flex-shrink-0">
@@ -12,68 +13,87 @@
                                 <i class="ri-user-follow-line"></i>
                             </div>
                         </div>
+
                         <div>
-                            <h5 class="fw-bold mb-1">Siswa Sudah Memilih</h5>
+                            <h5 class="fw-bold mb-1">
+                                Siswa Sudah Memilih
+                            </h5>
                             <small class="text-muted">
-                                Siswa dengan pemesanan aktif.
+                                Siswa dengan pemesanan jadwal pertemuan yang aktif.
                             </small>
                         </div>
                     </div>
 
                     {{-- BADGE & ACTION --}}
                     <div class="d-flex flex-wrap align-items-center gap-2 gtk-no-print">
-                        <span class="badge bg-success-subtle text-success">
+                        <span class="badge bg-success-subtle text-success px-3 py-2">
                             {{ count($selected) }} siswa
                         </span>
 
                         <button type="button"
-                            class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2 {{ $selectedJenjang && $selectedTahunAjar ? '' : 'disabled' }}"
+                            class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2"
                             wire:click="unduhLaporan('selected')"
                             wire:loading.attr="disabled"
                             wire:target="unduhLaporan"
                             {{ $selectedJenjang && $selectedTahunAjar ? '' : 'disabled' }}>
+
                             <span wire:loading.remove wire:target="unduhLaporan">
                                 <i class="ri-printer-line"></i>
-                                Cetak PDF
+                                <span>Cetak PDF</span>
                             </span>
+
                             <span wire:loading wire:target="unduhLaporan">
-                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                <span class="spinner-border spinner-border-sm me-1"
+                                    role="status" aria-hidden="true"></span>
                                 Menyiapkan...
                             </span>
                         </button>
                     </div>
+
                 </div>
             </div>
 
             <div class="card-body">
-                <div class="row g-2 align-items-end mb-3 gtk-no-print">
-                    <div class="col-12 col-sm-7">
-                        <label for="gtk-rekap-selected-search" class="form-label small text-muted text-uppercase fw-medium mb-1">
+                {{-- FILTER PENCARIAN --}}
+                <div class="row g-3 mb-3 gtk-no-print">
+
+                    <div class="col-12 col-lg-7">
+                        <label for="gtk-rekap-selected-search"
+                            class="form-label small text-muted text-uppercase fw-medium mb-2">
                             Pencarian
                         </label>
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-light border-end-0">
-                                <i class="ri-search-line"></i>
-                            </span>
+
+                        <div class="search-box">
                             <input type="search"
                                 id="gtk-rekap-selected-search"
-                                class="form-control border-start-0"
-                                placeholder="Cari nama atau NISN..."
+                                class="form-control search"
+                                placeholder="Cari nama siswa atau NISN..."
                                 wire:model.debounce.400ms="selectedSearch">
+
+                            <i class="ri-search-line search-icon"></i>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-5">
-                        <label for="gtk-rekap-selected-kelas" class="form-label small text-muted text-uppercase fw-medium mb-1">
-                            Kelas
+
+                    <div class="col-12 col-lg-5">
+                        <label for="gtk-rekap-selected-kelas"
+                            class="form-label small text-muted text-uppercase fw-medium mb-2">
+                            Filter Kelas
                         </label>
-                        <select id="gtk-rekap-selected-kelas" class="form-select form-select-sm" wire:model="selectedKelas">
+
+                        <select id="gtk-rekap-selected-kelas"
+                            class="form-select"
+                            wire:model="selectedKelas">
                             <option value="">Semua Kelas</option>
                             @foreach ($classes as $kelas)
-                                <option value="{{ $kelas->ms_kelas_id }}">{{ $kelas->nama_kelas }}</option>
+                                <option value="{{ $kelas->ms_kelas_id }}">
+                                    {{ $kelas->nama_kelas }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
+
                 </div>
+
 
                 <div wire:loading.delay
                     wire:target="selectedSearch,selectedKelas,parameterUpdated"
@@ -137,7 +157,8 @@
     <div class="col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
             <div class="card-header border-bottom">
-                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+
                     {{-- TITLE --}}
                     <div class="d-flex align-items-center gap-3">
                         <div class="avatar-sm flex-shrink-0">
@@ -145,69 +166,87 @@
                                 <i class="ri-user-unfollow-line"></i>
                             </div>
                         </div>
+
                         <div>
-                            <h5 class="fw-bold mb-1">Siswa Belum Memilih</h5>
+                            <h5 class="fw-bold mb-1">
+                                Siswa Belum Memilih
+                            </h5>
                             <small class="text-muted">
-                                Siswa tanpa pemesanan aktif.
+                                Siswa yang belum memiliki pemesanan jadwal pertemuan aktif.
                             </small>
                         </div>
                     </div>
 
                     {{-- BADGE & ACTION --}}
                     <div class="d-flex flex-wrap align-items-center gap-2 gtk-no-print">
-                        <span class="badge bg-warning-subtle text-warning">
+                        <span class="badge bg-warning-subtle text-warning px-3 py-2">
                             {{ count($unselected) }} siswa
                         </span>
 
                         <button type="button"
-                            class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2 {{ $selectedJenjang && $selectedTahunAjar ? '' : 'disabled' }}"
+                            class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-2"
                             wire:click="unduhLaporan('unselected')"
                             wire:loading.attr="disabled"
                             wire:target="unduhLaporan"
                             {{ $selectedJenjang && $selectedTahunAjar ? '' : 'disabled' }}>
+
                             <span wire:loading.remove wire:target="unduhLaporan">
                                 <i class="ri-printer-line"></i>
-                                Cetak PDF
+                                <span>Cetak PDF</span>
                             </span>
+
                             <span wire:loading wire:target="unduhLaporan">
-                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                <span class="spinner-border spinner-border-sm me-1"
+                                    role="status" aria-hidden="true"></span>
                                 Menyiapkan...
                             </span>
                         </button>
                     </div>
+
                 </div>
             </div>
 
             <div class="card-body">
-                <div class="row g-2 align-items-end mb-3 gtk-no-print">
-                    <div class="col-12 col-sm-7">
-                        <label for="gtk-rekap-unselected-search" class="form-label small text-muted text-uppercase fw-medium mb-1">
+
+                {{-- FILTER PENCARIAN --}}
+                <div class="row g-3 mb-3 gtk-no-print">
+
+                    <div class="col-12 col-lg-7">
+                        <label for="gtk-rekap-unselected-search"
+                            class="form-label small text-muted text-uppercase fw-medium mb-2">
                             Pencarian
                         </label>
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-light border-end-0">
-                                <i class="ri-search-line"></i>
-                            </span>
+
+                        <div class="search-box">
                             <input type="search"
                                 id="gtk-rekap-unselected-search"
-                                class="form-control border-start-0"
-                                placeholder="Cari nama atau NISN..."
+                                class="form-control search"
+                                placeholder="Cari nama siswa atau NISN..."
                                 wire:model.debounce.400ms="unselectedSearch">
+
+                            <i class="ri-search-line search-icon"></i>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-5">
-                        <label for="gtk-rekap-unselected-kelas" class="form-label small text-muted text-uppercase fw-medium mb-1">
-                            Kelas
+
+                    <div class="col-12 col-lg-5">
+                        <label for="gtk-rekap-unselected-kelas"
+                            class="form-label small text-muted text-uppercase fw-medium mb-2">
+                            Filter Kelas
                         </label>
-                        <select id="gtk-rekap-unselected-kelas" class="form-select form-select-sm" wire:model="unselectedKelas">
+
+                        <select id="gtk-rekap-unselected-kelas"
+                            class="form-select"
+                            wire:model="unselectedKelas">
                             <option value="">Semua Kelas</option>
                             @foreach ($classes as $kelas)
-                                <option value="{{ $kelas->ms_kelas_id }}">{{ $kelas->nama_kelas }}</option>
+                                <option value="{{ $kelas->ms_kelas_id }}">
+                                    {{ $kelas->nama_kelas }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
-                </div>
 
+                </div>
                 <div wire:loading.delay
                     wire:target="unselectedSearch,unselectedKelas,parameterUpdated"
                     class="text-muted small mb-2">
